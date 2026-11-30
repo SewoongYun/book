@@ -9,6 +9,8 @@ window.BOOKS = [
     id: "how-to-lie-with-statistics",
     dir: "books/how-to-lie-with-statistics",
     cover: "cover.jpg",
+    // 표지를 누르면 열리는 9차시 발표자료 (책 폴더 안의 파일, 주소는 #/book/<id>/guide)
+    guide: "9차시 탐구보고서 작성과 발표.html", guideTitle: "9차시 탐구보고서 작성과 발표", guideLabel: "9차시",
     title: "새빨간 거짓말, 통계",
     original: "How to Lie with Statistics",
     author: "대럴 허프",

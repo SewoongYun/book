@@ -191,7 +191,7 @@
   // 표지를 누르면 여는 한눈에 정리: 같은 뷰어를 쓰고, ›는 첫 프로그램으로
   function openGuide(book){
     var src=url(book.dir+'/'+book.guide), first=programsOf(book)[0], name=book.guideTitle||'한눈에 정리';
-    $('vCh').textContent='한눈에';
+    $('vCh').textContent=book.guideLabel||'한눈에';
     $('vTitle').textContent=name;
     $('vOpen').href=src;
     if(frame.getAttribute('src')!==src) frame.setAttribute('src',src);
