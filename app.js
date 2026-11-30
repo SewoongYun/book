@@ -61,7 +61,11 @@
         '<svg class="links" id="links" aria-hidden="true"></svg>'+
         '<div class="col left">'+left.map(bubble).join('')+'</div>'+
         '<div class="center">'+
-          '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지">'+
+          (book.guide
+            ? '<a class="cover-link" href="#/book/'+esc(book.id)+'/guide" title="'+esc(book.guideTitle||'한눈에 정리')+' 보기">'+
+                '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지 · 누르면 '+esc(book.guideTitle||'한눈에 정리')+'">'+
+                '<span class="cover-hint">표지를 누르면 '+esc(book.guideTitle||'한눈에 정리')+'</span></a>'
+            : '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지">')+
           '<div><h1>'+esc(book.title)+'</h1><p class="who">'+esc(book.author)+(book.translator?' 지음 · '+esc(book.translator)+' 옮김':'')+'</p></div>'+
           (book.intro?'<p class="intro">'+esc(book.intro)+'</p>':'')+
           '<div class="stat"><span class="pill red">프로그램 '+all.length+'개</span><span class="pill">'+book.chapters.length+'장 중 '+linked+'장</span></div>'+
@@ -148,6 +152,7 @@
   /* ---------- 프로그램 보기 ---------- */
   var viewer=$('viewer'), frame=$('vFrame'), current=null;
   function openProgram(book, pid){
+    if(pid==='guide' && book.guide){ openGuide(book); return; }
     var all=programsOf(book), k=-1;
     for(var i=0;i<all.length;i++) if(all[i].p.id===pid) k=i;
     if(k<0){ closeViewer(); return; }
@@ -162,6 +167,21 @@
     $('vNext').onclick=function(){ if(next) location.hash='#/book/'+book.id+'/'+next.p.id; };
     $('vPrev').title=prev?'이전: '+prev.p.title:''; $('vNext').title=next?'다음: '+next.p.title:'';
     document.title=x.p.title+' · '+book.title;
+    if(viewer.hidden){ viewer.hidden=false; document.body.classList.add('locked'); $('vClose').focus(); }
+    current=book;
+  }
+  // 표지를 누르면 여는 한눈에 정리: 같은 뷰어를 쓰고, ›는 첫 프로그램으로
+  function openGuide(book){
+    var src=url(book.dir+'/'+book.guide), first=programsOf(book)[0], name=book.guideTitle||'한눈에 정리';
+    $('vCh').textContent='한눈에';
+    $('vTitle').textContent=name;
+    $('vOpen').href=src;
+    if(frame.getAttribute('src')!==src) frame.setAttribute('src',src);
+    $('vPrev').disabled=true; $('vPrev').onclick=null; $('vPrev').title='';
+    $('vNext').disabled=!first;
+    $('vNext').onclick=function(){ if(first) location.hash='#/book/'+book.id+'/'+first.p.id; };
+    $('vNext').title=first?'다음: '+first.p.title:'';
+    document.title=name+' · '+book.title;
     if(viewer.hidden){ viewer.hidden=false; document.body.classList.add('locked'); $('vClose').focus(); }
     current=book;
   }

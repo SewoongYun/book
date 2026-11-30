@@ -55,6 +55,7 @@ HTML 안의 `책 이름 + 쪽수` 줄(예: `<p class="book">…104~105쪽…</p>
    - `cover`에 표지 파일 이름을 적는다.
    - `chapters`에 **그 책의 실제 목차**를 적고, 프로그램이 아직 없는 장은 `programs: []`로 두면 지도에 '준비 중'으로 표시된다.
    - 프롤로그·에필로그처럼 장이 아닌 항목은 넣지 않는다(장 수 계산에 섞이지 않게).
+   - (선택) 책 폴더에 한눈에 정리 HTML(예: `guide.html`)을 넣고 `guide: "guide.html", guideTitle: "알고리즘과 정리 한눈에"`를 적으면, 책 지도에서 **표지를 눌렀을 때** 그 정리가 프로그램 보기 창으로 열린다(주소 `#/book/<책id>/guide`). 정리 안의 링크는 `../../index.html#/book/<책id>/<프로그램id>`에 `target="_top"`을 주면 해당 프로그램으로 돌아간다. 예시: `books/why-machines-learn/guide.html`
 
 ## GitHub에 올리기
 

@@ -177,6 +177,8 @@ window.BOOKS = [
     id: "why-machines-learn",
     dir: "books/why-machines-learn",
     cover: "cover.webp",
+    // 표지를 누르면 열리는 한눈에 정리 (책 폴더 안의 파일, 주소는 #/book/<id>/guide)
+    guide: "guide.html", guideTitle: "알고리즘과 정리 한눈에",
     title: "기계는 왜 학습하는가",
     original: "Why Machines Learn",
     author: "아닐 아난타스와미",
