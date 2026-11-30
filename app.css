@@ -91,9 +91,27 @@ a{color:inherit}
 .center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 .cover{display:block;width:100%;border-radius:3px 6px 6px 3px;box-shadow:var(--shadow)}
 .cover-link{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;text-decoration:none;color:inherit;border-radius:6px}
-.cover-link .cover{transition:transform .2s ease,box-shadow .2s ease}
-.cover-link:hover .cover{transform:translateY(-4px);box-shadow:0 0 0 2px var(--red),var(--shadow)}
 .cover-hint{font-size:12.5px;font-weight:700;color:var(--red);background:var(--red-soft);border-radius:999px;padding:3px 12px}
+/* 표지를 누르면 표지가 왼쪽 모서리를 축으로 넘어가고, 그 아래 정리 쪽이 보인다 */
+.book3d{position:relative;display:block;width:100%;perspective:1600px;transition:transform .2s ease}
+.cover-link:hover .book3d{transform:translateY(-4px)}
+.book3d .cover{position:relative;z-index:1;transform-origin:left center;transition:transform .7s cubic-bezier(.45,.05,.2,1),box-shadow .2s ease;backface-visibility:hidden}
+.cover-link:hover .book3d .cover{box-shadow:0 0 0 2px var(--red),var(--shadow)}
+.cover-link.opening .book3d .cover{transform:rotateY(-165deg)}
+.book3d .page{position:absolute;inset:0;background:#FFFFFF;border-radius:3px 6px 6px 3px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9%;padding:20% 13%;text-align:left}
+.book3d .page b{font-family:var(--f-display);font-weight:800;font-size:clamp(13px,1.6vw,19px);line-height:1.35;color:#18212F}
+.book3d .page i{display:block;height:2px;border-radius:1px;background:#DCE1E9}
+.book3d .page i:nth-child(odd){width:72%}
+
+/* 서재에서 책을 열면 장 말풍선이 표지 쪽에서 차례로 펼쳐진다 */
+@keyframes unfoldBubble{from{opacity:0;transform:translateX(var(--from,0)) scale(.9)}to{opacity:1;transform:none}}
+@keyframes coverIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.map.unfold .center{animation:coverIn .4s ease both}
+.map.unfold .bubble{animation:unfoldBubble .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0)*70ms)}
+.map.unfold .col.right .bubble{--from:-48px}
+.map.unfold .col.left .bubble{--from:48px}
+.links{transition:opacity .35s ease}
+.map.unfold .links{opacity:0}
 .center h1{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1.3;margin:0}
 .center .who{font-size:13.5px;color:var(--muted);margin:2px 0 0}
 .center .intro{font-size:14px;margin:0;color:var(--muted);text-wrap:pretty}
@@ -138,7 +156,8 @@ a{color:inherit}
   .map{grid-template-columns:1fr;gap:18px;padding-top:20px}
   .links{display:none}
   .center{order:0;display:grid;grid-template-columns:120px 1fr;text-align:left;align-items:center;gap:6px 18px}
-  .center .cover{grid-row:1/span 4}
+  .center .cover,.center .cover-link{grid-row:1/span 4}
+  .cover-hint{font-size:11px;padding:2px 8px;text-align:center}
   .center .stat{justify-content:flex-start}
   .col.right{order:1}
   .col.left{order:2}
@@ -159,8 +178,13 @@ a{color:inherit}
 .vtitle{font-family:var(--f-display);font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vnav{display:flex;gap:6px;flex:none}
 .viewer iframe{flex:1;width:100%;border:0;background:var(--paper)}
+/* 정리 쪽은 종이가 일어서며 펼쳐지듯 들어온다 */
+@keyframes sheetIn{from{opacity:0;transform:perspective(1600px) rotateX(-14deg) translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes viewerIn{from{opacity:0}to{opacity:1}}
+.viewer.enter{animation:viewerIn .2s ease both}
+.viewer.sheet-in iframe{transform-origin:center top;animation:sheetIn .55s cubic-bezier(.2,.8,.2,1) both}
 @media (max-width:560px){
   #vOpen{display:none}
   .vch{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -55,6 +55,13 @@ a{color:inherit}
 .card .f{font-family:var(--f-display);font-weight:700;font-size:clamp(16px,2.3vw,18.5px);line-height:1.7;color:var(--ink);background:var(--paper);border-left:3px solid var(--red);border-radius:0 4px 4px 0;padding:8px 14px}
 .card .f b{color:var(--red);font-weight:800}
 .card .f sub,.card .f sup{font-size:.68em;line-height:0}
+/* 분수: 분자 위, 가로줄, 분모 아래 (실험실 시리즈와 같은 방식) */
+.frac{display:inline-flex;flex-direction:column;align-items:center;text-align:center;vertical-align:middle;margin:0 .12em;line-height:1.3}
+.frac>span{padding:0 .28em;white-space:nowrap}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding-bottom:2px}
+.frac>span:last-child{padding-top:2px}
+.frac.sm{font-size:.86em}
+.card .f{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em}
 .card p{margin:0;font-size:16px;line-height:1.75;color:var(--ink2)}
 .card .go{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:2px}
 .card .go a{font-size:15px;font-weight:700;color:var(--red);text-decoration:none}
@@ -124,7 +131,7 @@ a{color:inherit}
       <article class="card">
         <span class="meta">2장 · 64~70쪽</span>
         <h3>퍼셉트론 수렴 정리</h3>
-        <div class="f">‖w*‖ = 1, ‖x‖ ≤ 1, 여유 γ  ⇒  고치는 횟수 <b>M ≤ 1/γ²</b></div>
+        <div class="f">‖w*‖ = 1, ‖x‖ ≤ 1, 여유 γ  ⇒  고치는 횟수 <b>M ≤ <span class="frac"><span>1</span><span>γ²</span></span></b></div>
         <p>직선으로 나뉘는 데이터라면 퍼셉트론은 반드시 멈춘다. w<sup>T</sup>w*는 고칠 때마다 γ 이상 크고, w<sup>T</sup>w는 1 이하로만 크기 때문이다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/convergence-proof-lab" target="_top">수렴 증명 실험실</a></div>
       </article>
@@ -157,8 +164,8 @@ a{color:inherit}
       <article class="card">
         <span class="meta">4장 · 103~151쪽 (장 범위)</span>
         <h3>베이즈 정리</h3>
-        <div class="f">P(H|E) = P(H)·P(E|H) ÷ P(E)</div>
-        <p>사전확률에 증거의 가능도를 곱해 사후확률을 구한다. 몬티홀 문제에서 문을 바꾸면 이길 확률은 2/3이다.</p>
+        <div class="f">P(H|E) = <span class="frac"><span>P(H)·P(E|H)</span><span>P(E)</span></span></div>
+        <p>사전확률에 증거의 가능도를 곱해 사후확률을 구한다. 몬티홀 문제에서 문을 바꾸면 이길 확률은 <span class="frac sm"><span>2</span><span>3</span></span>이다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/monty-hall-lab" target="_top">몬티홀 문제 실험실</a></div>
       </article>
       <article class="card">
@@ -198,7 +205,7 @@ a{color:inherit}
       <article class="card">
         <span class="meta">5장 · 176~183쪽</span>
         <h3>차원성의 저주</h3>
-        <div class="f">단위 초입방체에 들 확률 = (1/2)<sup><b>d</b></sup></div>
+        <div class="f">단위 초입방체에 들 확률 = (<span class="frac"><span>1</span><span>2</span></span>)<sup><b>d</b></sup></div>
         <p>차원이 하나 늘 때마다 공간이 기하급수적으로 넓어진다. 데이터는 텅 빈 공간에 흩어지고 ‘가깝다’는 말이 뜻을 잃는다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/curse-of-dimensionality" target="_top">차원성의 저주</a></div>
       </article>
@@ -224,7 +231,7 @@ a{color:inherit}
       <article class="card">
         <span class="meta">7장 · 214~221쪽</span>
         <h3>서포트 벡터 머신 (SVM)</h3>
-        <div class="f">y<sub>i</sub>(w·x<sub>i</sub> + b) ≥ 1,  길 폭 = <b>2/‖w‖</b></div>
+        <div class="f">y<sub>i</sub>(w·x<sub>i</sub> + b) ≥ 1,  길 폭 = <b><span class="frac"><span>2</span><span>‖w‖</span></span></b></div>
         <p>‖w‖를 가장 작게 하면 두 무리 사이 길이 가장 넓어진다. 제약이 있는 최적화라 라그랑주 승수법으로 푼다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/svm-margin" target="_top">SVM 마진 실험실</a></div>
       </article>
@@ -244,7 +251,7 @@ a{color:inherit}
       <article class="card">
         <span class="meta">8장 · 264~275쪽</span>
         <h3>홉필드 망</h3>
-        <div class="f">w<sub>ij</sub> ← w<sub>ij</sub> + x<sub>i</sub>x<sub>j</sub>,  E = −½ Σ w<sub>ij</sub> s<sub>i</sub> s<sub>j</sub></div>
+        <div class="f">w<sub>ij</sub> ← w<sub>ij</sub> + x<sub>i</sub>x<sub>j</sub>,  E = −<span class="frac"><span>1</span><span>2</span></span>Σ w<sub>ij</sub> s<sub>i</sub> s<sub>j</sub></div>
         <p>함께 켜지면 함께 묶인다(헤브 학습). 신경세포를 하나씩 고칠 때마다 에너지는 줄거나 그대로라 기억(골짜기)에 닿는다. 저장 용량은 약 0.14n개다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/hopfield-net" target="_top">홉필드 망 실험실</a></div>
       </article>
@@ -257,14 +264,14 @@ a{color:inherit}
       <article class="card">
         <span class="meta">9장 · 290~303쪽</span>
         <h3>보편 근사 정리 (시벤코, 1989)</h3>
-        <div class="f">σ(z) = 1 ÷ (1 + e<sup>−z</sup>),  f(x) ≈ <b>Σ α<sub>i</sub>·σ(w<sub>i</sub>x + b<sub>i</sub>)</b></div>
+        <div class="f">σ(z) = <span class="frac"><span>1</span><span>1 + e<sup>−z</sup></span></span>,  f(x) ≈ <b>Σ α<sub>i</sub>·σ(w<sub>i</sub>x + b<sub>i</sub>)</b></div>
         <p>시그모이드 두 개를 빼면 직사각형이 된다. 은닉 신경세포가 충분히 많으면 어떤 연속함수든 원하는 만큼 가깝게 어림할 수 있다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/sigmoid-approx" target="_top">시그모이드로 함수 어림하기</a></div>
       </article>
       <article class="card">
         <span class="meta">10장 · 320~343쪽</span>
         <h3>역전파</h3>
-        <div class="f">∂L/∂w = ∂L/∂y · ∂y/∂z · ∂z/∂w,  σ′ = σ(1 − σ)</div>
+        <div class="f"><span class="frac"><span>∂L</span><span>∂w</span></span> = <span class="frac"><span>∂L</span><span>∂y</span></span>·<span class="frac"><span>∂y</span><span>∂z</span></span>·<span class="frac"><span>∂z</span><span>∂w</span></span>,  σ′ = σ(1 − σ)</div>
         <p>출력의 오차를 연쇄 규칙으로 거꾸로 전해 모든 가중치의 기울기를 구하고, 경사 하강법으로 고친다. 직선 하나로 못 푸는 XOR를 2층 신경망이 푼다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/backprop" target="_top">역전파 실험실</a></div>
       </article>
@@ -284,7 +291,7 @@ a{color:inherit}
       <article class="card">
         <span class="meta">11장 · 368~381쪽</span>
         <h3>합성곱 신경망 (르넷)</h3>
-        <div class="f">출력 크기 = (i − k) ÷ <b>s</b> + 1</div>
+        <div class="f">출력 크기 = <span class="frac"><span>i − k</span><span><b>s</b></span></span> + 1</div>
         <p>작은 커널을 얹고 곱해서 더한다. 28×28 이미지에 5×5 커널이면 24×24, 최대 풀링으로 12×12가 된다. 층을 쌓을수록 수용 영역이 넓어진다.</p>
         <div class="go"><a href="../../index.html#/book/why-machines-learn/cnn-lab" target="_top">합성곱 신경망 실험실</a></div>
       </article>

@@ -63,7 +63,8 @@
         '<div class="center">'+
           (book.guide
             ? '<a class="cover-link" href="#/book/'+esc(book.id)+'/guide" title="'+esc(book.guideTitle||'한눈에 정리')+' 보기">'+
-                '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지 · 누르면 '+esc(book.guideTitle||'한눈에 정리')+'">'+
+                '<span class="book3d"><span class="page" aria-hidden="true"><b>'+esc(book.guideTitle||'한눈에 정리')+'</b><i></i><i></i><i></i><i></i><i></i></span>'+
+                '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지 · 누르면 '+esc(book.guideTitle||'한눈에 정리')+'"></span>'+
                 '<span class="cover-hint">표지를 누르면 '+esc(book.guideTitle||'한눈에 정리')+'</span></a>'
             : '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지">')+
           '<div><h1>'+esc(book.title)+'</h1><p class="who">'+esc(book.author)+(book.translator?' 지음 · '+esc(book.translator)+' 옮김':'')+'</p></div>'+
@@ -82,23 +83,40 @@
         applyConcept(book);
       });
     });
+    // 표지를 누르면 책이 열리는 모습을 보여 준 뒤 정리로 간다
+    var cl=app.querySelector('.cover-link');
+    if(cl) cl.addEventListener('click',function(e){
+      if(still()) return;
+      e.preventDefault();
+      cl.classList.add('opening');
+      setTimeout(function(){ location.hash=cl.getAttribute('href'); },620);
+    });
     var img=$('cover'); if(img && !img.complete) img.addEventListener('load',drawLinks);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawLinks);
+    // 장 말풍선이 표지 쪽에서 차례로 펼쳐진다. 움직이는 동안은 점선 위치가 맞지 않아 끝난 뒤에 긋는다
+    var map=$('map');
+    clearTimeout(unfoldT);
+    if(map && !still()){
+      map.classList.add('unfold');
+      unfoldT=setTimeout(function(){ map.classList.remove('unfold'); drawLinks(); },620+Math.max(left.length,right.length)*70);
+    }
     drawLinks();
     window.scrollTo(0,0);
   }
+  var unfoldT=0;
+  function still(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
   // 소제목 한 줄: 시작 쪽 + 소제목들
   function secs(ch){
     var s=ch.sections||[];
     if(!s.length && !ch.page) return '';
     return '<p class="secs">'+(ch.page?'<span class="num">p.'+ch.page+'</span>':'')+s.map(esc).join('<i> · </i>')+'</p>';
   }
-  function bubble(ch){
-    var ps=ch.programs||[];
+  function bubble(ch, i){
+    var ps=ch.programs||[], st=' style="--i:'+(i||0)+'"';
     if(!ps.length){
-      return '<div class="bubble empty" data-ch="'+ch.no+'"><div class="bhead"><span class="bno">'+ch.no+'장</span><h2 class="btitle">'+esc(ch.title)+'</h2><span class="soon">준비 중</span></div>'+secs(ch)+'</div>';
+      return '<div class="bubble empty" data-ch="'+ch.no+'"'+st+'><div class="bhead"><span class="bno">'+ch.no+'장</span><h2 class="btitle">'+esc(ch.title)+'</h2><span class="soon">준비 중</span></div>'+secs(ch)+'</div>';
     }
-    return '<div class="bubble" data-ch="'+ch.no+'"><div class="bhead"><span class="bno">'+ch.no+'장</span><h2 class="btitle">'+esc(ch.title)+'</h2></div>'+secs(ch)+
+    return '<div class="bubble" data-ch="'+ch.no+'"'+st+'><div class="bhead"><span class="bno">'+ch.no+'장</span><h2 class="btitle">'+esc(ch.title)+'</h2></div>'+secs(ch)+
       '<ul class="plist">'+ps.map(function(p){
         var meta=[p.session,p.pages].filter(Boolean).join(' · ');
         return '<li><button class="prog" data-p="'+esc(p.id)+'" data-cs="'+esc((p.concepts||[]).join('|'))+'">'+
@@ -167,7 +185,7 @@
     $('vNext').onclick=function(){ if(next) location.hash='#/book/'+book.id+'/'+next.p.id; };
     $('vPrev').title=prev?'이전: '+prev.p.title:''; $('vNext').title=next?'다음: '+next.p.title:'';
     document.title=x.p.title+' · '+book.title;
-    if(viewer.hidden){ viewer.hidden=false; document.body.classList.add('locked'); $('vClose').focus(); }
+    showViewer(false);
     current=book;
   }
   // 표지를 누르면 여는 한눈에 정리: 같은 뷰어를 쓰고, ›는 첫 프로그램으로
@@ -182,12 +200,24 @@
     $('vNext').onclick=function(){ if(first) location.hash='#/book/'+book.id+'/'+first.p.id; };
     $('vNext').title=first?'다음: '+first.p.title:'';
     document.title=name+' · '+book.title;
-    if(viewer.hidden){ viewer.hidden=false; document.body.classList.add('locked'); $('vClose').focus(); }
+    showViewer(true);
     current=book;
+  }
+  // 뷰어 열기: 정리는 종이가 펼쳐지듯, 프로그램은 살짝 나타나듯
+  function showViewer(sheet){
+    var was=viewer.hidden;
+    viewer.classList.remove('sheet-in','enter');
+    if(was){ viewer.hidden=false; document.body.classList.add('locked'); $('vClose').focus(); }
+    if(still()) return;
+    void viewer.offsetWidth;
+    if(sheet) viewer.classList.add('sheet-in');
+    else if(was) viewer.classList.add('enter');
   }
   function closeViewer(){
     if(viewer.hidden) return;
     viewer.hidden=true; frame.removeAttribute('src'); document.body.classList.remove('locked');
+    viewer.classList.remove('sheet-in','enter');
+    var cl=app.querySelector('.cover-link.opening'); if(cl) cl.classList.remove('opening');   // 돌아오면 표지가 다시 닫힌다
     if(current) document.title=current.title+' · 책 개념 지도';
     current=null;
     drawLinks();
