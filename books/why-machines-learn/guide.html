@@ -85,7 +85,7 @@ a{color:inherit}
 <div class="wrap">
   <header class="top">
     <div>
-      <p class="book">『기계는 왜 학습하는가』 아닐 아난타스와미 · 1~11장 한눈에</p>
+      <p class="book">『기계는 왜 학습하는가』 아닐 아난타스와미 · 1~12장 한눈에</p>
       <h1>알고리즘과 정리 한눈에</h1>
       <p class="lead">이 책에 나오는 알고리즘과 정리를 한 장에 모았다. 카드마다 식 한 줄과 뜻 한 문장이 있고, <b>실험실</b>을 누르면 그 내용을 직접 만져 보는 프로그램으로 간다.</p>
     </div>
@@ -102,6 +102,7 @@ a{color:inherit}
     <li><a href="#p7"><span class="c">8장</span><span class="t">에너지</span></a></li>
     <li><a href="#p8"><span class="c">9~10장</span><span class="t">깊은 신경망</span></a></li>
     <li><a href="#p9"><span class="c">11장</span><span class="t">기계의 눈</span></a></li>
+    <li><a href="#p10"><span class="c">12장</span><span class="t">미지의 땅</span></a></li>
   </ol>
 
   <section class="part" id="p1">
@@ -298,7 +299,27 @@ a{color:inherit}
     </div>
   </section>
 
-  <p class="foot">쪽수는 번역본(까치, 2025) 기준이다. ‘장 범위’로 적힌 카드는 실험실에 정확한 쪽수가 없어서 장 전체 쪽수를 적었다. 12장 「미지의 땅」은 아직 실험실이 없다.</p>
+  <section class="part" id="p10">
+    <h2><span class="c">12장</span>미지의 땅<span class="q">훈련 데이터를 다 맞힌 다음에는 무슨 일이 일어날까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">12장 · 393~399쪽</span>
+        <h3>편향–분산 상충관계</h3>
+        <div class="f">시험 위험 = <b>편향²</b> + <b>분산</b> + σ²</div>
+        <p>모형이 너무 단순하면 편향이 크고(미적합), 너무 복잡하면 데이터마다 곡선이 출렁여 분산이 크다(과적합). U자 곡선의 바닥이 골디락스 구역이다. σ²는 어떤 모형도 줄일 수 없는 잡음이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/terra-incognita" target="_top">미지의 땅 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">12장 · 391~392, 414쪽</span>
+        <h3>그로킹과 이중 하강</h3>
+        <div class="f">매개변수 p = 데이터 n (내삽 문턱값)에서 치솟고, p &gt; n이면 다시 내려감</div>
+        <p>모듈로 97 덧셈을 오래 훈련한 신경망은 답을 외운 뒤에야 규칙을 익혔다(그로킹). 용량을 문턱값 너머로 키우면 시험 위험이 다시 떨어진다. 왜 그런지는 아직 미지의 땅이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/terra-incognita" target="_top">미지의 땅 실험실</a></div>
+      </article>
+    </div>
+  </section>
+
+  <p class="foot">쪽수는 번역본(까치, 2025) 기준이다. ‘장 범위’로 적힌 카드는 실험실에 정확한 쪽수가 없어서 장 전체 쪽수를 적었다.</p>
 </div>
 <script>
 /* 책 개념 지도의 뷰어 안에서 열렸으면, 링크를 눌렀을 때 앱을 새로 불러오지 않고 주소(#)만 바꾼다. 따로 열었으면 보통 링크로 동작한다. */
