@@ -9,6 +9,7 @@
 |---|---|---|
 | `books/how-to-lie-with-statistics/` | 『새빨간 거짓말, 통계』 (대럴 허프) | 14개 (1~10장) |
 | `books/why-machines-learn/` | 『기계는 왜 학습하는가』 (아닐 아난타스와미) | 23개 (1~12장) |
+| `books/language-of-math/` | 『수학의 언어로 세상을 본다면』 (오구리 히로시) | 1개 (1장) |
 
 ## 폴더 구조
 
@@ -21,7 +22,10 @@
 │  ├─ how-to-lie-with-statistics/
 │  │  ├─ cover.jpg
 │  │  └─ programs/   ← 수업 프로그램 HTML들
-│  └─ why-machines-learn/
+│  ├─ why-machines-learn/
+│  │  ├─ cover.webp
+│  │  └─ programs/
+│  └─ language-of-math/
 │     ├─ cover.webp
 │     └─ programs/
 └─ 새로운 책 html/    ← (git에는 올리지 않음) 아직 정리 안 한 HTML을 잠시 두는 곳
