@@ -7,7 +7,7 @@
 
 | 책 폴더 | 책 | 연결된 프로그램 |
 |---|---|---|
-| `books/how-to-lie-with-statistics/` | 『새빨간 거짓말, 통계』 (대럴 허프) | 15개 (1~10장) |
+| `books/how-to-lie-with-statistics/` | 『새빨간 거짓말, 통계』 (대럴 허프) | 14개 (1~10장) |
 | `books/why-machines-learn/` | 『기계는 왜 학습하는가』 (아닐 아난타스와미) | 23개 (1~12장) |
 | `books/language-of-math/` | 『수학의 언어로 세상을 본다면』 (오구리 히로시) | 2개 (1장) |
 
@@ -60,6 +60,7 @@ HTML 안의 `책 이름 + 쪽수` 줄(예: `<p class="book">…104~105쪽…</p>
    - `chapters`에 **그 책의 실제 목차**를 적고, 프로그램이 아직 없는 장은 `programs: []`로 두면 지도에 '준비 중'으로 표시된다.
    - 프롤로그·에필로그처럼 장이 아닌 항목은 넣지 않는다(장 수 계산에 섞이지 않게).
    - (선택) 책 폴더에 한눈에 정리 HTML(예: `guide.html`)을 넣고 `guide: "guide.html", guideTitle: "알고리즘과 정리 한눈에"`를 적으면, 책 지도에서 **표지를 눌렀을 때** 그 정리가 프로그램 보기 창으로 열린다(주소 `#/book/<책id>/guide`). 정리 안의 링크는 `../../index.html#/book/<책id>/<프로그램id>`에 `target="_top"`을 주면 해당 프로그램으로 돌아간다. 예시: `books/why-machines-learn/guide.html`
+   - (선택) 표지 뒤에 자료를 여러 개 두려면 `guide` 대신 `guides: [{ id: "guide", file: "9차시 ….html", label: "9차시", title: "…" }, …]`를 적는다. 표지를 누르면 표지만 넘어가고, 안쪽 쪽에서 자료를 골라 연다(주소 `#/book/<책id>/<자료 id>`). 예시: 『새빨간 거짓말, 통계』의 9·10차시
 
 ## GitHub에 올리기
 

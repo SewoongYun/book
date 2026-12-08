@@ -102,6 +102,20 @@ a{color:inherit}
 .book3d .page b{font-family:var(--f-display);font-weight:800;font-size:clamp(13px,1.6vw,19px);line-height:1.35;color:#18212F}
 .book3d .page i{display:block;height:2px;border-radius:1px;background:#DCE1E9}
 .book3d .page i:nth-child(odd){width:72%}
+/* 자료가 여럿인 책: 표지만 넘어가고, 안쪽 쪽에서 자료를 고른다 */
+button.cover-hint{border:0;font-family:inherit;cursor:pointer}
+button.cover-hint:hover{background:var(--red);color:#FFFFFF}
+.choose .book3d .cover{cursor:pointer}
+.choose.open .book3d .cover{transform:rotateY(-165deg);pointer-events:none}
+.choose.open:hover .book3d{transform:none}
+.page.choices{gap:7%;padding:16% 10%;justify-content:center}
+.page.choices small{font-size:clamp(10px,1vw,12.5px);font-weight:700;color:#6B7585;letter-spacing:.02em}
+.pick{display:flex;flex-direction:column;gap:4px;border:2px solid #DCE1E9;border-radius:8px;padding:9% 9%;text-decoration:none;color:#18212F;background:#FFFFFF;
+  visibility:hidden;transition:visibility 0s .7s,border-color .15s ease,background .15s ease}
+.choose.open .pick{visibility:visible;transition-delay:0s,0s,0s}
+.pick em{font-style:normal;font-size:clamp(10px,1vw,12.5px);font-weight:800;color:var(--red)}
+.book3d .pick b{font-size:clamp(12px,1.3vw,16px)}
+.pick:hover,.pick:focus-visible{border-color:var(--red);background:var(--red-soft);outline:none}
 
 /* 서재에서 책을 열면 장 말풍선이 표지 쪽에서 차례로 펼쳐진다 */
 @keyframes unfoldBubble{from{opacity:0;transform:translateX(var(--from,0)) scale(.9)}to{opacity:1;transform:none}}
@@ -158,6 +172,10 @@ a{color:inherit}
   .center{order:0;display:grid;grid-template-columns:120px 1fr;text-align:left;align-items:center;gap:6px 18px}
   .center .cover,.center .cover-link{grid-row:1/span 4}
   .cover-hint{font-size:11px;padding:2px 8px;text-align:center}
+  .page.choices{padding:12% 9%;gap:8%}
+  .page.choices small,.book3d .pick b{display:none}
+  .pick{padding:14% 6%;align-items:center}
+  .pick em{font-size:13px}
   .center .stat{justify-content:flex-start}
   .col.right{order:1}
   .col.left{order:2}

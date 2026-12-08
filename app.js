@@ -19,6 +19,11 @@
     programsOf(book).forEach(function(x){ (x.p.concepts||[]).forEach(function(c){ if(!seen[c]){ seen[c]=1; out.push(c); } }); });
     return out;
   }
+  // 표지 뒤의 자료: guides 배열(여러 개면 표지를 넘겨 고른다) 또는 예전 방식의 guide 하나
+  function guidesOf(book){
+    if(book.guides) return book.guides;
+    return book.guide ? [{id:'guide', file:book.guide, title:book.guideTitle||'한눈에 정리', label:book.guideLabel||'한눈에'}] : [];
+  }
   function typeClass(t){ return t==='카드뉴스'?'t-card':(t==='단계 활동'||t==='읽기 자료')?'t-step':'t-lab'; }
 
   /* ---------- 서재 ---------- */
@@ -50,7 +55,7 @@
     var total=w.reduce(function(a,b){return a+b},0), acc=0, right=[], left=[];
     book.chapters.forEach(function(c,i){ if(acc<total/2){ right.push(c); acc+=w[i]; } else left.push(c); });
 
-    var all=programsOf(book), concepts=conceptsOf(book);
+    var all=programsOf(book), concepts=conceptsOf(book), guides=guidesOf(book);
     var linked=book.chapters.filter(function(c){return (c.programs||[]).length}).length;
 
     app.innerHTML=
@@ -61,11 +66,19 @@
         '<svg class="links" id="links" aria-hidden="true"></svg>'+
         '<div class="col left">'+left.map(bubble).join('')+'</div>'+
         '<div class="center">'+
-          (book.guide
-            ? '<a class="cover-link" href="#/book/'+esc(book.id)+'/guide" title="'+esc(book.guideTitle||'한눈에 정리')+' 보기">'+
-                '<span class="book3d"><span class="page" aria-hidden="true"><b>'+esc(book.guideTitle||'한눈에 정리')+'</b><i></i><i></i><i></i><i></i><i></i></span>'+
-                '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지 · 누르면 '+esc(book.guideTitle||'한눈에 정리')+'"></span>'+
-                '<span class="cover-hint">표지를 누르면 '+esc(book.guideTitle||'한눈에 정리')+'</span></a>'
+          (guides.length>1
+            // 여러 자료: 표지를 넘기면 안쪽 쪽에서 고른다
+            ? '<div class="cover-link choose">'+
+                '<span class="book3d"><span class="page choices"><small>무엇을 펼쳐 볼까?</small>'+
+                  guides.map(function(g){ return '<a class="pick" href="#/book/'+esc(book.id)+'/'+esc(g.id)+'" aria-label="'+esc(g.label+' '+g.title)+'"><em>'+esc(g.label)+'</em><b>'+esc(g.title)+'</b></a>'; }).join('')+
+                '</span>'+
+                '<img class="cover" id="cover" data-flip role="button" tabindex="0" aria-expanded="false" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지 · 누르면 '+esc(guides.map(function(g){return g.label;}).join('·'))+' 자료를 고른다"></span>'+
+                '<button class="cover-hint" type="button" data-flip data-closed="표지를 넘기면 '+esc(guides.map(function(g){return g.label;}).join('·'))+' 자료">표지를 넘기면 '+esc(guides.map(function(g){return g.label;}).join('·'))+' 자료</button></div>'
+            : guides.length
+            ? '<a class="cover-link" href="#/book/'+esc(book.id)+'/'+esc(guides[0].id)+'" title="'+esc(guides[0].title)+' 보기">'+
+                '<span class="book3d"><span class="page" aria-hidden="true"><b>'+esc(guides[0].title)+'</b><i></i><i></i><i></i><i></i><i></i></span>'+
+                '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지 · 누르면 '+esc(guides[0].title)+'"></span>'+
+                '<span class="cover-hint">표지를 누르면 '+esc(guides[0].title)+'</span></a>'
             : '<img class="cover" id="cover" src="'+url(book.dir+'/'+book.cover)+'" alt="『'+esc(book.title)+'』 표지">')+
           '<div><h1>'+esc(book.title)+'</h1><p class="who">'+esc(book.author)+(book.translator?' 지음 · '+esc(book.translator)+' 옮김':'')+'</p></div>'+
           (book.intro?'<p class="intro">'+esc(book.intro)+'</p>':'')+
@@ -84,7 +97,12 @@
       });
     });
     // 표지를 누르면 책이 열리는 모습을 보여 준 뒤 정리로 간다
-    var cl=app.querySelector('.cover-link');
+    // 자료가 여럿이면 표지만 넘기고, 안쪽 쪽에서 고르게 한다
+    app.querySelectorAll('[data-flip]').forEach(function(b){
+      b.addEventListener('click',function(e){ e.stopPropagation(); flipCover(undefined, e.detail===0); });
+      b.addEventListener('keydown',function(e){ if(b.tagName==='IMG' && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); flipCover(undefined, true); } });
+    });
+    var cl=app.querySelector('a.cover-link');
     if(cl) cl.addEventListener('click',function(e){
       if(still()) return;
       e.preventDefault();
@@ -104,6 +122,20 @@
     window.scrollTo(0,0);
   }
   var unfoldT=0;
+  // 표지 넘기기/덮기 (open 생략 시 뒤집기)
+  function flipCover(open, byKey){
+    var box=app.querySelector('.cover-link.choose'); if(!box) return;
+    if(open===undefined) open=!box.classList.contains('open');
+    if(open===box.classList.contains('open')) return;
+    box.classList.toggle('open',open);
+    var img=box.querySelector('img[data-flip]'), hint=box.querySelector('button[data-flip]');
+    img.setAttribute('aria-expanded',open);
+    hint.textContent=open?'표지 덮기':hint.getAttribute('data-closed');
+    if(open && byKey){ var p=box.querySelector('.pick'); if(p) setTimeout(function(){ p.focus({preventScroll:true}); },still()?0:500); }
+  }
+  // 책 밖을 누르거나 Esc를 누르면 표지를 다시 덮는다
+  document.addEventListener('click',function(e){ var box=app.querySelector('.cover-link.choose.open'); if(box && !box.contains(e.target)) flipCover(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && viewer.hidden) flipCover(false); });
   function still(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
   // 소제목 한 줄: 시작 쪽 + 소제목들
   function secs(ch){
@@ -170,7 +202,8 @@
   /* ---------- 프로그램 보기 ---------- */
   var viewer=$('viewer'), frame=$('vFrame'), current=null;
   function openProgram(book, pid){
-    if(pid==='guide' && book.guide){ openGuide(book); return; }
+    var gs=guidesOf(book);
+    for(var j=0;j<gs.length;j++) if(gs[j].id===pid){ openGuide(book, j); return; }
     var all=programsOf(book), k=-1;
     for(var i=0;i<all.length;i++) if(all[i].p.id===pid) k=i;
     if(k<0){ closeViewer(); return; }
@@ -188,17 +221,20 @@
     showViewer(false);
     current=book;
   }
-  // 표지를 누르면 여는 한눈에 정리: 같은 뷰어를 쓰고, ›는 첫 프로그램으로
-  function openGuide(book){
-    var src=url(book.dir+'/'+book.guide), first=programsOf(book)[0], name=book.guideTitle||'한눈에 정리';
-    $('vCh').textContent=book.guideLabel||'한눈에';
+  // 표지 뒤의 자료: 같은 뷰어를 쓰고, ‹ ›는 자료끼리 오가다 마지막 자료 다음은 첫 프로그램으로
+  function openGuide(book, k){
+    var gs=guidesOf(book), g=gs[k], src=url(book.dir+'/'+g.file), name=g.title;
+    var prev=gs[k-1], next=gs[k+1], first=programsOf(book)[0];
+    $('vCh').textContent=g.label||'한눈에';
     $('vTitle').textContent=name;
     $('vOpen').href=src;
     if(frame.getAttribute('src')!==src) frame.setAttribute('src',src);
-    $('vPrev').disabled=true; $('vPrev').onclick=null; $('vPrev').title='';
-    $('vNext').disabled=!first;
-    $('vNext').onclick=function(){ if(first) location.hash='#/book/'+book.id+'/'+first.p.id; };
-    $('vNext').title=first?'다음: '+first.p.title:'';
+    $('vPrev').disabled=!prev;
+    $('vPrev').onclick=function(){ if(prev) location.hash='#/book/'+book.id+'/'+prev.id; };
+    $('vPrev').title=prev?'이전: '+prev.title:'';
+    $('vNext').disabled=!(next||first);
+    $('vNext').onclick=function(){ if(next) location.hash='#/book/'+book.id+'/'+next.id; else if(first) location.hash='#/book/'+book.id+'/'+first.p.id; };
+    $('vNext').title=next?'다음: '+next.title:first?'다음: '+first.p.title:'';
     document.title=name+' · '+book.title;
     showViewer(true);
     current=book;
@@ -218,6 +254,7 @@
     viewer.hidden=true; frame.removeAttribute('src'); document.body.classList.remove('locked');
     viewer.classList.remove('sheet-in','enter');
     var cl=app.querySelector('.cover-link.opening'); if(cl) cl.classList.remove('opening');   // 돌아오면 표지가 다시 닫힌다
+    flipCover(false);
     if(current) document.title=current.title+' · 책 개념 지도';
     current=null;
     drawLinks();
