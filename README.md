@@ -7,7 +7,7 @@
 
 | 책 폴더 | 책 | 연결된 프로그램 |
 |---|---|---|
-| `books/how-to-lie-with-statistics/` | 『새빨간 거짓말, 통계』 (대럴 허프) | 14개 (1~10장) |
+| `books/how-to-lie-with-statistics/` | 『새빨간 거짓말, 통계』 (대럴 허프) | 15개 (1~10장) |
 | `books/why-machines-learn/` | 『기계는 왜 학습하는가』 (아닐 아난타스와미) | 23개 (1~12장) |
 | `books/language-of-math/` | 『수학의 언어로 세상을 본다면』 (오구리 히로시) | 2개 (1장) |
 
