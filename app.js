@@ -30,20 +30,85 @@
   function renderLibrary(){
     shown=''; concept=null;
     document.title='책 개념 지도';
-    var cards=BOOKS.map(function(b){
-      var n=programsOf(b).length, chs=b.chapters.filter(function(c){return (c.programs||[]).length}).length;
-      return '<a class="bcard" href="#/book/'+esc(b.id)+'">'+
-        '<img src="'+url(b.dir+'/'+b.cover)+'" alt="『'+esc(b.title)+'』 표지">'+
-        '<div><div class="t">'+esc(b.title)+'</div><div class="a">'+esc(b.author)+(b.translator?' 지음 · '+esc(b.translator)+' 옮김':'')+'</div>'+
-        '<div class="c"><span class="pill red">프로그램 '+n+'개</span><span class="pill">'+b.chapters.length+'장 중 '+chs+'장 연결</span></div></div></a>';
+    // 책꽂이: 책등이 보이게 꽂는다. 두께는 프로그램 수, 높이는 제목 길이에 따라
+    var total=0;
+    var spines=BOOKS.map(function(b,i){
+      var n=programsOf(b).length; total+=n;
+      var w=Math.round(54+Math.min(n,30)*.5), h=Math.max(270,Math.min(370,b.title.length*15+138));
+      return '<a class="spine" href="#/book/'+esc(b.id)+'" data-i="'+i+'" style="--w:'+w+'px;--h:'+h+'px;--c:'+SPINE_FALLBACK[i%SPINE_FALLBACK.length]+'"'+
+        ' aria-label="『'+esc(b.title)+'』 열기, 프로그램 '+n+'개">'+
+        '<span class="sp-title" aria-hidden="true">'+esc(b.title)+'</span><span class="sp-n" aria-hidden="true">'+n+'</span></a>';
     }).join('');
     app.innerHTML=
       '<header class="lib-head"><p class="kicker">독서 × 수학 수업</p><h1>책으로 여는 개념 지도</h1>'+
-      '<p>책을 고르면 목차를 따라 장마다 연결된 개념 프로그램을 바로 열어 볼 수 있다.</p></header>'+
-      '<section class="shelf" aria-label="책 목록">'+cards+
-      '<div class="addcard"><b>새 책 추가하기</b><span><code>books/</code> 폴더에 책 폴더를 만들고, <code>data/books.js</code>에 목차와 프로그램을 적는다.</span><span>자세한 방법은 README.md</span></div>'+
-      '</section>';
+      '<p>책꽂이에서 책을 꺼내면 목차를 따라 장마다 연결된 개념 프로그램을 바로 열어 볼 수 있다.</p>'+
+      '<div class="lib-stat"><span class="pill">책 '+BOOKS.length+'권</span><span class="pill red">프로그램 '+total+'개</span></div></header>'+
+      '<section class="library">'+
+        '<div class="bookcase" role="group" aria-label="책꽂이">'+
+          '<div class="books">'+spines+
+            '<div class="spine ghost" title="새 책 추가: books/ 폴더에 책 폴더를 만들고 data/books.js에 목차와 프로그램을 적는다 (README.md)"><span class="sp-title">새 책 자리</span><span class="sp-n">+</span></div>'+
+            '<p class="shelf-note" aria-hidden="true">← 다음 책은 여기에</p>'+
+          '</div>'+
+          '<div class="plank" aria-hidden="true"></div>'+
+        '</div>'+
+        '<aside class="preview" id="preview" aria-live="polite"></aside>'+
+      '</section>'+
+      '<p class="lib-add">새 책 추가: <code>books/</code> 폴더에 책 폴더를 만들고, <code>data/books.js</code>에 목차와 프로그램을 적는다. 자세한 방법은 README.md</p>';
+    var list=app.querySelectorAll('.spine[data-i]');
+    list.forEach(function(s){
+      var i=+s.getAttribute('data-i');
+      s.addEventListener('mouseenter',function(){ preview(i); });
+      s.addEventListener('focus',function(){ preview(i); });
+      paintSpine(s, BOOKS[i]);
+    });
+    preview(0);
     window.scrollTo(0,0);
+  }
+  // 책을 꺼내면 옆 카드에 표지와 정보가 나온다
+  function preview(i){
+    var b=BOOKS[i], pv=$('preview'); if(!b||!pv) return;
+    app.querySelectorAll('.spine.on').forEach(function(s){ s.classList.remove('on'); });
+    var sp=app.querySelector('.spine[data-i="'+i+'"]'); if(sp) sp.classList.add('on');
+    if(pv.getAttribute('data-i')===String(i)) return;
+    pv.setAttribute('data-i',i);
+    var n=programsOf(b).length, chs=b.chapters.filter(function(c){return (c.programs||[]).length}).length;
+    pv.innerHTML=
+      '<a class="pv-cover" href="#/book/'+esc(b.id)+'" tabindex="-1" aria-hidden="true"><img src="'+url(b.dir+'/'+b.cover)+'" alt=""></a>'+
+      '<div class="pv-body"><div class="t">'+esc(b.title)+'</div>'+
+        '<div class="a">'+esc(b.author)+(b.translator?' 지음 · '+esc(b.translator)+' 옮김':'')+'</div>'+
+        '<div class="c"><span class="pill red">프로그램 '+n+'개</span><span class="pill">'+b.chapters.length+'장 중 '+chs+'장 연결</span></div>'+
+        (b.intro?'<p class="pv-intro">'+esc(b.intro)+'</p>':'')+
+        '<a class="btn go" href="#/book/'+esc(b.id)+'">책 지도 열기 →</a></div>';
+    if(!still()){ pv.classList.remove('swap'); void pv.offsetWidth; pv.classList.add('swap'); }
+  }
+  // 책등 색: 표지에서 가장 또렷한 색을 뽑아 조금 어둡게 (실패하면 기본 색)
+  var SPINE_FALLBACK=['#8E2A33','#23457C','#3E5E46','#6B4E8A'], spineCache={};
+  function paintSpine(el, b){
+    if(b.spine){ el.style.setProperty('--c',b.spine); return; }
+    if(spineCache[b.id]){ el.style.setProperty('--c',spineCache[b.id]); return; }
+    var im=new Image();
+    im.onload=function(){
+      try{
+        var W=24,H=34,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+        var cx=cv.getContext('2d'); cx.drawImage(im,0,0,W,H);
+        var d=cx.getImageData(0,0,W,H).data, r=0,g=0,bl=0,ws=0;
+        for(var k=0;k<d.length;k+=4){
+          var mx=Math.max(d[k],d[k+1],d[k+2]), mn=Math.min(d[k],d[k+1],d[k+2]), s=(mx-mn)/255, wt=s*s+.02;
+          r+=d[k]*wt; g+=d[k+1]*wt; bl+=d[k+2]*wt; ws+=wt;
+        }
+        var hsl=toHsl(r/ws,g/ws,bl/ws);
+        var c='hsl('+Math.round(hsl[0])+','+Math.round(Math.max(.28,Math.min(.62,hsl[1]))*100)+'%,'+Math.round(Math.max(.24,Math.min(.38,hsl[2]))*100)+'%)';
+        spineCache[b.id]=c; el.style.setProperty('--c',c);
+      }catch(e){}
+    };
+    im.src=url(b.dir+'/'+b.cover);
+  }
+  function toHsl(r,g,b){
+    r/=255; g/=255; b/=255;
+    var mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, h=0, s=0, d=mx-mn;
+    if(d){ s=l>.5?d/(2-mx-mn):d/(mx+mn);
+      h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; }
+    return [h,s,l];
   }
 
   /* ---------- 책 지도 ---------- */
