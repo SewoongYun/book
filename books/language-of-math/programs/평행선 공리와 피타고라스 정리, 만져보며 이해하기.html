@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평행선 공리와 피타고라스 정리, 만져보며 이해하기</title>
+<meta name="claude:search" content="책 제6장 우주의 형태를 측정하다 183–195쪽을 탭으로 따라가는 인터랙티브 학습 노트. 유클리드의 다섯 공리를 점을 끌며 그려 보고, 평행선 공리에서 동위각·엇각, 삼각형 내각의 합 180도를 증명한다. 피타고라스 정리의 정사각형 재배치 증명, 반원·정오각형으로 일반화한 피타고라스 정리, 직각삼각형을 접어 보이는 '평생 잊지 않을 증명'을 애니메이션으로 본다. 크림색 바탕 보라 강조, 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 시리즈(무한·소수·괴델)와 같은 학습 노트 톤: 크림 바탕, 보라 강조, 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+section p{max-width:62ch}
+h2{font-family:'Noto Serif KR',serif;font-size:1.28rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.ov{text-decoration:overline;font-family:'Times New Roman',serif;font-style:italic}
+.v{font-family:'Times New Roman',serif;font-style:italic}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink);color:#fff}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem;animation:pop .35s ease}
+.lockflow .lf b.h{display:block;color:var(--accent);font-size:.82rem}
+.lockflow .lf.bad{background:#fbecea}.lockflow .lf.bad b.h{color:#8e2a2a}
+.lockflow .lf.good{background:#eaf4ee}.lockflow .lf.good b.h{color:#1f5a38}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:scale(1);opacity:1}}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:8px}
+.thm{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95rem;line-height:1.95}
+.thm b.t{display:block;font-family:'Noto Serif KR',serif;margin-bottom:2px}
+.ax{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.ax button{text-align:left;background:#fff;line-height:1.55;padding:8px 12px;font-size:.92rem}
+.ax button b{color:var(--accent);margin-right:6px}
+.ax button.on{border-color:var(--accent);background:#f1ecfa}
+.ax button.five{border-style:dashed}
+.greek{font-family:'Times New Roman',serif;font-style:italic;font-size:1.05em}
+.boa{font-family:'Noto Serif KR',serif;font-size:1.25rem;text-align:center;color:var(--accent);margin:8px 0 0}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제6장 우주의 형태를 측정하다 · 183–195쪽</div>
+  <h1>평행선 공리와 피타고라스 정리, 만져보며 이해하기</h1>
+  <p class="sub">우주의 모양을 재려면 먼저 ‘평평한 공간’의 규칙부터 알아야 해요. 유클리드의 다섯 공리에서 출발해 삼각형 내각의 합 180°, 그리고 피타고라스 정리까지, 점을 끌고 도형을 접어 보며 따라가요.</p>
+  <div class="road" id="road">
+    <button data-go="axiom"><b>1부 · 1–2탭</b><span>유클리드의 공리</span><small>다섯 공리 · 평행선 공리</small></button>
+    <button data-go="alt"><b>2부 · 3–4탭</b><span>삼각형의 내각</span><small>동위각·엇각 · 180°</small></button>
+    <button data-go="pyth"><b>3부 · 5–8탭</b><span>피타고라스 정리</span><small>재배치 · 일반화 · 접기</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="axiom"><span class="n">1</span>다섯 공리</button>
+  <button data-t="fifth"><span class="n">2</span>평행선 공리</button>
+  <span class="part">2부</span><button data-t="alt"><span class="n">3</span>동위각·엇각</button>
+  <button data-t="angle"><span class="n">4</span>내각의 합</button>
+  <span class="part">3부</span><button data-t="pyth"><span class="n">5</span>피타고라스</button>
+  <button data-t="general"><span class="n">6</span>일반화</button>
+  <button data-t="fold"><span class="n">7</span>잊지 않을 증명</button>
+  <button data-t="summary"><span class="n">8</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 다섯 공리 ============ -->
+<div class="tab" id="t-axiom">
+<div class="goal"><span class="tag">1 · 183–185쪽</span><span class="q">당연한 것도 하나하나 ‘공리’로 적어 둔다</span>그리고 공리만으로 정리를 이끌어 내요.</div>
+<section>
+  <h2>유클리드의 다섯 공리</h2>
+  <p>고대 그리스인은 당연해 보이는 것도 <b>공리</b>로 못 박고, 공리만 써서 <b>정리</b>를 끌어냈어요. 그래서 수학의 정리는 언제까지나 성립하는 진리가 됐어요. 그 본보기가 유클리드 기하학이에요(183쪽). 공리를 눌러 보고, 그림의 두 점 P, Q를 끌어 보세요.</p>
+  <div class="ax" id="ax1"></div>
+  <canvas id="c1"></canvas>
+  <div class="status" id="s1"></div>
+  <div class="ask"><b>먼저 생각해 보기</b>공리 1~4와 공리 5를 나란히 읽어 보세요. 무엇이 다르게 느껴지나요?</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>공리 5만 유독 길고 복잡한 이유는?</summary>
+    <p>공리 1~4는 자와 컴퍼스로 <b>눈앞에서 바로 확인</b>할 수 있어요. 공리 5는 ‘끝없이 늘이면 <b>어딘가에서</b> 만난다’고 해요. 두 내각의 합이 179.9°라면 만나는 곳은 아주 멀리 있어서, 종이 위에서는 확인할 수 없어요. 그래서 고대 그리스 때부터 2000년 동안 많은 수학자가 공리 5를 ‘공리’가 아니라 공리 1~4로 증명되는 ‘정리’라고 생각하고 증명하려 했어요(185쪽). 다음 탭에서 직접 확인해 봐요.</p>
+  </details>
+</section>
+<section>
+  <h2>몇 개의 원리에서 복잡한 성질까지</h2>
+  <p>몇 개 안 되는 원리에서 출발해 복잡한 성질을 이끌어 내는 유클리드의 방식은 스피노자 같은 신학자부터 데카르트, 뉴턴 같은 과학자에게까지 영향을 줬어요(184쪽).</p>
+  <ul class="tl">
+    <li><b>기원전 300년경</b>유클리드 『원론』, 공리 다섯 개 위에 평면 기하학을 세움</li>
+    <li><b>1776</b>제퍼슨이 기초한 「독립선언문」 제2단락은 ‘자명한 진리로 여긴다’로 시작해요</li>
+    <li><b>1860년대</b>링컨은 『원론』을 익혔고, ‘같은 것과 같은 것은 서로 같다’는 원리로 노예해방의 논리를 설명해요(영화 〈링컨〉의 한 장면)</li>
+  </ul>
+  <div class="note">유클리드 논증법은 의견이 다른 사람을 논리로 설득하는 방법이라서 민주주의의 기초이기도 하다고 책은 말해요(185쪽). 앞 자료 ‘괴델’에서 본 ‘공리계’라는 생각이 여기서 시작됐어요.</div>
+</section>
+<div class="navrow"><span></span><button data-go="fifth">다음: 평행선 공리 →</button></div>
+</div>
+
+<!-- ============ TAB 2 평행선 공리 ============ -->
+<div class="tab" id="t-fifth">
+<div class="goal"><span class="tag">2 · 184–185쪽</span><span class="q">두 내각의 합이 180°보다 조금 작으면, 어디서 만날까?</span>그림 2를 직접 움직여 봐요.</div>
+<section>
+  <h2>제5공리: 내각의 합이 2직각보다 작으면</h2>
+  <p>세로로 그은 직선(점선)이 두 직선과 만나요. 같은 쪽에 생기는 두 내각 <span class="v">a</span>, <span class="v">b</span>의 합이 180°(2직각)보다 작으면, 두 직선은 그쪽에서 만나요. 위아래 두 점 사이의 거리를 1칸으로 잡을게요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>a + b = 179°라면, 만나는 곳은 몇 칸쯤 떨어져 있을까?</div>
+  <div class="presets" id="pre2"></div>
+  <div class="two">
+    <div class="slider"><label><span>아래 내각 a</span><b id="l2a"></b></label><input type="range" id="r2a" min="30" max="150" step="0.5" value="70"></div>
+    <div class="slider"><label><span>위 내각 b</span><b id="l2b"></b></label><input type="range" id="r2b" min="30" max="150" step="0.5" value="80"></div>
+  </div>
+  <canvas id="c2"></canvas>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+</section>
+<section>
+  <h2>바꿔 말하면: 평행선은 단 하나</h2>
+  <div class="thm"><b class="t">[공리 5′] (185쪽)</b>직선과 그 바깥에 한 점이 있으면, 그 점을 지나 그 직선에 평행한 직선을 단 하나 그릴 수 있다.</div>
+  <p>점 R을 지나는 직선을 돌려 보세요. 아래 직선과 만나지 않는 각도는 몇 개일까요?</p>
+  <div class="slider"><label><span>R을 지나는 직선의 기울기</span><b id="l2t"></b></label><input type="range" id="r2t" min="-30" max="30" step="0.25" value="8"></div>
+  <canvas id="c2b"></canvas>
+  <div class="calc" id="calc2b"></div>
+  <div class="status" id="s2b"></div>
+  <div class="key"><b>평행선 공리</b>: 공리 5와 공리 5′는 같은 말이에요. 그래서 공리 5를 ‘평행선 공리’라고 불러요. 2000년의 노력 끝에, 공리 5는 공리 1~4로 증명할 수 <b>없는</b> 독립된 공리라는 것이 밝혀졌어요. 이것을 가장 먼저 알아차린 사람은 가우스예요(185쪽). 이 이야기는 책 6장 후반부에 다시 나와요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>공리 5에서 공리 5′가 나오는 이유는?</summary>
+    <p>R에서 아래 직선에 수선을 내리고, R을 지나며 그 수선과 90°를 이루는 직선을 그어요. 이것과 다른 직선은 한쪽 내각이 90°보다 작아져서, 같은 쪽 내각의 합이 90° + (90°보다 작은 각) &lt; 180°. 공리 5에 따라 그쪽에서 만나요. 그래서 만나지 않는 직선은 단 하나뿐이에요. 위 그림에서 기울기 0일 때만 ‘평행’이 뜨는 것이 이 이야기예요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="axiom">← 이전</button><button data-go="alt">다음: 2부 동위각·엇각 →</button></div>
+</div>
+
+<!-- ============ TAB 3 동위각·엇각 ============ -->
+<div class="tab" id="t-alt">
+<div class="goal"><span class="tag">3 · 188쪽</span><span class="q">평행선의 동위각과 엇각은 왜 같을까?</span>중1 때 ‘당연히’ 배운 것을 공리 5로 증명해요.</div>
+<section>
+  <h2>평행선과 한 직선이 만들 때</h2>
+  <p>평행한 두 직선을 비스듬한 직선이 지나요. 네 각 <span class="v">a</span>, <span class="v">b</span>, <span class="v">c</span>, <span class="v">d</span>를 살펴봐요. ‘위 직선 기울이기’로 평행을 깨뜨려 보면 무엇이 달라지는지도 보여요.</p>
+  <div class="two">
+    <div class="slider"><label><span>비스듬한 직선의 각</span><b id="l3a"></b></label><input type="range" id="r3a" min="35" max="145" step="1" value="62"></div>
+    <div class="slider"><label><span>위 직선 기울이기</span><b id="l3f"></b></label><input type="range" id="r3f" min="-15" max="15" step="0.5" value="0"></div>
+  </div>
+  <canvas id="c3"></canvas>
+  <div class="legend"><span><i style="background:#c4572b"></i>a (아래)</span><span><i style="background:#2f5d9e"></i>b (a의 동위각)</span><span><i style="background:#6a4fb3"></i>c (a의 엇각)</span><span><i style="background:#2f8f5b"></i>d</span></div>
+  <div class="calc" id="calc3"></div>
+</section>
+<section>
+  <h2>증명: 공리 5에서 출발</h2>
+  <p>책 188쪽 상자의 흐름을 한 단계씩 따라가요.</p>
+  <div class="sdots" id="dots3"></div>
+  <div class="lockflow" id="flow3"></div>
+  <div class="navrow"><button id="b3prev">← 이전 단계</button><button class="primary" id="b3next">다음 단계 →</button></div>
+  <div class="key"><b>정리</b>: 평행선의 동위각은 같고(<span class="v">a</span> = <span class="v">b</span>), 엇각도 같다(<span class="v">a</span> = <span class="v">c</span>). 이것을 이용하면 삼각형의 내각의 합의 정리를 증명할 수 있어요(188쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>1단계에서 공리 5는 어떻게 쓰였을까?</summary>
+    <p>공리 5는 ‘합이 180°보다 작으면 <b>만난다</b>’예요. 1단계는 그 대우를 써요. ‘만나지 않으면 합이 180°보다 작지 않다’. 평행선은 오른쪽에서도, 왼쪽에서도 만나지 않으니 양쪽 모두 합이 180° 이상이에요. 양쪽 합을 더하면 정확히 360°이니, 둘 다 180°일 수밖에 없어요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="fifth">← 이전</button><button data-go="angle">다음: 내각의 합 →</button></div>
+</div>
+
+<!-- ============ TAB 4 내각의 합 ============ -->
+<div class="tab" id="t-angle">
+<div class="goal"><span class="tag">4 · 185, 188–189쪽</span><span class="q">어떤 삼각형이든 세 각을 더하면 180°</span>초등학교 방법과 증명 방법을 나란히</div>
+<section>
+  <h2>삼각형의 내각의 합</h2>
+  <p>꼭짓점 <span class="v">a</span>, <span class="v">b</span>, <span class="v">c</span>를 끌어 아무 삼각형이나 만들어 보세요. 책처럼 꼭짓점과 그 내각을 같은 기호로 써요.</p>
+  <div class="presets" id="pre4"></div>
+  <canvas id="c4"></canvas>
+  <canvas id="c4b"></canvas>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <div class="key"><b>증명 (그림 5)</b>: 꼭짓점 <span class="v">c</span>를 지나 선분 <span class="ov">ab</span>에 평행한 직선을 그어요. 한 직선 위에서 <span class="v">a′</span> + <span class="v">c</span> + <span class="v">b′</span> = 180°. 평행선의 엇각은 같으니(3탭) <span class="v">a</span> = <span class="v">a′</span>, <span class="v">b</span> = <span class="v">b′</span>. 따라서 <span class="v">a</span> + <span class="v">b</span> + <span class="v">c</span> = 180°(189쪽).</div>
+  <div class="note">초등학교에서는 세 각을 떼어 붙여 직선이 되는 것을 ‘보여 줘요’(그림 4). 그럴듯하지만 ‘모든’ 삼각형에서 그렇다는 보장은 평행선 공리에서 나와요. 이 정리는 에라토스테네스가 지구 크기를 잴 때도 쓰였고, 책 6장 후반부에 다시 나오니 기억해 두자고 해요(185, 189쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 뒷부분 예고) 지구본 위에 그린 삼각형도 180°일까?</summary>
+    <p>북극점, 그리고 적도 위의 경도 0°와 경도 90° 지점을 이어요. 적도와 두 경선은 90°로 만나고, 북극점에서 두 경선 사이 각도 90°예요.</p>
+    <div class="calc"><div class="row"><span class="lbl">세 각</span>90° + 90° + 90° = <span class="warn">270°</span></div></div>
+    <p>곡면 위에서는 평행선 공리가 성립하지 않아서 내각의 합이 180°가 아니에요. 거꾸로, 삼각형의 내각의 합을 재면 공간이 휘었는지 알 수 있어요. 이것이 ‘우주의 형태를 측정하는’ 실마리예요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="alt">← 이전</button><button data-go="pyth">다음: 3부 피타고라스 →</button></div>
+</div>
+
+<!-- ============ TAB 5 피타고라스 ============ -->
+<div class="tab" id="t-pyth">
+<div class="goal"><span class="tag">5 · 190–192쪽</span><span class="q">보조선 하나 긋고 “보라!”</span>정리(theorem)의 어원과 피타고라스 정리</div>
+<section>
+  <h2>theorem은 ‘잘 보다’</h2>
+  <p>영어 theorem은 고대 그리스어 <span class="greek">θεωρέω</span>(theoreo)에서 왔고, 원래 뜻은 ‘잘 보다’예요. theater(극장)의 어원 <span class="greek">θεάομαι</span>(theaomai)와도 뿌리가 같아요. 평면 기하학의 증명은 도형을 그리고 보조선 하나를 긋고 “보라”라고 하면 끝나는 경우가 많아요(190쪽).</p>
+  <div class="thm"><b class="t">피타고라스 정리 · 『원론』 제1권 명제 47 (190쪽)</b>직각삼각형의 꼭짓점을 <span class="v">a</span>, <span class="v">b</span>, <span class="v">c</span>라 하고 <span class="v">b</span>의 내각이 직각일 때, 세 변의 길이 사이에는 <span class="ov">ca</span><sup>2</sup> = <span class="ov">ab</span><sup>2</sup> + <span class="ov">bc</span><sup>2</sup>인 관계가 있다.</div>
+  <div class="two">
+    <div class="slider"><label><span><span class="ov">ab</span></span><b id="l5p"></b></label><input type="range" id="r5p" min="1" max="6" step="0.5" value="3"></div>
+    <div class="slider"><label><span><span class="ov">bc</span></span><b id="l5q"></b></label><input type="range" id="r5q" min="1" max="6" step="0.5" value="4"></div>
+  </div>
+  <canvas id="c5a"></canvas>
+  <div class="note">이 정리는 데카르트 좌표의 거리 공식에 쓰여요. 그래서 오늘날 과학과 공학의 기초가 됐고, 증명법만 수백 가지예요(190쪽).</div>
+</section>
+<section>
+  <h2>그림 7의 증명: 네 삼각형 옮기기</h2>
+  <div class="ask"><b>먼저 생각해 보기</b>한 변이 <span class="ov">ab</span> + <span class="ov">bc</span>인 큰 정사각형 안에 직각삼각형 네 개를 넣었어요. 삼각형을 옮겨도 빈 곳의 넓이는 그대로일까?</div>
+  <div class="slider"><label><span>삼각형 옮기기</span><b id="l5t"></b></label><input type="range" id="r5t" min="0" max="1" step="0.01" value="0"></div>
+  <div class="controls"><button class="primary" id="b5play">옮겨 보기</button></div>
+  <canvas id="c5b"></canvas>
+  <div class="legend"><span><i style="background:#ece6f8;border:1px solid #cdbcf5"></i>빈 곳</span><span><i style="background:#efe9dd;border:1px solid #bdb5a8"></i>직각삼각형 4개</span></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>저자는 왜 이 증명을 ‘기억할 수 없다’고 할까?</summary>
+    <p>그럴듯하지만, 큰 정사각형을 떠올리는 것도 삼각형을 그 자리에 놓는 것도 ‘왜 그렇게 하는지’가 그림에 드러나지 않아요. 저자는 이것을 정리의 참뜻이 증명에 반영되지 않았기 때문이라고 봐요(192쪽). 한 가지 더: 가운데 빈 곳이 <b>정사각형</b>이라는 것은 직각삼각형의 두 예각의 합이 90°라서(4탭의 내각의 합!) 모서리에서 90° + 남은 각 = 180°가 되기 때문이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="angle">← 이전</button><button data-go="general">다음: 일반화 →</button></div>
+</div>
+
+<!-- ============ TAB 6 일반화 ============ -->
+<div class="tab" id="t-general">
+<div class="goal"><span class="tag">6 · 192–194쪽</span><span class="q">꼭 정사각형이어야 할까?</span>세 변에 반원을 붙여도, 오각형을 붙여도</div>
+<section>
+  <h2>일반화된 피타고라스 정리</h2>
+  <div class="thm"><b class="t">『원론』 제6권 명제 31 (192–193쪽)</b>세 개의 닮은 도형 A, B, C가 있고, 대응하는 변의 길이가 각각 직각삼각형의 세 변 <span class="ov">ab</span>, <span class="ov">bc</span>, <span class="ov">ca</span>와 같다고 하자. 이때 세 도형의 넓이 사이에는 A + B = C가 성립한다.</div>
+  <p>도형을 골라 세 변에 붙여 보세요.</p>
+  <div class="presets" id="pre6"></div>
+  <div class="two">
+    <div class="slider"><label><span><span class="ov">ab</span></span><b id="l6p"></b></label><input type="range" id="r6p" min="1" max="6" step="0.5" value="3"></div>
+    <div class="slider"><label><span><span class="ov">bc</span></span><b id="l6q"></b></label><input type="range" id="r6q" min="1" max="6" step="0.5" value="4"></div>
+  </div>
+  <canvas id="c6"></canvas>
+  <div class="calc" id="calc6"></div>
+  <div class="status" id="s6"></div>
+  <div class="note">원래의 피타고라스 정리는 정사각형만 다뤘고, 정사각형을 잘라 다시 붙이는 방법으로 증명할 수 있었어요. 반원은 큰 반원을 작은 반원 두 개로 알맞게 나누기 어려워서 그 방법이 안 통해요(193–194쪽).</div>
+</section>
+<section>
+  <h2>닮음비가 X면 넓이는 X<sup>2</sup>배</h2>
+  <div class="ask"><b>먼저 생각해 보기</b>반원의 지름을 2배로 늘이면 넓이는 몇 배가 될까?</div>
+  <div class="slider"><label><span>닮음비 X</span><b id="l6x"></b></label><input type="range" id="r6x" min="1" max="4" step="0.5" value="2"></div>
+  <div class="calc" id="calc6x"></div>
+  <div class="key"><b>비례 관계 (194쪽)</b>: A : B : C = <span class="ov">ab</span><sup>2</sup> : <span class="ov">bc</span><sup>2</sup> : <span class="ov">ca</span><sup>2</sup>. 그래서 <b>어느 한 도형</b>에서 A + B = C를 증명하면, 비례 관계에 따라 다른 모든 도형에서도 성립해요. 정사각형은 이 증명에 가장 알맞은 도형이 아니에요. 가장 알맞은 도형은 따로 있어요. 바로 <b>직각삼각형 자신</b>이에요(194쪽).</div>
+</section>
+<div class="navrow"><button data-go="pyth">← 이전</button><button data-go="fold">다음: 평생 잊지 않을 증명 →</button></div>
+</div>
+
+<!-- ============ TAB 7 접기 ============ -->
+<div class="tab" id="t-fold">
+<div class="goal"><span class="tag">7 · 194–195쪽</span><span class="q">평생 잊지 않을 증명</span>직각삼각형을 접어 넘기고, 다시 접어 넣으면 끝</div>
+<section>
+  <h2>그림 9: 접어서 보라</h2>
+  <p>세 변에 붙일 닮은 도형으로 <b>직각삼각형</b>을 골라요. 슬라이더를 끝까지 밀어 보세요.</p>
+  <div class="slider"><label><span>진행</span><b id="l7t"></b></label><input type="range" id="r7t" min="0" max="3" step="0.01" value="0"></div>
+  <div class="controls"><button class="primary" id="b7play">처음부터 재생</button></div>
+  <div class="two">
+    <div class="slider"><label><span><span class="ov">ab</span></span><b id="l7p"></b></label><input type="range" id="r7p" min="1" max="6" step="0.5" value="3"></div>
+    <div class="slider"><label><span><span class="ov">bc</span></span><b id="l7q"></b></label><input type="range" id="r7q" min="1" max="6" step="0.5" value="4"></div>
+  </div>
+  <canvas id="c7"></canvas>
+  <div class="status" id="s7"></div>
+  <div class="calc" id="calc7"></div>
+</section>
+<section>
+  <h2>왜 이것으로 피타고라스 정리가 될까</h2>
+  <div class="sdots" id="dots7"></div>
+  <div class="lockflow" id="flow7"></div>
+  <div class="navrow"><button id="b7prev">← 이전 단계</button><button class="primary" id="b7next">다음 단계 →</button></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>A와 B가 abc 안에 ‘정확히’ 포개지는 이유는?</summary>
+    <p><span class="v">b</span>에서 빗변 <span class="ov">ca</span>에 수선을 내리고 발을 <span class="v">h</span>라 해요. 삼각형 <span class="v">abh</span>는 각 <span class="v">a</span>를 abc와 함께 쓰고 <span class="v">h</span>에서 직각이니, 4탭의 내각의 합에 따라 세 각이 모두 abc와 같아요. 곧 닮음이고, 빗변이 <span class="ov">ab</span>예요. 같은 이유로 <span class="v">bch</span>도 abc와 닮았고 빗변이 <span class="ov">bc</span>예요. A와 B는 이 두 조각을 바깥으로 뒤집은 것이라서, 다시 접으면 abc를 겹침 없이 꼭 채워요. 1부의 평행선 공리가 여기까지 이어져 있어요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="general">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 8 정리 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">8 · 정리</span><span class="q">공리 다섯 개에서 피타고라스까지</span>개념 지도, 학교 수학, 생각해 볼 질문</div>
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>유클리드의 공리 1~4</b> · 자와 컴퍼스로 확인되는 당연한 것</div>
+    <div class="arr">↓ 하나만 유독 복잡하다</div>
+    <div class="node"><b>공리 5 = 평행선 공리</b> · 평행선은 단 하나<br><span class="small">2000년 동안 증명 시도 → 독립된 공리 (가우스)</span></div>
+    <div class="arr">↓ 대우: 만나지 않으면 내각의 합 = 180°</div>
+    <div class="node"><b>동위각·엇각</b> · 평행선에서 같다</div>
+    <div class="arr">↓ 꼭짓점을 지나는 평행선 하나</div>
+    <div class="node"><b>삼각형 내각의 합 = 180°</b><br><span class="small">휜 공간에서는 달라진다 → 6장 후반부</span></div>
+    <div class="arr">↓ 직각삼각형을 높이로 자르면 닮은 두 조각</div>
+    <div class="node"><b>직각삼각형 접기</b> · A + B = C</div>
+    <div class="arr">↓ 닮음비 X → 넓이 X²배</div>
+    <div class="node"><b>피타고라스 정리</b> · <span class="ov">ca</span><sup>2</sup> = <span class="ov">ab</span><sup>2</sup> + <span class="ov">bc</span><sup>2</sup><br><span class="small">정사각형, 반원, 어떤 닮은 도형이든</span></div>
+  </div>
+  <h3>학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">공리와 정리, 대우</td><td class="l">명제와 증명 (수학)</td></tr>
+      <tr><td class="l">동위각·엇각, 평행선의 성질</td><td class="l">기본 도형 (중1)</td></tr>
+      <tr><td class="l">삼각형 내각의 합</td><td class="l">각도 (초등 4학년), 다각형의 성질 (중1)</td></tr>
+      <tr><td class="l">피타고라스 정리</td><td class="l">피타고라스 정리 (중2)</td></tr>
+      <tr><td class="l">닮은 도형의 넓이 비</td><td class="l">도형의 닮음 (중2)</td></tr>
+      <tr><td class="l">두 점 사이의 거리</td><td class="l">도형의 방정식 (공통수학2)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>오각형의 내각의 합은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">쪼개기</span>한 꼭짓점에서 대각선 2개 → 삼각형 3개</div><div class="row"><span class="lbl">합</span>180° × 3 = <span class="hi">540°</span></div><div class="row"><span class="lbl">n각형</span>180° × (n − 2) &nbsp;<span class="txt">평행선 공리가 성립하는 평면에서만</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>두 점 (1, 2)와 (4, 6) 사이의 거리는?</summary>
+    <div class="calc"><div class="row"><span class="lbl">가로, 세로</span>4 − 1 = 3, &nbsp;6 − 2 = 4</div><div class="row"><span class="lbl">피타고라스</span>3<sup>2</sup> + 4<sup>2</sup> = 9 + 16 = 25</div><div class="row"><span class="lbl">거리</span>√25 = <span class="hi">5</span> &nbsp;<span class="txt">데카르트 좌표의 거리 공식</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>빗변이 아닌 두 변이 5, 12인 직각삼각형에서 세 변에 반원을 붙이면?</summary>
+    <div class="calc"><div class="row"><span class="lbl">빗변</span>√(25 + 144) = √169 = 13</div><div class="row"><span class="lbl">반원 넓이</span><span class="frac"><span>π</span><span>8</span></span> × 25 + <span class="frac"><span>π</span><span>8</span></span> × 144 = <span class="frac"><span>169π</span><span>8</span></span> = <span class="frac"><span>π</span><span>8</span></span> × 169 &nbsp;<span class="okc">A + B = C</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q4</b>7탭에서 <span class="ov">ab</span> = 3, <span class="ov">bc</span> = 4일 때 높이 <span class="ov">bh</span>는?</summary>
+    <div class="calc"><div class="row"><span class="lbl">넓이 두 번</span><span class="frac"><span>1</span><span>2</span></span> × 3 × 4 = <span class="frac"><span>1</span><span>2</span></span> × 5 × <span class="ov">bh</span></div><div class="row"><span class="lbl">답</span><span class="ov">bh</span> = <span class="frac"><span>12</span><span>5</span></span> = <span class="hi">2.4</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q5</b>공리 1~4만으로는 왜 ‘평행선은 단 하나’를 증명할 수 없을까?</summary>
+    <p>공리 1~4는 맞지만 공리 5가 틀린 ‘세계’를 만들 수 있기 때문이에요. 공리 5를 부정해도 모순이 생기지 않는 기하학(비유클리드 기하학)이 있다는 것, 이것이 6장 후반부의 이야기예요. 앞 자료 ‘괴델’에서 본 ‘한 공리계 안에서 증명도 반증도 안 되는 주장’과 닮은 구조예요.</p>
+  </details>
+  <div class="note"><b>책에서 짚을 점</b><br>· 183쪽 다섯 번째 공리가 [공리 6]으로 적혀 있어요. 바로 뒤 그림 2와 본문이 ‘제5공리’라고 하니 [공리 5]의 오기로 보여요.<br>· 책은 꼭짓점과 그 내각을 같은 소문자로 써요(191쪽 옮긴이 주). 이 자료도 그대로 따랐어요.<br>· 그림 9의 A, B는 ‘닮은 직각삼각형’이면서 빗변이 각각 <span class="ov">ab</span>, <span class="ov">bc</span>여야 abc 안에 꼭 포개져요. 7탭의 수선 <span class="ov">bh</span>를 보면 분명해져요.</div>
+</section>
+<div class="navrow"><button data-go="fold">← 이전</button><button data-go="axiom">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const ON='#c4572b',OFF='#2f5d9e',POS='#6a4fb3',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b',GRID='#ece7dd';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R=Math.PI/180;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function line(ctx,x0,y0,x1,y1,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([])}
+function poly(ctx,pts,fill,stroke,lw){if(!pts.length)return;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+function dot(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function alpha(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+// 화면 좌표에서 두 방향 사이의 작은 쪽 부채꼴
+function sector(ctx,cx,cy,r,v1,v2,col,fa){const a1=Math.atan2(v1[1],v1[0]);let a2=Math.atan2(v2[1],v2[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.stroke();return a1+d/2}
+// 수학 좌표(반시계) 각 a0→a1 부채꼴
+function wsector(ctx,cx,cy,r,a0,a1,col,fa){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,-a0,-a1,true);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,-a0,-a1,true);ctx.stroke()}
+// 윗줄(선분) 표기
+function ovl(ctx,x,y,base,tail,col,size){ctx.font=`italic ${size}px Times New Roman`;const w1=ctx.measureText(base).width;ctx.font=`${size}px Times New Roman`;const w2=ctx.measureText(tail).width;const x0=x-(w1+w2)/2;
+  ctx.fillStyle=col;ctx.textBaseline='middle';ctx.font=`italic ${size}px Times New Roman`;ctx.fillText(base,x0,y);ctx.font=`${size}px Times New Roman`;ctx.fillText(tail,x0+w1,y);ctx.textBaseline='alphabetic';line(ctx,x0,y-size*.62,x0+w1,y-size*.62,col,1)}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const OV=s=>`<span class="ov">${s}</span>`;
+const f=(x,d)=>String(+x.toFixed(d==null?2:d));
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],dt=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/(len(a)||1));
+const proj=(P,U,V)=>{const d=sub(V,U);return add(U,mul(d,dt(sub(P,U),d)/dt(d,d)))};
+const refl=(P,U,V)=>sub(mul(proj(P,U,V),2),P);
+function lineInt(P1,d1,P2,d2){const den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return null;const w=sub(P2,P1);const s=(w[0]*d2[1]-w[1]*d2[0])/den;return{s,pt:add(P1,mul(d1,s))}}
+function view(W,H,pts,pad){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  const sc=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1)),ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H+(y1-y0)*sc)/2+y0*sc;return{sc,P:p=>[ox+p[0]*sc,oy-p[1]*sc]}}
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+function flowHTML(items){return items.map((it,i)=>(i?'<div class="la">↓</div>':'')+`<div class="lf ${it.c||''}"><b class="h">${it.h}</b>${it.b}</div>`).join('')}
+// 정규화 좌표 점 끌기
+function dragPts(cv,getPts,redraw){let k=-1;
+  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+  cv.addEventListener('pointerdown',e=>{const[x,y,r]=at(e);let best=-1,bd=30;getPts().forEach((p,i)=>{const d=Math.hypot((p[0]-x)*r.width,(p[1]-y)*r.height);if(d<bd){bd=d;best=i}});if(best>=0){k=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(k<0)return;const[x,y]=at(e);const p=getPts()[k];p[0]=Math.min(.96,Math.max(.04,x));p[1]=Math.min(.96,Math.max(.04,y));redraw()});
+  const up=()=>{k=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function grid(ctx,W,H,g){ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.beginPath();for(let x=g;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=g;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
+function stepper(dotsId,flowId,prevId,nextId,steps,state,extra){
+  $(dotsId).innerHTML=steps.map((_,i)=>`<button data-k="${i}">${i+1}</button>`).join('');
+  const draw=()=>{$(flowId).innerHTML=flowHTML(steps.slice(0,state.k+1));$(dotsId).querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===state.k);b.classList.toggle('done',i<state.k)});$(prevId).disabled=state.k===0;$(nextId).disabled=state.k===steps.length-1;if(extra)extra()};
+  $(dotsId).addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.k=+b.dataset.k;draw()}});
+  $(prevId).onclick=()=>{state.k=Math.max(0,state.k-1);draw()};$(nextId).onclick=()=>{state.k=Math.min(steps.length-1,state.k+1);draw()};return draw}
+
+// ================= TAB 1 다섯 공리 =================
+const AX=[
+ ['공리 1','두 점이 있으면 그 둘을 잇는 선분을 단 하나 그을 수 있다.','자를 대고 긋는 일이에요. P, Q를 어디로 옮겨도 둘을 잇는 곧은 선은 하나뿐이에요.'],
+ ['공리 2','선분은 어느 쪽으로든 끝없이 늘여 직선을 만들 수 있다.','실선이 선분, 양쪽으로 뻗은 점선이 직선이에요. 화면 끝에서 멈춰 보여도 끝없이 이어져요.'],
+ ['공리 3','두 점이 있으면 한 점을 중심으로 하고 다른 점을 지나는 원을 단 하나 그릴 수 있다.','컴퍼스로 그리는 일이에요. 반지름은 선분 PQ의 길이와 같아요.'],
+ ['공리 4','직각은 모두 같다.','두 직선이 만나 이웃한 두 각이 같을 때 그 각을 직각이라 해요. P에서 만든 직각과 Q에서 만든 직각은 방향이 달라도 크기가 같아요.'],
+ ['공리 5','두 직선과 만나는 한 직선이 있을 때, 같은 쪽 두 내각의 합이 2직각보다 작으면 두 직선을 그쪽으로 늘이면 어딘가에서 만난다.','P, Q를 잇는 직선과 두 직선이 이루는 같은 쪽 내각을 75°, 75°로 정했어요. 합이 150°라서 그쪽에서 만나요(○). 다음 탭에서 각도를 바꿔 봐요.']];
+const A1={k:0,pts:[[.3,.62],[.66,.38]]};
+$('ax1').innerHTML=AX.map((a,i)=>`<button data-k="${i}" class="${i===4?'five':''}"><b>${a[0]}</b>${a[1]}</button>`).join('');
+$('ax1').addEventListener('click',e=>{const b=e.target.closest('button');if(b){A1.k=+b.dataset.k;draw1()}});
+dragPts($('c1'),()=>A1.pts,()=>draw1());
+function rot(v,a){const c=Math.cos(a),s=Math.sin(a);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c]}
+function rightMark(ctx,O,u,v,s,col){const p1=add(O,mul(u,s)),p2=add(add(O,mul(u,s)),mul(v,s)),p3=add(O,mul(v,s));ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.stroke()}
+function draw1(){$('ax1').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===A1.k));
+  const{ctx,W,H}=fit($('c1'),.6,260);grid(ctx,W,H,W/12);
+  const P=[A1.pts[0][0]*W,A1.pts[0][1]*H],Q=[A1.pts[1][0]*W,A1.pts[1][1]*H],d=unit(sub(Q,P)),L=len(sub(Q,P)),big=3*(W+H),g=W/12;
+  const k=A1.k;let note='';
+  if(k===0){line(ctx,P[0],P[1],Q[0],Q[1],POS,3)}
+  if(k===1){const A=sub(P,mul(d,big)),B=add(Q,mul(d,big));line(ctx,A[0],A[1],B[0],B[1],POS,1.5,[6,5]);line(ctx,P[0],P[1],Q[0],Q[1],POS,3)}
+  if(k===2){ctx.strokeStyle=POS;ctx.lineWidth=2;ctx.beginPath();ctx.arc(P[0],P[1],L,0,7);ctx.stroke();ctx.fillStyle=alpha(POS,.06);ctx.fill();line(ctx,P[0],P[1],Q[0],Q[1],MUT,1.2,[4,4]);note=`반지름 ${f(L/g,1)}칸`}
+  if(k===3){const n=[-d[1],d[0]];[[P,d,n,ON],[Q,mul(d,-1),rot(n,0),OFF]].forEach(([O,u,v,c])=>{const A=sub(O,mul(u,big)),B=add(O,mul(u,big)),C=sub(O,mul(v,big)),D=add(O,mul(v,big));line(ctx,A[0],A[1],B[0],B[1],c,1.6);line(ctx,C[0],C[1],D[0],D[1],c,1.6);rightMark(ctx,O,u,v,16,c);rightMark(ctx,O,mul(u,-1),v,16,c)});note='두 곳 모두 90°'}
+  if(k===4){const A=sub(P,mul(d,big)),B=add(Q,mul(d,big));line(ctx,A[0],A[1],B[0],B[1],MUT,1.4,[5,5]);
+    const dq=rot(sub(P,Q),75*D2R),dp=rot(sub(Q,P),-75*D2R);
+    [[Q,dq],[P,dp]].forEach(([O,v])=>{const u=unit(v),A2=sub(O,mul(u,big)),B2=add(O,mul(u,big));line(ctx,A2[0],A2[1],B2[0],B2[1],POS,2)});
+    sector(ctx,Q[0],Q[1],22,sub(P,Q),dq,ON);sector(ctx,P[0],P[1],22,sub(Q,P),dp,OFF);
+    const X=lineInt(Q,unit(dq),P,unit(dp));if(X){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(X.pt[0],X.pt[1],12,0,7);ctx.stroke();if(X.pt[0]<0||X.pt[0]>W||X.pt[1]<0||X.pt[1]>H)note='교점이 화면 밖에 있어요. 점을 옮겨 보세요'}
+    }
+  [[P,'P'],[Q,'Q']].forEach(([p,s])=>{dot(ctx,p[0],p[1],7,INK);dot(ctx,p[0],p[1],3,'#fff');txt(ctx,p[0]+10,p[1]-12,s,INK,'italic 600 15px Times New Roman')});
+  txt(ctx,10,14,'점 P, Q를 끌어 보세요',MUT,'11px Noto Sans KR');if(note)txt(ctx,W-10,14,note,POS,'600 12px Noto Sans KR','right');
+  const s=$('s1');s.className='status'+(k===4?' bad':'');s.innerHTML=`<b>${AX[k][0]}</b> · ${AX[k][2]}`}
+
+// ================= TAB 2 평행선 공리 =================
+const T2={a:70,b:80};
+const PR2=[{n:'책 그림 2',a:70,b:80},{n:'합 170°',a:85,b:85},{n:'합 179°',a:89,b:90},{n:'합 180°',a:90,b:90},{n:'합 185°',a:95,b:90}];
+const on2=presetBind('pre2',PR2,p=>p.n,p=>{T2.a=p.a;T2.b=p.b;$('r2a').value=p.a;$('r2b').value=p.b;draw2()},p=>p.a===T2.a&&p.b===T2.b);
+$('r2a').oninput=function(){T2.a=+this.value;draw2()};$('r2b').oninput=function(){T2.b=+this.value;draw2()};
+function draw2(){on2();$('l2a').textContent=T2.a+'°';$('l2b').textContent=T2.b+'°';
+  const{ctx,W,H}=fit($('c2'),.6,260),u=Math.min(H*.34,W*.22),O=[W*.4,H*.74],S=p=>[O[0]+p[0]*u,O[1]-p[1]*u];
+  grid(ctx,W,H,u/2);
+  const a=T2.a*D2R,b=T2.b*D2R,Q=[0,0],P=[0,1],da=[Math.sin(a),Math.cos(a)],db=[Math.sin(b),-Math.cos(b)],big=40;
+  const sq=S(Q),sp=S(P),t0=S([0,-big]),t1=S([0,big]);line(ctx,t0[0],t0[1],t1[0],t1[1],MUT,1.4,[6,5]);
+  [[Q,da],[P,db]].forEach(([p,v])=>{const A=S(sub(p,mul(v,big))),B=S(add(p,mul(v,big)));line(ctx,A[0],A[1],B[0],B[1],INK,2)});
+  wsector(ctx,sq[0],sq[1],26,Math.PI/2-a,Math.PI/2,ON);wsector(ctx,sp[0],sp[1],26,-Math.PI/2,-Math.PI/2+b,OFF);
+  txt(ctx,sq[0]+30*Math.cos(Math.PI/2-a/2),sq[1]-30*Math.sin(Math.PI/2-a/2)-4,'a',ON,'italic 700 16px Times New Roman','center');
+  txt(ctx,sp[0]+32*Math.cos(-Math.PI/2+b/2),sp[1]-32*Math.sin(-Math.PI/2+b/2)+4,'b',OFF,'italic 700 16px Times New Roman','center');
+  dot(ctx,sq[0],sq[1],4,INK);dot(ctx,sp[0],sp[1],4,INK);
+  const X=lineInt(Q,da,P,db),sum=T2.a+T2.b,s=$('s2');let c=`<div class="row"><span class="lbl">내각의 합</span>a + b = ${T2.a}° + ${T2.b}° = <span class="hi">${f(sum,1)}°</span> &nbsp;<span class="txt">2직각(180°)${sum<180?'보다 작음':sum>180?'보다 큼':'과 같음'}</span></div>`;
+  if(!X||Math.abs(sum-180)<1e-9){c+=`<div class="row"><span class="lbl">교점</span><span class="okc">없음 · 평행</span></div>`;s.className='status good';s.innerHTML='합이 정확히 180°면 두 직선은 어느 쪽에서도 만나지 않아요. <b>평행</b>이에요.'}
+  else{const x=X.pt[0],side=x>0?'오른쪽':'왼쪽',sp2=S(X.pt),inside=sp2[0]>0&&sp2[0]<W&&sp2[1]>0&&sp2[1]<H;
+    if(inside){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(sp2[0],sp2[1],12,0,7);ctx.stroke()}
+    else{const ex=x>0?W-10:10;txt(ctx,ex,22,`${side}으로 ${f(Math.abs(x),1)}칸 밖에서 만나요 ${x>0?'→':''}`.replace(/^/,x>0?'':'← '),POS,'700 13px Noto Sans KR',x>0?'right':'left')}
+    c+=`<div class="row"><span class="lbl">교점</span>${side}으로 <span class="hi">${f(Math.abs(x),2)}칸</span> &nbsp;<span class="txt">세로 직선에서 가로로 잰 거리</span></div>`;
+    s.className='status';s.innerHTML=sum<180?`합이 180°보다 <b>${f(180-sum,1)}°</b> 작아서 내각이 있는 <b>오른쪽</b>에서 만나요.`:`합이 180°보다 커요. 그러면 반대쪽 두 내각의 합 (180° − a) + (180° − b) = ${f(360-sum,1)}°가 180°보다 작아서 <b>왼쪽</b>에서 만나요.`}
+  c+=`<div class="row sep"><span class="lbl">b = 90°일 때</span><span class="txt">a를 90°에 가깝게 할수록 만나는 곳까지의 거리 (tan a 칸)</span></div>`+[80,85,89,89.9].map(t=>`<div class="row"><span class="lbl">a = ${t}°</span>${f(Math.tan(t*D2R),1)}칸 &nbsp;<span class="txt">${f(90-t,1)}° 모자람</span></div>`).join('');
+  $('calc2').innerHTML=c}
+$('r2t').oninput=draw2b;
+function draw2b(){const th=+$('r2t').value;$('l2t').textContent=th+'°';
+  const{ctx,W,H}=fit($('c2b'),.5,220),u=Math.min(H*.3,W*.16),O=[W/2,H*.72],S=p=>[O[0]+p[0]*u,O[1]-p[1]*u];grid(ctx,W,H,u/2);
+  const R=[0,1.3],d=[Math.cos(th*D2R),Math.sin(th*D2R)],big=60;
+  let A=S([-big,0]),B=S([big,0]);line(ctx,A[0],A[1],B[0],B[1],INK,2);
+  A=S(sub(R,mul(d,big)));B=S(add(R,mul(d,big)));line(ctx,A[0],A[1],B[0],B[1],th===0?OK:POS,2.2);
+  const sr=S(R),sf=S([0,0]);line(ctx,sr[0],sr[1],sf[0],sf[1],MUT,1.2,[4,4]);dot(ctx,sr[0],sr[1],5,INK);txt(ctx,sr[0]+8,sr[1]-14,'R',INK,'italic 600 15px Times New Roman');
+  const s=$('s2b');let c;
+  if(th===0){s.className='status good';s.innerHTML='기울기 0°에서만 아래 직선과 <b>만나지 않아요</b>. R을 지나는 평행선은 단 하나예요.';c=`<div class="row"><span class="lbl">교점</span><span class="okc">없음 · 평행</span></div>`}
+  else{const x=-1.3/Math.tan(th*D2R),X=S([x,0]);if(X[0]>0&&X[0]<W){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(X[0],X[1],11,0,7);ctx.stroke()}
+    else txt(ctx,x>0?W-10:10,18,`${x>0?'':'← '}${f(Math.abs(x),1)}칸 밖에서 만나요${x>0?' →':''}`,POS,'700 13px Noto Sans KR',x>0?'right':'left');
+    s.className='status';s.innerHTML=`${Math.abs(th)}°만 기울어도 언젠가는 만나요. 0°에 가까울수록 만나는 곳은 멀어질 뿐이에요.`;
+    c=`<div class="row"><span class="lbl">교점</span>${x>0?'오른쪽':'왼쪽'}으로 <span class="hi">${f(Math.abs(x),1)}칸</span> &nbsp;<span class="txt">R에서 아래 직선까지는 1.3칸</span></div>`}
+  $('calc2b').innerHTML=c}
+
+// ================= TAB 3 동위각·엇각 =================
+$('r3a').oninput=draw3;$('r3f').oninput=draw3;
+function draw3(){const al=+$('r3a').value,ph=+$('r3f').value;$('l3a').textContent=al+'°';$('l3f').textContent=(ph>0?'+':'')+ph+'°';
+  const{ctx,W,H}=fit($('c3'),.6,260),u=Math.min(H*.36,W*.22),O=[W/2-0.35*u,H*.74],S=p=>[O[0]+p[0]*u,O[1]-p[1]*u];grid(ctx,W,H,u/2);
+  const A=al*D2R,F=ph*D2R,v=[Math.cos(A),Math.sin(A)],P=mul(v,1.45),r=[Math.cos(F),Math.sin(F)],big=60;
+  let p0=S([-big,0]),p1=S([big,0]);line(ctx,p0[0],p0[1],p1[0],p1[1],INK,2);
+  p0=S(sub(P,mul(r,big)));p1=S(add(P,mul(r,big)));line(ctx,p0[0],p0[1],p1[0],p1[1],ph===0?INK:NEG,2);
+  p0=S(mul(v,-big));p1=S(mul(v,big));line(ctx,p0[0],p0[1],p1[0],p1[1],MUT,1.5);
+  const sq=S([0,0]),sp=S(P),R=24,lab=(c,ang,s,col,rr)=>txt(ctx,c[0]+(rr||38)*Math.cos(ang),c[1]-(rr||38)*Math.sin(ang),s,col,'italic 700 16px Times New Roman','center');
+  wsector(ctx,sq[0],sq[1],R,0,A,ON);lab(sq,A/2,'a',ON);
+  wsector(ctx,sp[0],sp[1],R,F,A,OFF);lab(sp,(F+A)/2,'b',OFF);
+  wsector(ctx,sp[0],sp[1],R,F+Math.PI,A+Math.PI,POS);lab(sp,(F+A)/2+Math.PI,'c',POS);
+  wsector(ctx,sp[0],sp[1],R,A+Math.PI,F+2*Math.PI,OK,.25);lab(sp,(A+Math.PI+F+2*Math.PI)/2,'d',OK);
+  if(ph===0){const mk=(y)=>{const m=S([1.9,y]);line(ctx,m[0]-5,m[1]-5,m[0]+2,m[1],INK,1.5);line(ctx,m[0]-5,m[1]+5,m[0]+2,m[1],INK,1.5)};mk(0);mk(P[1])}
+  else{const t=-P[1]/Math.sin(F),x=P[0]+t*Math.cos(F),X=S([x,0]);if(X[0]>0&&X[0]<W){ctx.strokeStyle=NEG;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X[0],X[1],11,0,7);ctx.stroke()}else txt(ctx,x>0?W-10:10,18,`${x>0?'오른쪽':'왼쪽'}으로 ${f(Math.abs(x),1)}칸 밖에서 만나요`,NEG,'700 12px Noto Sans KR',x>0?'right':'left')}
+  const a=al,b=al-ph,c=al-ph,d=180-al+ph,par=ph===0;
+  $('calc3').innerHTML=`<div class="row"><span class="lbl">네 각</span>a = ${f(a,1)}°, &nbsp;b = ${f(b,1)}°, &nbsp;c = ${f(c,1)}°, &nbsp;d = ${f(d,1)}°</div>
+   <div class="row"><span class="lbl">a + d</span>${f(a,1)}° + ${f(d,1)}° = <span class="${par?'okc':'warn'}">${f(a+d,1)}°</span> ${par?'':'&nbsp;<span class="txt">180°가 아니라서 만나요</span>'}</div>
+   <div class="row"><span class="lbl">b + d, c + d</span>${f(b+d,1)}°, ${f(c+d,1)}° &nbsp;<span class="txt">한 직선 위 이웃한 각이라 언제나 180°</span></div>
+   <div class="row sep"><span class="lbl">동위각</span>a ${par?'=':'≠'} b &nbsp;<span class="${par?'okc':'warn'}">${par?'같음':'다름'}</span> &nbsp;&nbsp;<span class="lbl">엇각</span>a ${par?'=':'≠'} c &nbsp;<span class="${par?'okc':'warn'}">${par?'같음':'다름'}</span></div>`}
+const ST3=[
+ {h:'1 · 평행이면 a + d = 2직각',b:'두 직선이 평행하다고 하자. a + d가 2직각보다 작으면 공리 5에 따라 오른쪽에서 만나요. 크면 왼쪽 두 내각의 합 (180° − a) + (180° − d)가 2직각보다 작아져 왼쪽에서 만나요. 어느 쪽도 아니니 <b>a + d = 2직각</b>.'},
+ {h:'2 · b + d = 2직각',b:'b와 d는 위 직선 위에서 이웃한 두 각이라 합이 2직각이에요.'},
+ {h:'3 · 동위각 a = b',b:'a와 b는 같은 각 d를 더하면 똑같이 2직각이 되므로 <b>a = b</b>. 동위각은 같아요.',c:'good'},
+ {h:'4 · 엇각 a = c',b:'c와 d도 직선과 직선이 만나 생긴 이웃한 각이라 c + d = 2직각. 1단계의 식과 비교하면 <b>a = c</b>. 엇각도 같아요(188쪽).',c:'good'}];
+const T3={k:0};const drawSteps3=stepper('dots3','flow3','b3prev','b3next',ST3,T3);
+
+// ================= TAB 4 내각의 합 =================
+const T4={pts:[[.14,.8],[.82,.82],[.46,.2]],mode:0};
+const MD4=['그대로','세 각 떼어 붙이기 (그림 4)','평행선 긋기 (그림 5)'];
+const on4=presetBind('pre4',MD4.map((n,i)=>({n,i})),m=>m.n,m=>{T4.mode=m.i;draw4()},m=>m.i===T4.mode);
+dragPts($('c4'),()=>T4.pts,()=>draw4());
+function ang(V,A,B){const u=sub(A,V),w=sub(B,V);return Math.acos(Math.max(-1,Math.min(1,dt(u,w)/(len(u)*len(w)))))/D2R}
+function draw4(){on4();const{ctx,W,H}=fit($('c4'),.62,260);grid(ctx,W,H,W/12);
+  const[a,b,c]=T4.pts.map(p=>[p[0]*W,p[1]*H]),A=ang(a,b,c),B=ang(b,a,c),C=ang(c,a,b),area=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;
+  if(T4.mode===2){const dd=unit(sub(b,a)),big=3*(W+H),p0=sub(c,mul(dd,big)),p1=add(c,mul(dd,big));line(ctx,p0[0],p0[1],p1[0],p1[1],MUT,1.5,[6,5])}
+  poly(ctx,[a,b,c],alpha('#fbf8f2',1),INK,2);
+  const R=Math.max(16,Math.min(30,Math.sqrt(area)/4));
+  const ma=sector(ctx,a[0],a[1],R,sub(b,a),sub(c,a),ON),mb=sector(ctx,b[0],b[1],R,sub(a,b),sub(c,b),OFF),mc=sector(ctx,c[0],c[1],R,sub(a,c),sub(b,c),POS);
+  if(T4.mode===2){const ma2=sector(ctx,c[0],c[1],R,sub(a,b),sub(a,c),ON,.22),mb2=sector(ctx,c[0],c[1],R,sub(b,a),sub(b,c),OFF,.22);
+    txt(ctx,c[0]+(R+13)*Math.cos(ma2),c[1]+(R+13)*Math.sin(ma2),"a′",ON,'italic 700 15px Times New Roman','center');txt(ctx,c[0]+(R+13)*Math.cos(mb2),c[1]+(R+13)*Math.sin(mb2),"b′",OFF,'italic 700 15px Times New Roman','center')}
+  [[a,'a',ma,ON],[b,'b',mb,OFF],[c,'c',mc,POS]].forEach(([p,s,m,col])=>{dot(ctx,p[0],p[1],6,INK);dot(ctx,p[0],p[1],2.5,'#fff');txt(ctx,p[0]-(R*.3+14)*Math.cos(m),p[1]-(R*.3+14)*Math.sin(m),s,INK,'italic 600 16px Times New Roman','center')});
+  txt(ctx,10,14,'꼭짓점을 끌어 보세요',MUT,'11px Noto Sans KR');
+  const cv2=$('c4b');cv2.style.display=T4.mode===1?'':'none';
+  if(T4.mode===1){const r2=fit(cv2,.34,140),x=r2.ctx,Wb=r2.W,Hb=r2.H,cx=Wb/2,cy=Hb-22,rr=Math.min(Hb-40,Wb*.32);
+    txt(x,10,14,'떼어 내서 한 점에 붙이면',MUT,'11px Noto Sans KR');line(x,20,cy,Wb-20,cy,INK,1.5);
+    let s0=0;[[A,ON,'a'],[B,OFF,'b'],[C,POS,'c']].forEach(([t,col,l])=>{const t0=s0*D2R,t1=(s0+t)*D2R;wsector(x,cx,cy,rr,t0,t1,col,.4);const m=(t0+t1)/2;txt(x,cx+rr*.62*Math.cos(m),cy-rr*.62*Math.sin(m),l,col,'italic 700 16px Times New Roman','center');s0+=t});
+    dot(x,cx,cy,4,INK);txt(x,Wb-20,cy-12,'한 직선 = 180°',OK,'700 12px Noto Sans KR','right')}
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">세 각</span>a = ${f(A,1)}°, &nbsp;b = ${f(B,1)}°, &nbsp;c = ${f(C,1)}°</div><div class="row sep"><span class="lbl">합</span>a + b + c = <span class="hi">${f(A+B+C,1)}°</span></div>`+(T4.mode===2?`<div class="row"><span class="lbl">c에서</span>a′ + c + b′ = ${f(A,1)}° + ${f(C,1)}° + ${f(B,1)}° = 180° &nbsp;<span class="txt">a′, b′는 엇각이라 a, b와 같음</span></div>`:'');
+  const s=$('s4');s.className='status';s.innerHTML=T4.mode===0?'모양을 마구 바꿔도 합은 늘 180°예요. 위의 두 방법으로 이유를 확인해 보세요.':T4.mode===1?'세 각을 한 점에 이어 붙이면 반원이 꽉 차요. 초등학교 교과서의 방법이에요.':'점선이 c를 지나며 <span class="ov">ab</span>에 평행한 직선이에요. 엇각끼리 같은 색이에요.'}
+
+// ================= 공유 상태: 직각삼각형 =================
+const S={p:3,q:4,t5:0,t7:0};
+function syncPQ(){['5','6','7'].forEach(k=>{$('r'+k+'p').value=S.p;$('r'+k+'q').value=S.q;$('l'+k+'p').textContent=S.p;$('l'+k+'q').textContent=S.q})}
+['5','6','7'].forEach(k=>{$('r'+k+'p').oninput=function(){S.p=+this.value;syncPQ();DRAW[cur]()};$('r'+k+'q').oninput=function(){S.q=+this.value;syncPQ();DRAW[cur]()}});
+const TRI=()=>{const p=S.p,q=S.q;return{a:[-p,0],b:[0,0],c:[0,q],p,q,c2:p*p+q*q,hy:Math.hypot(p,q)}};
+function outN(U,V,W){const d=unit(sub(V,U));let n=[-d[1],d[0]];const m=mul(add(U,V),.5);if(dt(n,sub(W,m))>0)n=mul(n,-1);return n}
+function vlab(ctx,T,V){[[T.a,'a'],[T.b,'b'],[T.c,'c']].forEach(([p,s])=>{const P=V.P(p),g=V.P([-T.p/3,T.q/3]),o=unit(sub(P,g));txt(ctx,P[0]+o[0]*14,P[1]+o[1]*14,s,INK,'italic 600 16px Times New Roman','center')})}
+function animate(key,slider,from,to,ms,draw){if(RM){S[key]=to;$(slider).value=to;draw();return}const t0=performance.now();const step=now=>{const u=Math.min(1,(now-t0)/ms);S[key]=from+(to-from)*u;$(slider).value=S[key];draw();if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// ================= TAB 5 피타고라스 =================
+$('r5t').oninput=function(){S.t5=+this.value;draw5()};
+$('b5play').onclick=()=>animate('t5','r5t',S.t5>.5?1:0,S.t5>.5?0:1,1600,draw5);
+function draw5(){const T=TRI(),{p,q}=T;$('l5t').textContent=Math.round(S.t5*100)+'%';$('b5play').textContent=S.t5>.5?'되돌리기':'옮겨 보기';
+  {const{ctx,W,H}=fit($('c5a'),.78,280),n=[-q,p];const sqA=[T.a,T.b,[0,-p],[-p,-p]],sqB=[T.b,[q,0],[q,q],T.c],sqC=[T.c,T.a,add(T.a,n),add(T.c,n)];
+   const V=view(W,H,[...sqA,...sqB,...sqC],22),M=pts=>pts.map(V.P);
+   poly(ctx,M(sqC),alpha(POS,.14),POS,1.6);poly(ctx,M(sqA),alpha(ON,.14),ON,1.6);poly(ctx,M(sqB),alpha(OFF,.14),OFF,1.6);poly(ctx,M([T.a,T.b,T.c]),'#fff',INK,2);
+   const b=V.P(T.b),s=10;line(ctx,b[0]-s,b[1],b[0]-s,b[1]-s,INK,1.2);line(ctx,b[0]-s,b[1]-s,b[0],b[1]-s,INK,1.2);
+   const ctr=pts=>V.P(mul(pts.reduce((m,x)=>add(m,x),[0,0]),1/pts.length)),fs=Math.max(13,Math.min(17,V.sc*.5));
+   [[sqA,'ab',p*p,ON],[sqB,'bc',q*q,OFF],[sqC,'ca',T.c2,POS]].forEach(([pts,l,v,col])=>{const m=ctr(pts);ovl(ctx,m[0],m[1],l,`² = ${f(v)}`,col,fs)});vlab(ctx,T,V)}
+  {const{ctx,W,H}=fit($('c5b'),.62,260),s=p+q,t=S.t5;
+   const tris=[[[[0,0],[p,0],[0,q]],[0,0]],[[[p,0],[s,0],[s,p]],[0,q]],[[[s,p],[s,s],[q,s]],[-q,-p]],[[[q,s],[0,s],[0,q]],[p,0]]];
+   const L=[[-s*.03,-s*.03],[s*1.03,s*1.03]];const V=view(W,H,L,16),M=pts=>pts.map(V.P);
+   poly(ctx,M([[0,0],[s,0],[s,s],[0,s]]),'#ece6f8',INK,2);
+   tris.forEach(([pts,tr])=>poly(ctx,M(pts.map(P=>add(P,mul(tr,t)))),'#efe9dd','#8d8576',1.4));
+   const fs=Math.max(13,Math.min(17,V.sc*.45));
+   if(t<.03){const m=V.P([s/2,s/2]);ovl(ctx,m[0],m[1],'ca',`² = ${f(T.c2)}`,POS,fs)}
+   if(t>.97){let m=V.P([p/2,q+p/2]);ovl(ctx,m[0],m[1],'ab',`² = ${f(p*p)}`,ON,fs);m=V.P([p+q/2,q/2]);ovl(ctx,m[0],m[1],'bc',`² = ${f(q*q)}`,OFF,fs)}}
+  const s=p+q;
+  $('calc5').innerHTML=`<div class="row"><span class="lbl">큰 정사각형</span>(${OV('ab')} + ${OV('bc')})<sup>2</sup> = (${p} + ${q})<sup>2</sup> = ${f(s*s)}</div>
+   <div class="row"><span class="lbl">삼각형 4개</span>4 × ${FR(1,2)} × ${p} × ${q} = ${f(2*p*q)}</div>
+   <div class="row sep"><span class="lbl">처음 빈 곳</span>${OV('ca')}<sup>2</sup> = ${f(s*s)} − ${f(2*p*q)} = <span class="hi">${f(T.c2)}</span></div>
+   <div class="row"><span class="lbl">옮긴 뒤 빈 곳</span>${OV('ab')}<sup>2</sup> + ${OV('bc')}<sup>2</sup> = ${f(p*p)} + ${f(q*q)} = <span class="hi">${f(T.c2)}</span></div>
+   <div class="row"><span class="lbl">빗변</span>${OV('ca')} = √${f(T.c2)} ${Number.isInteger(T.hy)?'= '+T.hy:'≈ '+f(T.hy)}</div>`;
+  const st=$('s5');st.className='status'+(S.t5>.97?' good':'');st.innerHTML=S.t5<.03?'빈 곳은 한 변이 '+OV('ca')+'인 정사각형이에요. 이제 삼각형을 옮겨 보세요.':S.t5>.97?'같은 정사각형 안에서 삼각형 네 개를 <b>옮기기만</b> 했으니, 남은 넓이는 같아요. 곧 '+OV('ca')+'<sup>2</sup> = '+OV('ab')+'<sup>2</sup> + '+OV('bc')+'<sup>2</sup>(191쪽).':'삼각형이 미끄러지는 중이에요. 돌리지 않고 평행이동만 해요.'}
+
+// ================= TAB 6 일반화 =================
+const SH=[{id:'sq',n:'정사각형'},{id:'semi',n:'반원 (그림 8)'},{id:'eq',n:'정삼각형'},{id:'pent',n:'정오각형'},{id:'tri',n:'닮은 직각삼각형'}];
+const T6={sh:'semi',x:2};
+const on6=presetBind('pre6',SH,s=>s.n,s=>{T6.sh=s.id;draw6()},s=>s.id===T6.sh);
+$('r6x').oninput=function(){T6.x=+this.value;draw6()};
+function kOf(id,T){return id==='sq'?1:id==='semi'?Math.PI/8:id==='eq'?Math.sqrt(3)/4:id==='pent'?Math.sqrt(5*(5+2*Math.sqrt(5)))/4:T.p*T.q/(2*T.c2)}
+function kHTML(id,T){return id==='sq'?'1':id==='semi'?FR('π',8):id==='eq'?FR('√3',4):id==='pent'?'약 1.72':FR(f(T.p*T.q),f(2*T.c2))}
+function shapePts(id,U,V,W,inner){const L=len(sub(V,U)),d=unit(sub(V,U)),n=outN(U,V,W),m=mul(add(U,V),.5);
+  if(id==='sq')return[U,V,add(V,mul(n,L)),add(U,mul(n,L))];
+  if(id==='eq')return[U,V,add(m,mul(n,L*Math.sqrt(3)/2))];
+  if(id==='semi'){const r=[];for(let i=0;i<=40;i++){const t=Math.PI*i/40;r.push(add(m,add(mul(d,L/2*Math.cos(t)),mul(n,L/2*Math.sin(t)))))}return r}
+  if(id==='pent'){const left=[-d[1],d[0]],sg=dt(left,n)>0?1:-1;const r=[U];let c=U,dir=d;for(let i=0;i<4;i++){c=add(c,mul(dir,L));r.push(c);dir=rot(dir,sg*72*D2R)}return r}
+  return[U,V,refl(inner,U,V)]}
+function draw6(){on6();const T=TRI(),{p,q}=T,k=kOf(T6.sh,T),h=proj(T.b,T.c,T.a);
+  const sides=[['A',T.a,T.b,T.c,h,ON,p*p],['B',T.b,T.c,T.a,h,OFF,q*q],['C',T.c,T.a,T.b,T.b,POS,T.c2]];
+  const shapes=sides.map(([nm,U,V,W,inn,col,L2])=>({nm,col,L2,pts:shapePts(T6.sh,U,V,W,inn)}));
+  const{ctx,W,H}=fit($('c6'),.78,280),Vw=view(W,H,shapes.flatMap(s=>s.pts).concat([T.a,T.b,T.c]),22),M=pts=>pts.map(Vw.P);
+  shapes.forEach(s=>poly(ctx,M(s.pts),alpha(s.col,.16),s.col,1.6));poly(ctx,M([T.a,T.b,T.c]),'#fff',INK,2);
+  const b=Vw.P(T.b),z=10;line(ctx,b[0]-z,b[1],b[0]-z,b[1]-z,INK,1.2);line(ctx,b[0]-z,b[1]-z,b[0],b[1]-z,INK,1.2);
+  const fs=Math.max(13,Math.min(17,Vw.sc*.5));
+  shapes.forEach(s=>{const c=Vw.P(mul(s.pts.reduce((m,x)=>add(m,x),[0,0]),1/s.pts.length));txt(ctx,c[0],c[1]-fs*.6,s.nm,s.col,`italic 700 ${fs+2}px Times New Roman`,'center');txt(ctx,c[0],c[1]+fs*.6,f(k*s.L2),s.col,`${fs-2}px Times New Roman`,'center')});vlab(ctx,T,Vw);
+  const kh=kHTML(T6.sh,T),A=k*p*p,B=k*q*q,C=k*T.c2;
+  $('calc6').innerHTML=`<div class="row"><span class="lbl">기준 넓이</span>k = ${kh} &nbsp;<span class="txt">${T6.sh==='tri'?'빗변이 1인 닮은 직각삼각형':'변(지름)이 1인 도형'}</span></div>
+   <div class="row"><span class="lbl">A</span>k × ${OV('ab')}<sup>2</sup> = ${kh} × ${f(p*p)} ≈ ${f(A)}</div>
+   <div class="row"><span class="lbl">B</span>k × ${OV('bc')}<sup>2</sup> = ${kh} × ${f(q*q)} ≈ ${f(B)}</div>
+   <div class="row"><span class="lbl">C</span>k × ${OV('ca')}<sup>2</sup> = ${kh} × ${f(T.c2)} ≈ ${f(C)}</div>
+   <div class="row sep"><span class="lbl">A + B</span>${f(A)} + ${f(B)} = <span class="hi">${f(A+B)}</span> = C &nbsp;<span class="okc">성립</span></div>
+   <div class="row"><span class="lbl">넓이 비</span>A : B : C = ${f(p*p)} : ${f(q*q)} : ${f(T.c2)} = ${OV('ab')}<sup>2</sup> : ${OV('bc')}<sup>2</sup> : ${OV('ca')}<sup>2</sup></div>`;
+  const st=$('s6');st.className='status';st.innerHTML=T6.sh==='sq'?'원래의 피타고라스 정리예요.':T6.sh==='semi'?'반원도 A + B = C. 그런데 큰 반원 C를 잘라 A, B로 다시 붙이는 방법은 떠오르지 않죠? 그래서 재배치 증명이 안 통해요.':T6.sh==='tri'?'다음 탭의 주인공이에요. 이 세 삼각형은 원래 삼각형과 닮았고, C는 원래 삼각형과 넓이가 같아요.':'어떤 닮은 도형이든 k만 달라질 뿐, A + B = C는 그대로예요.';
+  const X=T6.x,nm=SH.find(s=>s.id===T6.sh).n.replace(/ \(.*\)/,'');
+  $('l6x').textContent=X+'배';
+  $('calc6x').innerHTML=`<div class="row"><span class="lbl">한 변이 1인 ${nm}</span>넓이 k</div><div class="row"><span class="lbl">한 변이 ${X}인 ${nm}</span>가로 ${X}배 × 세로 ${X}배 → 넓이 k × ${X}<sup>2</sup> = <span class="hi">${f(X*X)}k</span></div><div class="row sep"><span class="lbl">그래서</span>A = k × ${OV('ab')}<sup>2</sup>, &nbsp;B = k × ${OV('bc')}<sup>2</sup>, &nbsp;C = k × ${OV('ca')}<sup>2</sup> &nbsp;<span class="txt">같은 k</span></div><div class="row"><span class="lbl">양쪽을 k로 나누면</span>A + B = C ⇔ ${OV('ab')}<sup>2</sup> + ${OV('bc')}<sup>2</sup> = ${OV('ca')}<sup>2</sup></div>`}
+
+// ================= TAB 7 접기 =================
+$('r7t').oninput=function(){S.t7=+this.value;draw7()};
+$('b7play').onclick=()=>animate('t7','r7t',0,3,RM?0:4200,draw7);
+const cl=x=>Math.max(0,Math.min(1,x));
+function draw7(){const T=TRI(),{p,q}=T,t=S.t7,h=proj(T.b,T.c,T.a);$('l7t').textContent=t<1?'① C 접어 넘기기':t<2?'② A, B 그리기':t<3?'③ A, B 접어 넣기':'보라!';
+  const MC=proj(T.b,T.c,T.a),rC=refl(T.b,T.c,T.a),MA=proj(h,T.a,T.b),rA=refl(h,T.a,T.b),MB=proj(h,T.b,T.c),rB=refl(h,T.b,T.c);
+  const{ctx,W,H}=fit($('c7'),.8,290),V=view(W,H,[T.a,T.b,T.c,rC,rA,rB],26),M=pts=>pts.map(V.P);
+  poly(ctx,M([T.a,T.b,T.c]),'#fff',INK,2);
+  const b=V.P(T.b),z=10;line(ctx,b[0]-z,b[1],b[0]-z,b[1]-z,INK,1.2);line(ctx,b[0]-z,b[1]-z,b[0],b[1]-z,INK,1.2);
+  if(t>0){const u=cl(t),apex=add(MC,mul(sub(T.b,MC),Math.cos(Math.PI*u)));poly(ctx,M([T.a,T.c,apex]),alpha(POS,.2+.1*u),POS,1.6)}
+  if(t>1){const al=cl(t-1),u=cl(t-2),aA=add(MA,mul(sub(rA,MA),Math.cos(Math.PI*u))),aB=add(MB,mul(sub(rB,MB),Math.cos(Math.PI*u)));
+    poly(ctx,M([T.a,T.b,aA]),alpha(ON,.3*al),alpha(ON,al),1.6);poly(ctx,M([T.b,T.c,aB]),alpha(OFF,.3*al),alpha(OFF,al),1.6)}
+  const fs=Math.max(14,Math.min(19,V.sc*.5)),cen=pts=>V.P(mul(pts.reduce((m,x)=>add(m,x),[0,0]),1/pts.length));
+  if(t>=.98){const m=cen([T.a,T.c,rC]);txt(ctx,m[0],m[1],'C',POS,`italic 700 ${fs+2}px Times New Roman`,'center')}
+  if(t>1.3&&t<2.5){let m=cen([T.a,T.b,rA]);txt(ctx,m[0],m[1],'A',ON,`italic 700 ${fs+2}px Times New Roman`,'center');m=cen([T.b,T.c,rB]);txt(ctx,m[0],m[1],'B',OFF,`italic 700 ${fs+2}px Times New Roman`,'center')}
+  if(t>=2.97){let m=cen([T.a,T.b,h]);txt(ctx,m[0],m[1],'A',ON,`italic 700 ${fs}px Times New Roman`,'center');m=cen([T.b,T.c,h]);txt(ctx,m[0],m[1],'B',OFF,`italic 700 ${fs}px Times New Roman`,'center');
+    const hh=V.P(h);dot(ctx,hh[0],hh[1],3.5,INK);txt(ctx,hh[0]-12,hh[1]-12,'h',MUT,'italic 14px Times New Roman','center');
+    txt(ctx,W-14,22,'보라 (θεωρέω)!',POS,'700 18px Noto Serif KR','right')}
+  vlab(ctx,T,V);
+  const c=T.hy,st=$('s7');st.className='status'+(t>=2.97?' good':'');
+  st.innerHTML=t<1?'빗변 '+OV('ca')+'를 접는 선으로 삼아 abc를 바깥쪽으로 접어 넘겨요. 이렇게 생긴 삼각형 C는 abc와 넓이가 같아요.':t<2?'C와 닮은 삼각형을 변 '+OV('ab')+'와 '+OV('bc')+'에 붙여 그려요. 각각 A, B라고 해요.':t<2.97?'A와 B를 변 '+OV('ab')+', '+OV('bc')+'를 접는 선으로 삼아 안쪽으로 접어요. 위에서 내려다보니, 종이가 수직으로 섰을 때는 잠깐 선처럼 보여요.':'두 삼각형이 abc 안에 정확히 포개졌어요. 따라서 <b>A + B = C</b>(195쪽).';
+  $('calc7').innerHTML=`<div class="row"><span class="lbl">빗변</span>${OV('ca')} = √(${f(p*p)} + ${f(q*q)}) ${Number.isInteger(c)?'= '+c:'≈ '+f(c)}</div>
+   <div class="row"><span class="lbl">높이</span>${OV('bh')} = ${FR(OV('ab')+' × '+OV('bc'),OV('ca'))} ≈ ${f(p*q/c)}, &nbsp;${OV('ah')} = ${FR(OV('ab')+'<sup>2</sup>',OV('ca'))} ≈ ${f(p*p/c)}, &nbsp;${OV('hc')} = ${FR(OV('bc')+'<sup>2</sup>',OV('ca'))} ≈ ${f(q*q/c)}</div>
+   <div class="row sep"><span class="lbl">A</span>${FR(1,2)} × ${f(p*p/c)} × ${f(p*q/c)} ≈ ${f(p*p*p*q/(2*c*c))}</div>
+   <div class="row"><span class="lbl">B</span>${FR(1,2)} × ${f(q*q/c)} × ${f(p*q/c)} ≈ ${f(p*q*q*q/(2*c*c))}</div>
+   <div class="row"><span class="lbl">C = abc</span>${FR(1,2)} × ${p} × ${q} = <span class="hi">${f(p*q/2)}</span></div>
+   <div class="row"><span class="lbl">A + B</span>≈ <span class="hi">${f(p*q*(p*p+q*q)/(2*c*c))}</span> &nbsp;<span class="okc">= C</span></div>`}
+const ST7=[
+ {h:'1 · C는 abc를 접어 넘긴 것',b:'C의 넓이 = 삼각형 abc의 넓이.'},
+ {h:'2 · A, B는 C와 닮은 직각삼각형',b:'빗변이 각각 '+OV('ab')+', '+OV('bc')+'예요. 곧 세 변에 붙인 닮은 도형 A, B, C예요.'},
+ {h:'3 · 접어 넣으면 abc를 꼭 채운다',b:'A와 B를 안쪽으로 접으면 abc 안에 겹침 없이 포개져요. 그래서 <b>A + B = abc = C</b>.',c:'good'},
+ {h:'4 · 닮음비로 정사각형까지',b:'A : B : C = '+OV('ab')+'<sup>2</sup> : '+OV('bc')+'<sup>2</sup> : '+OV('ca')+'<sup>2</sup>(6탭). A + B = C를 k로 나누면 '+OV('ab')+'<sup>2</sup> + '+OV('bc')+'<sup>2</sup> = '+OV('ca')+'<sup>2</sup>. 직각삼각형 하나에서 증명하면 정사각형, 반원, 어떤 닮은 도형이든 따라와요.',c:'good'}];
+const T7={k:0};const drawSteps7=stepper('dots7','flow7','b7prev','b7next',ST7,T7);
+
+// ================= 탭 =================
+const DRAW={axiom:draw1,fifth:()=>{draw2();draw2b()},alt:()=>{draw3();drawSteps3()},angle:draw4,pyth:()=>{syncPQ();draw5()},general:()=>{syncPQ();draw6()},fold:()=>{syncPQ();draw7();drawSteps7()},summary:()=>{}};
+const GROUP={axiom:['axiom','fifth'],alt:['alt','angle'],pyth:['pyth','general','fold','summary']};
+let cur='axiom';
+function show(t,scroll){if(!DRAW[t])t='axiom';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>b.classList.toggle('on',(GROUP[b.dataset.go]||[]).includes(t)));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+show(location.hash.slice(1)||'axiom',false);
+}
+</script>
+</body>
+</html>

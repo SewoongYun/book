@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수심과 삼각형의 네 중심, 만져보며 이해하기</title>
+<meta name="claude:search" content="책 제6장 우주의 형태를 측정하다 198–203쪽의 데카르트 좌표와 수심 정리를 출발점으로, 삼각형의 외심·내심·무게중심·수심과 오일러 직선, 구점원까지 넓혀 정리한 인터랙티브 학습 노트. 꼭짓점을 끌면 수직이등분선, 각의 이등분선, 중선, 수선이 한 점에서 만나는 모습과 좌표 계산이 바뀐다. 크림색 바탕 보라 강조, 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 시리즈와 같은 학습 노트 톤: 크림 바탕, 보라 강조, 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b;--gold:#b5731b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+section p{max-width:62ch}
+h2{font-family:'Noto Serif KR',serif;font-size:1.28rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.ov{text-decoration:overline;font-family:'Times New Roman',serif;font-style:italic}
+.v{font-family:'Times New Roman',serif;font-style:italic}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink);color:#fff}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem;animation:pop .35s ease}
+.lockflow .lf b.h{display:block;color:var(--accent);font-size:.82rem}
+.lockflow .lf.good{background:#eaf4ee}.lockflow .lf.good b.h{color:#1f5a38}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:scale(1);opacity:1}}
+.thm{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95rem;line-height:1.95}
+.thm b.t{display:block;font-family:'Noto Serif KR',serif;margin-bottom:2px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.toggles button{font-size:.85rem;padding:5px 10px;min-height:38px;background:#fff;display:flex;align-items:center;gap:6px}
+.toggles button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.toggles button.on{border-color:var(--ink);background:#f3efe7;font-weight:700}
+.toggles button:not(.on){opacity:.55}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.four>div{border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.6;border-top:4px solid}
+.four h4{margin:0 0 2px;font-size:1rem}
+.four .s{display:block;font-size:.8rem;color:var(--muted)}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}.three{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제6장 우주의 형태를 측정하다 · 198–203쪽 + 확장</div>
+  <h1>수심과 삼각형의 네 중심, 만져보며 이해하기</h1>
+  <p class="sub">책은 데카르트 좌표로 ‘수심 정리’를 기계적으로 증명해 보여요. 여기서 출발해 외심·내심·무게중심·수심 네 중심을 모두 좌표와 보조선으로 다뤄 보고, 네 점이 숨겨 둔 관계(오일러 직선)까지 가요. 꼭짓점을 끌어 보세요.</p>
+  <div class="four">
+    <div style="background:#fbe9e1;border-color:#c4572b"><h4 style="color:#c4572b">외심 O</h4>세 변의 수직이등분선<span class="s">세 꼭짓점까지 거리가 같다</span></div>
+    <div style="background:#eaf4ee;border-color:#2f8f5b"><h4 style="color:#2f8f5b">내심 I</h4>세 내각의 이등분선<span class="s">세 변까지 거리가 같다</span></div>
+    <div style="background:#eef3f9;border-color:#2f5d9e"><h4 style="color:#2f5d9e">무게중심 G</h4>세 중선<span class="s">중선을 2 : 1로 나눈다</span></div>
+    <div style="background:#f1ecfa;border-color:#6a4fb3"><h4 style="color:#6a4fb3">수심 H</h4>세 꼭짓점에서 내린 수선<span class="s">책의 주인공 (199쪽)</span></div>
+  </div>
+  <div class="road" id="road">
+    <button data-go="dist"><b>1부 · 1–2탭</b><span>좌표로 푸는 기하</span><small>거리 · 원 · 수심 정리</small></button>
+    <button data-go="circum"><b>2부 · 3–6탭</b><span>네 중심</span><small>외심 · 내심 · 무게중심 · 수심</small></button>
+    <button data-go="euler"><b>3부 · 7–8탭</b><span>네 중심의 관계</span><small>오일러 직선 · 구점원</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="dist"><span class="n">1</span>거리와 원</button>
+  <button data-t="ortho"><span class="n">2</span>수심 정리 (좌표)</button>
+  <span class="part">2부</span><button data-t="circum"><span class="n">3</span>외심</button>
+  <button data-t="incen"><span class="n">4</span>내심</button>
+  <button data-t="centroid"><span class="n">5</span>무게중심</button>
+  <button data-t="aux"><span class="n">6</span>수심 (보조선)</button>
+  <span class="part">3부</span><button data-t="euler"><span class="n">7</span>오일러 직선</button>
+  <button data-t="summary"><span class="n">8</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 거리와 원 ============ -->
+<div class="tab" id="t-dist">
+<div class="goal"><span class="tag">1 · 198–199, 203쪽</span><span class="q">컴퍼스로 그린 원을 식으로 쓰면?</span>피타고라스 정리 → 두 점 사이의 거리 → 원의 방정식</div>
+<section>
+  <h2>두 점 사이의 거리 = 직사각형의 대각선</h2>
+  <p>[공리 3]은 한 점을 중심으로 다른 점을 지나는 원을 그리라고 해요. 원은 한 점에서 같은 거리에 있는 점들의 모임이니, 먼저 거리를 재야 해요. 두 점을 잇는 선분을 대각선으로 하는 직사각형을 생각하면, 피타고라스 정리로 거리가 나와요(그림 11, 198쪽). 점을 끌어 보세요.</p>
+  <div class="controls"><button id="b1c" class="primary">원 그리기 ([공리 3])</button></div>
+  <canvas id="c1"></canvas>
+  <div class="legend"><span><i style="background:#6a4fb3"></i>중심 (x₁, y₁)</span><span><i style="background:#c4572b"></i>원 위의 점 (x₂, y₂)</span><span><i style="background:#2f8f5b"></i>시험할 점 (x, y)</span></div>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+  <div class="key"><b>원의 방정식 (199쪽)</b>: 중심이 (x₁, y₁)이고 반지름이 r인 원은 (x − x₁)<sup>2</sup> + (y − y₁)<sup>2</sup> = r<sup>2</sup>을 만족하는 점 (x, y)의 모임이에요. 그래서 유클리드 기하학의 문제는 데카르트 좌표를 쓰면 <b>방정식을 푸는 문제</b>로 바뀌어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>3차원, 그리고 그 너머에서는?</summary>
+    <p>축을 하나 더 세우면 같은 방법이 그대로 통해요(203쪽). 제곱을 하나씩 더 더하면 돼요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">2차원</span>(1, 2)와 (4, 6): √(3<sup>2</sup> + 4<sup>2</sup>) = √25 = 5</div>
+      <div class="row"><span class="lbl">3차원</span>(1, 2, 3)과 (4, 6, 15): √(3<sup>2</sup> + 4<sup>2</sup> + 12<sup>2</sup>) = √169 = 13</div>
+      <div class="row"><span class="lbl">4차원</span>(0, 0, 0, 0)과 (1, 1, 1, 1): √(1 + 1 + 1 + 1) = 2</div>
+    </div>
+    <p>눈으로 볼 수 없는 n차원도 숫자 n개의 순서쌍으로 쓰면 거리를 잴 수 있어요. 주식 시장의 상태처럼 수천 개의 숫자로 나타내는 고차원 공간도 실제로 쓰여요(203쪽).</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="ortho">다음: 수심 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 2 수심 정리 (좌표) ============ -->
+<div class="tab" id="t-ortho">
+<div class="goal"><span class="tag">2 · 199–201쪽</span><span class="q">세 수선은 왜 한 점에서 만날까?</span>영감 없이, 연립방정식으로</div>
+<section>
+  <h2>수심 정리</h2>
+  <div class="thm"><b class="t">수심 정리 (199쪽)</b>삼각형의 세 꼭짓점에서 마주 보는 변(대변)에 내린 세 수선은 한 점에서 만난다. 그 점을 <b>수심</b>(垂心)이라 한다.</div>
+  <div class="ask"><b>먼저 생각해 보기</b>평행하지 않은 두 직선은 반드시 만나요. 그런데 세 직선이 한 점에서 만나는 건 당연할까?</div>
+  <p>책처럼 꼭짓점을 <span class="v">a</span> = (0, 0), <span class="v">b</span> = (<span class="v">p</span>, 0), <span class="v">c</span> = (<span class="v">q</span>, <span class="v">r</span>)로 놓아요. 슬라이더로 삼각형을 바꿔 보세요.</p>
+  <div class="three">
+    <div class="slider"><label><span>p</span><b id="l2p"></b></label><input type="range" id="r2p" min="2" max="10" step="1" value="8"></div>
+    <div class="slider"><label><span>q</span><b id="l2q"></b></label><input type="range" id="r2q" min="-3" max="10" step="1" value="3"></div>
+    <div class="slider"><label><span>r</span><b id="l2r"></b></label><input type="range" id="r2r" min="2" max="8" step="1" value="5"></div>
+  </div>
+  <canvas id="c2"></canvas>
+  <div class="sdots" id="dots2"></div>
+  <div class="lockflow" id="flow2"></div>
+  <div class="navrow"><button id="b2prev">← 이전 단계</button><button class="primary" id="b2next">다음 단계 →</button></div>
+</section>
+<section>
+  <h2>자전거 여행과 고속철</h2>
+  <p>이 증명에는 보조선의 예술성이 없어요. 수선을 식으로 쓰고, 교점을 연립방정식으로 구해 기계적으로 풀 뿐이에요. 영감이 필요 없으니 방법만 알면 누구나 증명할 수 있어요. 저자는 보조선 증명을 시골길 풍경을 즐기며 자전거로 달리는 것에, 좌표 증명을 정밀한 시간표로 달리는 고속철에 빗대요(201쪽).</p>
+  <div class="note">수학자 우시타키 후미히로는 중학생 때 수심 정리의 증명을 보고, 혼자 힘으로는 닿을 수 없는 증명에 압도되면서도 도형의 조화에서 아름다움을 느꼈다고 썼어요(199쪽). 그 ‘놀라운 보조선’ 증명은 6탭에서 직접 그려 봐요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(201쪽) 작도와 방정식은 어떻게 이어질까?</summary>
+    <p>작도는 자와 컴퍼스만 써요. 좌표로 보면 자로 그린 직선은 1차식 y = ax + b, 컴퍼스로 그린 원은 2차식 (x − x₁)<sup>2</sup> + (y − y₁)<sup>2</sup> = r<sup>2</sup>이에요. 작도는 이 식들의 교점을 구하는 일을 되풀이하는 것이라, 작도로 얻는 길이는 <b>사칙연산과 제곱근</b>을 유한 번 써서 나타낼 수 있어요. 2장의 가우스의 발견(정17각형 작도)이 이것과 이어져요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="dist">← 이전</button><button data-go="circum">다음: 2부 외심 →</button></div>
+</div>
+
+<!-- ============ TAB 3 외심 ============ -->
+<div class="tab" id="t-circum">
+<div class="goal"><span class="tag">3 · 책 밖 확장</span><span class="q">세 꼭짓점에서 같은 거리에 있는 점</span>외심 O와 외접원</div>
+<section>
+  <h2>외심: 세 변의 수직이등분선</h2>
+  <p>여기부터는 교과서처럼 꼭짓점을 A, B, C로 써요(책의 a, b, c). 꼭짓점을 끌어 보세요. 격자점에만 놓여요.</p>
+  <div class="presets" id="pre3"></div>
+  <canvas id="c3"></canvas>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <div class="key"><b>왜 한 점에서 만날까</b>: 선분의 수직이등분선 위의 점은 두 끝점에서 거리가 같아요. <span class="ov">AB</span>와 <span class="ov">BC</span>의 수직이등분선이 만나는 점 O는 OA = OB이고 OB = OC. 그러면 OA = OC이니 O는 <span class="ov">CA</span>의 수직이등분선 위에도 있어요. 세 선이 한 점 O에서 만나요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>직각삼각형의 외심은 왜 빗변의 중점일까?</summary>
+    <p>‘직각’ 버튼을 눌러 보세요. 지름에 대한 원주각은 90°예요(중3). 거꾸로, 직각인 꼭짓점은 빗변을 지름으로 하는 원 위에 있어요. 그래서 외접원의 중심은 빗변의 중점이고, 외접원의 반지름은 빗변의 절반이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="ortho">← 이전</button><button data-go="incen">다음: 내심 →</button></div>
+</div>
+
+<!-- ============ TAB 4 내심 ============ -->
+<div class="tab" id="t-incen">
+<div class="goal"><span class="tag">4 · 책 밖 확장</span><span class="q">세 변에서 같은 거리에 있는 점</span>내심 I와 내접원</div>
+<section>
+  <h2>내심: 세 내각의 이등분선</h2>
+  <div class="presets" id="pre4"></div>
+  <canvas id="c4"></canvas>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <div class="key"><b>왜 한 점에서 만날까</b>: 각의 이등분선 위의 점은 각의 두 변에서 거리가 같아요. ∠A와 ∠B의 이등분선이 만나는 점 I는 변 <span class="ov">AB</span>, <span class="ov">AC</span>에서 거리가 같고, <span class="ov">AB</span>, <span class="ov">BC</span>에서도 같아요. 그러면 <span class="ov">AC</span>, <span class="ov">BC</span>에서도 같으니 I는 ∠C의 이등분선 위에도 있어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>내접원의 반지름 r을 넓이로 구하는 방법은?</summary>
+    <p>I에서 세 꼭짓점으로 선을 그으면 삼각형이 세 조각으로 나뉘어요. 각 조각의 높이는 모두 r이에요.</p>
+    <div class="calc"><div class="row"><span class="lbl">넓이</span>S = <span class="frac"><span>1</span><span>2</span></span>ra + <span class="frac"><span>1</span><span>2</span></span>rb + <span class="frac"><span>1</span><span>2</span></span>rc = <span class="frac"><span>1</span><span>2</span></span>r(a + b + c)</div><div class="row"><span class="lbl">그래서</span>r = <span class="frac"><span>2S</span><span>a + b + c</span></span></div></div>
+    <p>위 계산 상자에서 지금 삼각형으로 확인해 보세요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="circum">← 이전</button><button data-go="centroid">다음: 무게중심 →</button></div>
+</div>
+
+<!-- ============ TAB 5 무게중심 ============ -->
+<div class="tab" id="t-centroid">
+<div class="goal"><span class="tag">5 · 책 밖 확장</span><span class="q">삼각형 판을 손가락 하나로 받치려면?</span>무게중심 G와 2 : 1</div>
+<section>
+  <h2>무게중심: 세 중선</h2>
+  <p>중선은 꼭짓점과 마주 보는 변의 중점을 잇는 선분이에요.</p>
+  <div class="presets" id="pre5"></div>
+  <canvas id="c5"></canvas>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <div class="key"><b>좌표로 보면 한 줄</b>: 꼭짓점 A에서 중점 M까지 2 : 1로 나누는 점을 계산하면 <span class="frac"><span>A + B + C</span><span>3</span></span>이 나와요. A, B, C가 대칭으로 들어 있으니 어느 중선으로 계산해도 같은 점이에요. 그래서 세 중선은 한 점에서 만나요. 책의 고속철 방식이에요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>A에서 M까지 2 : 1로 나누는 점은 왜 (A + B + C) ÷ 3일까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">중점</span>M = <span class="frac"><span>B + C</span><span>2</span></span></div>
+      <div class="row"><span class="lbl">2 : 1 내분점</span><span class="frac"><span>1 × A + 2 × M</span><span>2 + 1</span></span> = <span class="frac"><span>A + B + C</span><span>3</span></span></div>
+    </div>
+    <p>세 꼭짓점 좌표의 평균이에요. 세 꼭짓점에 같은 무게의 추를 달았을 때 균형점과 같아서 ‘무게중심’이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="incen">← 이전</button><button data-go="aux">다음: 수심 (보조선) →</button></div>
+</div>
+
+<!-- ============ TAB 6 수심 보조선 ============ -->
+<div class="tab" id="t-aux">
+<div class="goal"><span class="tag">6 · 199쪽 + 확장</span><span class="q">‘예술적’이라는 보조선 증명</span>수심을 더 큰 삼각형의 외심으로 바꾸기</div>
+<section>
+  <h2>수심 정리, 자전거로 다시 가기</h2>
+  <p>2탭에서는 연립방정식으로 증명했어요. 이번에는 보조선 세 개로 증명해요. 각 꼭짓점을 지나 마주 보는 변에 평행한 직선을 긋는 거예요.</p>
+  <div class="presets" id="pre6"></div>
+  <canvas id="c6"></canvas>
+  <div class="sdots" id="dots6"></div>
+  <div class="lockflow" id="flow6"></div>
+  <div class="navrow"><button id="b6prev">← 이전 단계</button><button class="primary" id="b6next">다음 단계 →</button></div>
+  <div class="calc" id="calc6"></div>
+  <div class="status" id="s6"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>수심은 언제 삼각형 밖으로 나갈까?</summary>
+    <p>‘둔각’을 눌러 보세요. 둔각삼각형에서는 예각인 꼭짓점에서 내린 수선이 변의 <b>연장선</b>에 닿아서 수심이 밖에 생겨요. 직각삼각형은 두 변이 서로의 수선이라 직각인 꼭짓점이 바로 수심이에요. 외심도 똑같이 예각 → 안, 직각 → 빗변 위, 둔각 → 밖이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="centroid">← 이전</button><button data-go="euler">다음: 3부 오일러 직선 →</button></div>
+</div>
+
+<!-- ============ TAB 7 오일러 직선 ============ -->
+<div class="tab" id="t-euler">
+<div class="goal"><span class="tag">7 · 책 밖 확장</span><span class="q">네 중심 중 셋은 한 줄로 선다</span>오일러 직선과 구점원</div>
+<section>
+  <h2>오일러 직선: O, G, H는 한 직선 위</h2>
+  <p>보고 싶은 점을 켜고 꺼 보세요. 꼭짓점을 끌어도 O, G, H는 늘 한 직선 위에 있고, 거리의 비는 그대로예요.</p>
+  <div class="presets" id="pre7"></div>
+  <div class="toggles" id="tog7"></div>
+  <canvas id="c7"></canvas>
+  <div class="calc" id="calc7"></div>
+  <div class="status" id="s7"></div>
+  <div class="key"><b>오일러 직선 (1765)</b>: 정삼각형이 아니면 외심 O, 무게중심 G, 수심 H는 한 직선 위에 있고 <span class="ov">OG</span> : <span class="ov">GH</span> = 1 : 2예요. 벡터로 쓰면 H = A + B + C − 2O (O를 기준으로 하면 H = A + B + C = 3G). 내심 I는 이등변삼각형이 아니면 이 직선 위에 없어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 하필 1 : 2일까?</summary>
+    <p>6탭의 큰 삼각형을 떠올려요. 큰 삼각형은 원래 삼각형을 G를 중심으로 −2배 늘인 것(뒤집어 2배)이에요. 원래 삼각형의 외심 O도 함께 옮겨져 큰 삼각형의 외심이 되는데, 그것이 바로 H예요(6탭). 그래서 H는 G를 사이에 두고 O의 반대쪽, 2배 거리에 있어요.</p>
+  </details>
+</section>
+<section>
+  <h2>구점원: 아홉 점을 지나는 원</h2>
+  <p>‘구점원’을 켜 보세요. 세 변의 중점, 세 수선의 발, 각 꼭짓점과 H를 이은 선분의 중점, 이 아홉 점이 한 원 위에 있어요. 중심 N은 <span class="ov">OH</span>의 중점이고, 반지름은 외접원의 절반이에요.</p>
+  <h3>더 많은 중심들</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이름</th><th>만드는 방법</th><th>성질</th></tr></thead>
+    <tbody>
+      <tr><td>방심 (3개)</td><td class="l">한 내각과 두 외각의 이등분선</td><td class="l">방접원(변의 연장선에 접하는 원)의 중심</td></tr>
+      <tr><td>구점원의 중심 N</td><td class="l"><span class="ov">OH</span>의 중점</td><td class="l">오일러 직선 위, 반지름은 <span class="frac"><span>R</span><span>2</span></span></td></tr>
+      <tr><td>르무안점 K</td><td class="l">세 대칭중선(중선을 각의 이등분선에 대해 뒤집은 선)이 만나는 점</td><td class="l">세 변까지 거리의 제곱합이 가장 작은 점</td></tr>
+      <tr><td>페르마 점</td><td class="l">각 변 바깥에 정삼각형을 붙여 마주 보는 꼭짓점끼리 이은 선</td><td class="l">세 꼭짓점까지 거리의 합이 가장 작은 점 (모든 각이 120° 미만일 때)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">수천 개의 ‘삼각형 중심’을 모은 목록도 있어요(Encyclopedia of Triangle Centers). 그 안에서 외심·무게중심·수심은 1~4번 자리를 차지해요.</p>
+</section>
+<div class="navrow"><button data-go="aux">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 8 정리 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">8 · 정리</span><span class="q">네 중심을 한눈에</span>비교표, 개념 지도, 생각해 볼 질문</div>
+<section>
+  <h2>네 중심 비교</h2>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>외심 O</th><th>내심 I</th><th>무게중심 G</th><th>수심 H</th></tr></thead>
+    <tbody>
+      <tr><th>만드는 선</th><td>수직이등분선</td><td>각의 이등분선</td><td>중선</td><td>수선</td></tr>
+      <tr><th>같은 것</th><td>꼭짓점까지 거리</td><td>변까지 거리</td><td>여섯 조각 넓이</td><td class="l">큰 삼각형의 외심</td></tr>
+      <tr><th>원</th><td>외접원</td><td>내접원</td><td>없음</td><td>없음 (구점원과 관련)</td></tr>
+      <tr><th>예각</th><td>안</td><td>안</td><td>안</td><td>안</td></tr>
+      <tr><th>직각</th><td>빗변의 중점</td><td>안</td><td>안</td><td>직각인 꼭짓점</td></tr>
+      <tr><th>둔각</th><td>밖</td><td>안</td><td>안</td><td>밖</td></tr>
+      <tr><th>오일러 직선</th><td>위</td><td>이등변일 때만</td><td>위</td><td>위</td></tr>
+    </tbody>
+  </table></div>
+  <h3>개념이 이어지는 길</h3>
+  <div class="chain">
+    <div class="node"><b>피타고라스 정리</b> · 직사각형의 대각선</div>
+    <div class="arr">↓</div>
+    <div class="node"><b>두 점 사이의 거리</b> · √((x₂ − x₁)² + (y₂ − y₁)²)<br><span class="small">3차원, n차원으로 그대로 확장</span></div>
+    <div class="arr">↓ 같은 거리에 있는 점의 모임</div>
+    <div class="node"><b>원의 방정식</b> · 컴퍼스 = 2차식, 자 = 1차식</div>
+    <div class="arr">↓ 기하 문제 = 방정식 문제</div>
+    <div class="node"><b>수심 정리 (좌표)</b> · 세 수선의 식을 연립<br><span class="small">고속철: 영감 없이 누구나</span></div>
+    <div class="arr">↓ 같은 정리를 보조선으로</div>
+    <div class="node"><b>수심 = 큰 삼각형의 외심</b><br><span class="small">자전거: 놀라운 보조선</span></div>
+    <div class="arr">↓ 외심과 수심이 이어져 있다면</div>
+    <div class="node"><b>오일러 직선</b> · O, G, H 한 줄, 1 : 2</div>
+  </div>
+  <h3>학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">외심, 내심</td><td class="l">삼각형의 외심과 내심 (중2)</td></tr>
+      <tr><td class="l">무게중심, 중선 2 : 1</td><td class="l">도형의 닮음 (중2)</td></tr>
+      <tr><td class="l">직각삼각형의 외심, 원주각</td><td class="l">원의 성질 (중3)</td></tr>
+      <tr><td class="l">두 점 사이의 거리, 내분점, 원의 방정식</td><td class="l">도형의 방정식 (공통수학2)</td></tr>
+      <tr><td class="l">수선의 방정식, 연립방정식</td><td class="l">직선의 방정식, 두 직선의 수직 (공통수학2)</td></tr>
+      <tr><td class="l">3차원 거리</td><td class="l">공간좌표 (기하)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <p class="small">Q1~Q4는 같은 직각삼각형 A(0, 0), B(6, 0), C(0, 8)로 풀어요.</p>
+  <details class="think"><summary><b>Q1</b>외심과 외접원의 반지름은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">빗변</span><span class="ov">BC</span> = √(36 + 64) = 10</div><div class="row"><span class="lbl">외심</span>빗변의 중점 (3, 4), &nbsp;R = 5</div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>내심과 내접원의 반지름은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">넓이</span>S = <span class="frac"><span>1</span><span>2</span></span> × 6 × 8 = 24</div><div class="row"><span class="lbl">반지름</span>r = <span class="frac"><span>2 × 24</span><span>6 + 8 + 10</span></span> = <span class="frac"><span>48</span><span>24</span></span> = <span class="hi">2</span></div><div class="row"><span class="lbl">내심</span>두 변 (x축, y축)에서 거리 2 → (2, 2)</div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>무게중심과 수심은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">무게중심</span>G = (<span class="frac"><span>0 + 6 + 0</span><span>3</span></span>, <span class="frac"><span>0 + 0 + 8</span><span>3</span></span>) = (2, <span class="frac"><span>8</span><span>3</span></span>)</div><div class="row"><span class="lbl">수심</span>직각인 꼭짓점 H = (0, 0)</div></div>
+  </details>
+  <details class="think"><summary><b>Q4</b>오일러 직선을 확인하면?</summary>
+    <div class="calc"><div class="row"><span class="lbl">O → G</span>(3, 4) → (2, <span class="frac"><span>8</span><span>3</span></span>): (−1, −<span class="frac"><span>4</span><span>3</span></span>)</div><div class="row"><span class="lbl">G → H</span>(2, <span class="frac"><span>8</span><span>3</span></span>) → (0, 0): (−2, −<span class="frac"><span>8</span><span>3</span></span>)</div><div class="row"><span class="lbl">결론</span>같은 방향, 길이 2배 &nbsp;<span class="okc">OG : GH = 1 : 2</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q5</b>정삼각형에서는 네 중심이 어떻게 될까?</summary>
+    <p>수직이등분선, 각의 이등분선, 중선, 수선이 모두 같은 선이 돼요. 그래서 네 중심이 한 점에 겹치고, 오일러 직선은 정해지지 않아요. 거꾸로, 두 중심이 겹치면 정삼각형이에요.</p>
+  </details>
+  <div class="note"><b>책에서 짚을 점</b><br>· 201쪽 상자의 세 수선의 식과 교점 (q, <span class="frac"><span>(p − q)q</span><span>r</span></span>)는 맞아요. 2탭에서 숫자로 확인할 수 있어요. 다만 r = 0이면 삼각형이 아니고, q = p 또는 q = 0이면 직각삼각형이라 수선 하나가 변과 겹쳐요.<br>· 책은 꼭짓점을 소문자 a, b, c로 써서 2탭은 그대로 따랐고, 3탭부터는 교과서처럼 대문자를 썼어요.<br>· 3~7탭과 이 비교표는 책 밖 확장이에요.</div>
+</section>
+<div class="navrow"><button data-go="euler">← 이전</button><button data-go="dist">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const ON='#c4572b',OFF='#2f5d9e',POS='#6a4fb3',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b',GOLD='#b5731b',GRID='#ece7dd',AXIS='#bdb5a8';
+const COL={O:ON,I:OK,G:OFF,H:POS,N:GOLD,K:'#8a6d3b'};
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function seg(ctx,A,B,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.setLineDash([])}
+function poly(ctx,pts,fill,stroke,lw){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+function dot(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function ring(ctx,x,y,r,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1.5;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.setLineDash([])}
+function alpha(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const OV=s=>`<span class="ov">${s}</span>`;
+const f=(x,d)=>{const v=+x.toFixed(d==null?2:d);return(v<0?'−':'')+Math.abs(v)};
+const P=p=>`(${f(p[0])}, ${f(p[1])})`;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],dt=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/(len(a)||1)),mid=(a,b)=>mul(add(a,b),.5);
+const proj=(Q,U,V)=>{const d=sub(V,U);return add(U,mul(d,dt(sub(Q,U),d)/dt(d,d)))};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+function fr(n,d){if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;const s=n<0?'−':'';n=Math.abs(n);return d===1?s+n:s+FR(n,d)}
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+function flowHTML(items){return items.map((it,i)=>(i?'<div class="la">↓</div>':'')+`<div class="lf ${it.c||''}"><b class="h">${it.h}</b>${it.b}</div>`).join('')}
+function stepper(dotsId,flowId,prevId,nextId,steps,state,extra){
+  const N=(typeof steps==='function'?steps():steps).length;
+  $(dotsId).innerHTML=Array.from({length:N},(_,i)=>`<button data-k="${i}">${i+1}</button>`).join('');
+  const draw=()=>{const st=typeof steps==='function'?steps():steps;$(flowId).innerHTML=flowHTML(st.slice(0,state.k+1));$(dotsId).querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===state.k);b.classList.toggle('done',i<state.k)});$(prevId).disabled=state.k===0;$(nextId).disabled=state.k===st.length-1;if(extra)extra()};
+  $(dotsId).addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.k=+b.dataset.k;draw()}});
+  $(prevId).onclick=()=>{state.k=Math.max(0,state.k-1);draw()};$(nextId).onclick=()=>{state.k=Math.min(N-1,state.k+1);draw()};return draw}
+// 고정 창 좌표계
+function winView(W,H,win,pad){const sc=Math.min((W-2*pad)/(win[1]-win[0]),(H-2*pad)/(win[3]-win[2])),ox=(W-(win[1]-win[0])*sc)/2-win[0]*sc,oy=(H+(win[3]-win[2])*sc)/2+win[2]*sc;
+  return{sc,S:p=>[ox+p[0]*sc,oy-p[1]*sc],inv:(x,y)=>[(x-ox)/sc,(oy-y)/sc]}}
+function fitView(W,H,pts,pad){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});return winView(W,H,[x0,x1,y0,y1],pad)}
+function drawGrid(ctx,V,win,axes){ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.beginPath();for(let x=Math.ceil(win[0]);x<=win[1];x++){const a=V.S([x,win[2]]),b=V.S([x,win[3]]);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}for(let y=Math.ceil(win[2]);y<=win[3];y++){const a=V.S([win[0],y]),b=V.S([win[1],y]);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();
+  if(axes){let a=V.S([win[0],0]),b=V.S([win[1],0]);seg(ctx,a,b,AXIS,1.3);a=V.S([0,win[2]]);b=V.S([0,win[3]]);seg(ctx,a,b,AXIS,1.3);txt(ctx,V.S([win[1],0])[0]-8,V.S([0,0])[1]+12,'x',MUT,'italic 13px Times New Roman');txt(ctx,V.S([0,0])[0]+8,V.S([0,win[3]])[1]+10,'y',MUT,'italic 13px Times New Roman')}}
+// 무한 직선 (점 + 방향)
+function fullLine(ctx,V,Q,d,col,lw,dash){const u=unit(d);seg(ctx,V.S(sub(Q,mul(u,80))),V.S(add(Q,mul(u,80))),col,lw,dash)}
+function rightMark(ctx,V,Fp,u,v,col){const s=9/V.sc,a=V.S(add(Fp,mul(unit(u),s))),b=V.S(add(add(Fp,mul(unit(u),s)),mul(unit(v),s))),c=V.S(add(Fp,mul(unit(v),s)));ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.stroke()}
+function tick(ctx,V,A,B,n,col){const m=V.S(mid(A,B)),d=unit(sub(V.S(B),V.S(A))),nn=[-d[1],d[0]];for(let i=0;i<n;i++){const o=add(m,mul(d,(i-(n-1)/2)*4));seg(ctx,add(o,mul(nn,5)),sub(o,mul(nn,5)),col,1.3)}}
+// 점 끌기 (세계 좌표, 정수 격자)
+function dragWorld(cv,getPts,getV,win,redraw,valid){let k=-1;
+  const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{const V=getV();if(!V)return;const[x,y]=xy(e);let best=-1,bd=30;getPts().forEach((p,i)=>{const s=V.S(p),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best=i}});if(best>=0){k=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(k<0)return;const V=getV(),[x,y]=xy(e),w=V.inv(x,y),pts=getPts(),old=pts[k].slice();const nx=Math.round(Math.min(win[1],Math.max(win[0],w[0]))),ny=Math.round(Math.min(win[3],Math.max(win[2],w[1])));if(nx===old[0]&&ny===old[1])return;pts[k]=[nx,ny];if(valid&&!valid(pts)){pts[k]=old;return}redraw()});
+  const up=()=>{k=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+
+// ================= 삼각형 기하 =================
+function centers(T){const[A,B,C]=T,a=len(sub(B,C)),b=len(sub(C,A)),c=len(sub(A,B));
+  const D=2*(A[0]*(B[1]-C[1])+B[0]*(C[1]-A[1])+C[0]*(A[1]-B[1])),a2=dt(A,A),b2=dt(B,B),c2=dt(C,C);
+  const O=[(a2*(B[1]-C[1])+b2*(C[1]-A[1])+c2*(A[1]-B[1]))/D,(a2*(C[0]-B[0])+b2*(A[0]-C[0])+c2*(B[0]-A[0]))/D];
+  const G=mul(add(add(A,B),C),1/3),H=sub(add(add(A,B),C),mul(O,2)),p=a+b+c,I=mul(add(add(mul(A,a),mul(B,b)),mul(C,c)),1/p);
+  const S=Math.abs(D)/4,R=len(sub(A,O)),N=mid(O,H),K=mul(add(add(mul(A,a*a),mul(B,b*b)),mul(C,c*c)),1/(a*a+b*b+c*c));
+  return{A,B,C,a,b,c,O,G,H,I,S,R,N,K,r:2*S/p,Ma:mid(B,C),Mb:mid(C,A),Mc:mid(A,B),Fa:proj(A,B,C),Fb:proj(B,C,A),Fc:proj(C,A,B)}}
+function triType(T){const[A,B,C]=T,ds=[dt(sub(B,A),sub(C,A)),dt(sub(A,B),sub(C,B)),dt(sub(A,C),sub(B,C))],m=Math.min(...ds),i=ds.indexOf(m),n='ABC'[i];return m===0?{t:'right',v:n}:m<0?{t:'obtuse',v:n}:{t:'acute',v:n}}
+const TYPE_KO={acute:'예각삼각형',right:'직각삼각형',obtuse:'둔각삼각형'};
+const area2=T=>Math.abs((T[1][0]-T[0][0])*(T[2][1]-T[0][1])-(T[2][0]-T[0][0])*(T[1][1]-T[0][1]));
+const SHAPES=[{n:'예각',p:[[1,1],[11,1],[4,7]]},{n:'직각',p:[[2,1],[10,1],[2,7]]},{n:'둔각',p:[[1,2],[11,2],[3,5]]},{n:'이등변',p:[[2,1],[10,1],[6,7]]}];
+const TR={pts:SHAPES[0].p.map(p=>p.slice())};
+const WIN=[-1,13,-2,9];
+const sameShape=s=>s.p.every((q,i)=>q[0]===TR.pts[i][0]&&q[1]===TR.pts[i][1]);
+function bindShapes(id){return presetBind(id,SHAPES,s=>s.n,s=>{TR.pts=s.p.map(p=>p.slice());DRAW[cur]()},sameShape)}
+function baseTri(ctx,V,T,fill){poly(ctx,T.map(V.S),fill||'rgba(255,255,255,.85)',INK,2);const g=V.S(mul(add(add(T[0],T[1]),T[2]),1/3));
+  T.forEach((p,i)=>{const s=V.S(p),o=unit(sub(s,g));dot(ctx,s[0],s[1],6,INK);dot(ctx,s[0],s[1],2.5,'#fff');txt(ctx,s[0]+o[0]*16,s[1]+o[1]*16,'ABC'[i],INK,'italic 600 16px Times New Roman','center')})}
+function centerDot(ctx,V,Q,name,col,W,H){const s=V.S(Q);if(s[0]<-2||s[0]>W+2||s[1]<-2||s[1]>H+2){const c=[Math.min(W-14,Math.max(14,s[0])),Math.min(H-14,Math.max(14,s[1]))];txt(ctx,c[0],c[1],name+' 화면 밖',col,'700 11px Noto Sans KR',c[0]>W/2?'right':'left');return false}
+  dot(ctx,s[0],s[1],6,col);dot(ctx,s[0],s[1],2.4,'#fff');txt(ctx,s[0]+9,s[1]-11,name,col,'italic 700 16px Times New Roman');return true}
+const hint=(ctx)=>txt(ctx,10,14,'꼭짓점을 끌어 보세요',MUT,'11px Noto Sans KR');
+let VT={};const getV=k=>()=>VT[k];const validTri=pts=>area2(pts)>0;
+
+// ================= TAB 1 거리와 원 =================
+const T1={p:[[2,1],[8,5],[5,6]],circle:false};const W1=[-1,11,-1,8.5];
+dragWorld($('c1'),()=>T1.p,getV('c1'),[0,10,0,8],()=>draw1(),pts=>!(pts[0][0]===pts[1][0]&&pts[0][1]===pts[1][1]));
+$('b1c').onclick=()=>{T1.circle=!T1.circle;draw1()};
+function draw1(){$('b1c').textContent=T1.circle?'원 지우기':'원 그리기 ([공리 3])';
+  const{ctx,W,H}=fit($('c1'),.72,260),V=winView(W,H,W1,12);VT.c1=V;drawGrid(ctx,V,W1,true);
+  const[A,B,Q]=T1.p,dx=B[0]-A[0],dy=B[1]-A[1],r2=dx*dx+dy*dy,r=Math.sqrt(r2);
+  if(T1.circle){const s=V.S(A);ctx.fillStyle=alpha(POS,.06);ctx.beginPath();ctx.arc(s[0],s[1],r*V.sc,0,7);ctx.fill();ring(ctx,s[0],s[1],r*V.sc,POS,1.8)}
+  poly(ctx,[A,[B[0],A[1]],B,[A[0],B[1]]].map(V.S),null,MUT,1.2);ctx.setLineDash([]);
+  const c1=V.S([B[0],A[1]]);seg(ctx,V.S(A),c1,ON,2.2);seg(ctx,c1,V.S(B),OFF,2.2);seg(ctx,V.S(A),V.S(B),INK,2.6);
+  txt(ctx,(V.S(A)[0]+c1[0])/2,c1[1]+(dy>=0?14:-14),`|x₂ − x₁| = ${Math.abs(dx)}`,ON,'12px Times New Roman','center');
+  txt(ctx,c1[0]+(dx>=0?8:-8),(c1[1]+V.S(B)[1])/2,`|y₂ − y₁| = ${Math.abs(dy)}`,OFF,'12px Times New Roman',dx>=0?'left':'right');
+  const mm=V.S(mid(A,B));txt(ctx,mm[0]-8,mm[1]-10,'r',INK,'italic 700 16px Times New Roman','right');
+  const q2=(Q[0]-A[0])**2+(Q[1]-A[1])**2,rel=q2===r2?'on':q2<r2?'in':'out';
+  [[A,POS,'(x₁, y₁)'],[B,ON,'(x₂, y₂)'],[Q,OK,'(x, y)']].forEach(([p,col,l])=>{const s=V.S(p);dot(ctx,s[0],s[1],7,col);dot(ctx,s[0],s[1],2.6,'#fff');txt(ctx,s[0]+9,s[1]-12,`${l} = (${p[0]}, ${p[1]})`,col,'12px Times New Roman')});
+  txt(ctx,10,14,'세 점을 끌어 보세요',MUT,'11px Noto Sans KR');
+  const sq=Number.isInteger(r)?`= ${r}`:`≈ ${f(r)}`;
+  $('calc1').innerHTML=`<div class="row"><span class="lbl">가로, 세로</span>${B[0]} − ${A[0]} = ${dx}, &nbsp;${B[1]} − ${A[1]} = ${dy}</div>
+   <div class="row"><span class="lbl">거리 r</span>√((${dx})<sup>2</sup> + (${dy})<sup>2</sup>) = √(${dx*dx} + ${dy*dy}) = √${r2} ${sq}</div>
+   <div class="row sep"><span class="lbl">원의 방정식</span><span class="hi">(x − ${A[0]})<sup>2</sup> + (y − ${A[1]})<sup>2</sup> = ${r2}</span></div>
+   <div class="row"><span class="lbl">(x, y) 대입</span>(${Q[0]} − ${A[0]})<sup>2</sup> + (${Q[1]} − ${A[1]})<sup>2</sup> = ${q2} &nbsp;${rel==='on'?'<span class="okc">= '+r2+' 원 위</span>':rel==='in'?'&lt; '+r2+' <span class="txt">원 안</span>':'&gt; '+r2+' <span class="txt">원 밖</span>'}</div>`;
+  const s=$('s1');s.className='status'+(rel==='on'?' good':'');
+  s.innerHTML=rel==='on'?`초록 점이 원 위에 있어요. 식에 넣은 값이 정확히 r<sup>2</sup> = ${r2}예요.`:`초록 점을 옮겨 식의 값이 정확히 ${r2}가 되는 격자점을 찾아보세요. ${T1.circle?'':'원을 켜면 찾기 쉬워요.'}`}
+
+// ================= TAB 2 수심 정리 (좌표) =================
+const T2={p:8,q:3,r:5,k:0};
+['p','q','r'].forEach(k=>{$('r2'+k).oninput=function(){T2[k]=+this.value;draw2();drawSteps2()}});
+function lineY(m,d,c,cd){// y = (m/d)x + c/cd
+  const parts=[];if(m!==0){const g=gcd(m,d);let n=m/g,dd=d/g;if(dd<0){n=-n;dd=-dd}const s=n<0?'−':'',a=Math.abs(n);parts.push(s+(dd===1?(a===1?'':a):FR(a,dd))+'x')}
+  if(c!==0){const v=fr(c,cd),neg=v.startsWith('−');parts.push(parts.length?(neg?' − '+v.slice(1):' + '+v):v)}
+  return 'y = '+(parts.join('')||'0')}
+function steps2(){const{p,q,r}=T2,hy=fr((p-q)*q,r);
+  return[
+ {h:'1 · c에서 변 '+OV('ab')+'로 내린 수선',b:OV('ab')+'는 x축 위에 있으니 수선은 세로선이에요. <span class="hi" style="color:#c4572b">x = '+q+'</span>'},
+ {h:'2 · a에서 변 '+OV('bc')+'로 내린 수선',b:(q===p?OV('bc')+'가 세로선이라 수선은 가로선이에요. ':OV('bc')+'의 기울기는 '+FR('r','q − p')+' = '+fr(r,q-p)+'. 두 직선이 수직이면 기울기의 곱이 −1이니, 수선의 기울기는 '+FR('p − q','r')+' = '+fr(p-q,r)+'. ')+'원점을 지나니 <b>'+lineY(p-q,r,0,1)+'</b>'},
+ {h:'3 · b에서 변 '+OV('ca')+'로 내린 수선',b:(q===0?OV('ca')+'가 세로선이라 수선은 가로선이에요. ':OV('ca')+'의 기울기 '+FR('r','q')+'에 수직이면 기울기 −'+FR('q','r')+'. ')+'(p, 0)을 지나니 y = −'+FR('q','r')+'x + '+FR('pq','r')+', 곧 <b>'+lineY(-q,r,p*q,r)+'</b>'},
+ {h:'4 · 처음 두 식을 연립',b:'x = '+q+'을 대입하면 y = '+fr(p-q,r)+' × '+q+' = '+hy+'. 교점은 <b>('+q+', '+hy+')</b>이고, 책의 일반식은 (q, '+FR('(p − q)q','r')+')예요.'},
+ {h:'5 · 세 번째 식도 만족',b:'y = −'+FR('q','r')+' × q + '+FR('pq','r')+' = '+FR('(p − q)q','r')+'. 숫자로는 '+fr(-q*q,r)+' + '+fr(p*q,r)+' = '+hy+'. 공통의 해가 있으니 세 수선은 한 점에서 만나요. 이것이 수심이에요(200쪽).',c:'good'}]}
+const drawSteps2=stepper('dots2','flow2','b2prev','b2next',steps2,T2,()=>draw2());
+function draw2(){const{p,q,r,k}=T2;['p','q','r'].forEach(x=>$('l2'+x).textContent=T2[x]);
+  const a=[0,0],b=[p,0],c=[q,r],Hh=[q,(p-q)*q/r];
+  const pts=[a,b,c,[-1,-1],[p+1,r+1]];if(Math.abs(Hh[1])<14)pts.push(Hh);
+  const{ctx,W,H}=fit($('c2'),.72,260),V=fitView(W,H,pts,22),win=[V.inv(0,H)[0],V.inv(W,0)[0],V.inv(0,H)[1],V.inv(W,0)[1]];
+  drawGrid(ctx,V,win,true);
+  poly(ctx,[a,b,c].map(V.S),'rgba(255,255,255,.85)',INK,2);
+  const L=[[c,[0,1],ON,[q,0]],[a,[r,p-q],OFF,proj(a,b,c)],[b,[r,-q],OK,proj(b,c,a)]];
+  L.forEach(([P0,d,col,Fp],i)=>{if(i>k)return;fullLine(ctx,V,P0,d,col,i===Math.min(k,2)&&k<3?2.6:1.8);seg(ctx,V.S(P0),V.S(Fp),col,3);
+    const side=i===0?[[1,0],[0,1]]:i===1?[sub(c,b),d]:[sub(a,c),d];rightMark(ctx,V,Fp,side[0],mul(side[1],dt(side[1],sub(P0,Fp))>0?1:-1),col)});
+  [[a,'a'],[b,'b'],[c,'c']].forEach(([s0,n])=>{const s=V.S(s0);dot(ctx,s[0],s[1],5,INK);txt(ctx,s[0]+8,s[1]+(n==='c'?-12:14),`${n} (${s0[0]}, ${s0[1]})`,INK,'italic 13px Times New Roman')});
+  if(k>=3){const s=V.S(Hh);if(s[1]>0&&s[1]<H){ring(ctx,s[0],s[1],10,k>=4?OK:POS,2.4);dot(ctx,s[0],s[1],4,POS);txt(ctx,s[0]+14,s[1]+2,'수심',POS,'700 13px Noto Sans KR')}else txt(ctx,W/2,16,'수심이 화면 밖에 있어요',POS,'700 12px Noto Sans KR','center')}
+  if(p===q||q===0)txt(ctx,W-10,16,'직각삼각형: 수심 = 직각인 꼭짓점',MUT,'11px Noto Sans KR','right')}
+
+// ================= TAB 3 외심 =================
+const on3=bindShapes('pre3');
+dragWorld($('c3'),()=>TR.pts,getV('c3'),[0,12,0,8],()=>draw3(),validTri);
+function draw3(){on3();const{ctx,W,H}=fit($('c3'),.78,280),V=winView(W,H,WIN,10);VT.c3=V;drawGrid(ctx,V,WIN);
+  const T=TR.pts,c=centers(T),{A,B,C,O,R}=c,so=V.S(O);
+  ctx.fillStyle=alpha(ON,.05);ctx.beginPath();ctx.arc(so[0],so[1],R*V.sc,0,7);ctx.fill();ring(ctx,so[0],so[1],R*V.sc,ON,1.6);
+  [[A,B,1],[B,C,2],[C,A,3]].forEach(([U,W2,n])=>{const m=mid(U,W2),d=sub(W2,U),nn=[-d[1],d[0]];fullLine(ctx,V,m,nn,alpha(ON,.75),1.3,[6,4]);rightMark(ctx,V,m,d,dt(nn,sub(O,m))>=0?nn:mul(nn,-1),ON)});
+  baseTri(ctx,V,T);[[A,B,1],[B,C,2],[C,A,3]].forEach(([U,W2,n])=>{tick(ctx,V,U,mid(U,W2),n,ON);tick(ctx,V,mid(U,W2),W2,n,ON)});
+  [A,B,C].forEach(X=>seg(ctx,V.S(O),V.S(X),alpha(ON,.9),1.6));
+  centerDot(ctx,V,O,'O',ON,W,H);hint(ctx);
+  const ty=triType(T);
+  $('calc3').innerHTML=`<div class="row"><span class="lbl">외심</span>O = ${P(O)}</div>
+   <div class="row"><span class="lbl">세 거리</span>${OV('OA')} = ${f(len(sub(A,O)))}, &nbsp;${OV('OB')} = ${f(len(sub(B,O)))}, &nbsp;${OV('OC')} = ${f(len(sub(C,O)))} &nbsp;<span class="okc">모두 같음</span></div>
+   <div class="row"><span class="lbl">외접원</span>(x − ${f(O[0])})<sup>2</sup> + (y − ${f(O[1])})<sup>2</sup> = ${f(R*R)} &nbsp;<span class="txt">1탭의 원의 방정식</span></div>`;
+  const s=$('s3');s.className='status';s.innerHTML=`지금은 <b>${TYPE_KO[ty.t]}</b>이에요. `+(ty.t==='acute'?'외심이 삼각형 <b>안</b>에 있어요.':ty.t==='right'?`외심이 빗변의 <b>중점</b>에 있어요. 직각은 ∠${ty.v}.`:`둔각 ∠${ty.v} 쪽, 삼각형 <b>밖</b>에 외심이 있어요.`)}
+
+// ================= TAB 4 내심 =================
+const on4=bindShapes('pre4');
+dragWorld($('c4'),()=>TR.pts,getV('c4'),[0,12,0,8],()=>draw4(),validTri);
+function draw4(){on4();const{ctx,W,H}=fit($('c4'),.78,280),V=winView(W,H,WIN,10);VT.c4=V;drawGrid(ctx,V,WIN);
+  const T=TR.pts,c=centers(T),{A,B,C,I,r}=c,si=V.S(I);
+  baseTri(ctx,V,T);
+  ctx.fillStyle=alpha(OK,.08);ctx.beginPath();ctx.arc(si[0],si[1],r*V.sc,0,7);ctx.fill();ring(ctx,si[0],si[1],r*V.sc,OK,1.8);
+  [[A,B,C],[B,C,A],[C,A,B]].forEach(([X,Y,Z])=>{const d=add(unit(sub(Y,X)),unit(sub(Z,X))),t=(()=>{const e=sub(Z,Y),den=d[0]*e[1]-d[1]*e[0];return((Y[0]-X[0])*e[1]-(Y[1]-X[1])*e[0])/den})();seg(ctx,V.S(X),V.S(add(X,mul(d,t))),alpha(OK,.85),1.4,[6,4]);
+    const s=V.S(X),a1=Math.atan2(-(Y[1]-X[1]),Y[0]-X[0]),a2=Math.atan2(-(Z[1]-X[1]),Z[0]-X[0]),am=Math.atan2(-d[1],d[0]);[[a1,am],[am,a2]].forEach(([u,w],j)=>{let dd=w-u;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;ctx.strokeStyle=OK;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(s[0],s[1],16+j*4,u,u+dd,dd<0);ctx.stroke()})});
+  [[A,B],[B,C],[C,A]].forEach(([U,W2])=>{const Fp=proj(I,U,W2);seg(ctx,V.S(I),V.S(Fp),OK,1.8);rightMark(ctx,V,Fp,sub(I,Fp),sub(W2,U),OK)});
+  centerDot(ctx,V,I,'I',OK,W,H);hint(ctx);
+  const S=c.S,pp=c.a+c.b+c.c;
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">세 변</span>a = ${OV('BC')} ≈ ${f(c.a)}, &nbsp;b = ${OV('CA')} ≈ ${f(c.b)}, &nbsp;c = ${OV('AB')} ≈ ${f(c.c)}</div>
+   <div class="row"><span class="lbl">넓이</span>S = ${f(S)} &nbsp;<span class="txt">좌표로 구한 넓이</span></div>
+   <div class="row"><span class="lbl">반지름</span>r = ${FR('2S','a + b + c')} = ${FR(f(2*S),f(pp))} ≈ <span class="hi">${f(r)}</span></div>
+   <div class="row sep"><span class="lbl">내심</span>I = ${P(I)} &nbsp;<span class="txt">세 꼭짓점을 마주 보는 변의 길이로 가중평균 ${FR('aA + bB + cC','a + b + c')}</span></div>`;
+  const s=$('s4');s.className='status';s.innerHTML=`어떤 모양으로 바꿔도 내심은 늘 삼각형 <b>안</b>에 있어요. 각의 이등분선은 늘 삼각형 안쪽을 지나니까요.`}
+
+// ================= TAB 5 무게중심 =================
+const on5=bindShapes('pre5');
+dragWorld($('c5'),()=>TR.pts,getV('c5'),[0,12,0,8],()=>draw5(),validTri);
+function draw5(){on5();const{ctx,W,H}=fit($('c5'),.78,280),V=winView(W,H,WIN,10);VT.c5=V;drawGrid(ctx,V,WIN);
+  const T=TR.pts,c=centers(T),{A,B,C,G,Ma,Mb,Mc}=c;
+  const six=[[A,Mc],[Mc,B],[B,Ma],[Ma,C],[C,Mb],[Mb,A]];
+  baseTri(ctx,V,T);six.forEach(([U,W2],i)=>poly(ctx,[U,W2,G].map(V.S),alpha(i%2?OFF:'#8fb1df',.22),null));
+  baseTri(ctx,V,T,'rgba(0,0,0,0)');
+  [[A,Ma],[B,Mb],[C,Mc]].forEach(([X,M])=>{seg(ctx,V.S(X),V.S(G),OFF,2.4);seg(ctx,V.S(G),V.S(M),OFF,2.4,[5,4])});
+  [[B,C,Ma],[C,A,Mb],[A,B,Mc]].forEach(([U,W2,M],n)=>{tick(ctx,V,U,M,n+1,OFF);tick(ctx,V,M,W2,n+1,OFF);const s=V.S(M);dot(ctx,s[0],s[1],4,OFF)});
+  centerDot(ctx,V,G,'G',OFF,W,H);hint(ctx);
+  const sx=A[0]+B[0]+C[0],sy=A[1]+B[1]+C[1],ag=len(sub(G,A)),gm=len(sub(Ma,G));
+  $('calc5').innerHTML=`<div class="row"><span class="lbl">무게중심</span>G = (${FR(`${A[0]} + ${B[0]} + ${C[0]}`,3)}, ${FR(`${A[1]} + ${B[1]} + ${C[1]}`,3)}) = (${fr(sx,3)}, ${fr(sy,3)})</div>
+   <div class="row"><span class="lbl">중선 A → M</span>${OV('AG')} ≈ ${f(ag)}, &nbsp;${OV('GM')} ≈ ${f(gm)} &nbsp;→ ${f(ag)} : ${f(gm)} = <span class="hi">2 : 1</span></div>
+   <div class="row sep"><span class="lbl">여섯 조각</span>각각 ${FR('S','6')} = ${FR(f(c.S),6)} ≈ ${f(c.S/6)} &nbsp;<span class="txt">색칠한 여섯 삼각형의 넓이가 모두 같아요</span></div>`;
+  const s=$('s5');s.className='status';s.innerHTML='무게중심도 늘 삼각형 <b>안</b>에 있어요. 중선은 꼭짓점과 변의 중점을 잇는 선분이라 삼각형 밖으로 나갈 수 없어요.'}
+
+// ================= TAB 6 수심 보조선 =================
+const T6={k:0};
+const on6=bindShapes('pre6');
+const ST6=[
+ {h:'1 · 세 수선',b:'A, B, C에서 마주 보는 변에 수선을 내려요. 정말 한 점에서 만날까요?'},
+ {h:'2 · 보조선: 평행선 세 개',b:'각 꼭짓점을 지나 마주 보는 변에 평행한 직선을 그어요. 더 큰 삼각형 A′B′C′가 생겨요.'},
+ {h:'3 · A는 '+OV('B′C′')+'의 중점',b:'ABCB′와 ACBC′는 마주 보는 변이 평행한 사각형, 곧 평행사변형이에요. 그래서 '+OV('AB′')+' = '+OV('BC')+' = '+OV('C′A')+'. A는 '+OV('B′C′')+'의 중점이에요. B, C도 마찬가지예요.'},
+ {h:'4 · 수선 = 큰 삼각형의 수직이등분선',b:'A에서 내린 수선은 '+OV('BC')+'에 수직이고, '+OV('B′C′')+'는 '+OV('BC')+'와 평행하니 '+OV('B′C′')+'에도 수직이에요. 게다가 중점 A를 지나요. 곧 '+OV('B′C′')+'의 <b>수직이등분선</b>이에요.'},
+ {h:'5 · 보라!',b:'세 수선은 큰 삼각형 A′B′C′의 세 수직이등분선이에요. 3탭에서 수직이등분선은 한 점(외심)에서 만남을 보였어요. 그래서 세 수선도 한 점에서 만나요. <b>H = 큰 삼각형의 외심</b>.',c:'good'}];
+const drawSteps6=stepper('dots6','flow6','b6prev','b6next',ST6,T6,()=>draw6());
+function draw6(){on6();const T=TR.pts,c=centers(T),{A,B,C,H:Hc}=c,k=T6.k,A2=sub(add(B,C),A),B2=sub(add(A,C),B),C2=sub(add(A,B),C);
+  const cb=centers([A2,B2,C2]);
+  const pts=k>=1?[A2,B2,C2]:[A,B,C];if(k>=4)[[0,1],[1,0],[0,-1],[-1,0]].forEach(d=>pts.push(add(cb.O,mul(d,cb.R))));if(len(sub(Hc,c.G))<30)pts.push(Hc);
+  const{ctx,W,H}=fit($('c6'),.8,280),V=fitView(W,H,pts,18),win=[V.inv(0,H)[0],V.inv(W,0)[0],V.inv(0,H)[1],V.inv(W,0)[1]];drawGrid(ctx,V,win);
+  if(k>=4){const s=V.S(cb.O);ring(ctx,s[0],s[1],cb.R*V.sc,POS,1.5,[5,4])}
+  if(k>=1){poly(ctx,[A2,B2,C2].map(V.S),alpha(POS,.05),GOLD,1.8);[[A2,'A′'],[B2,'B′'],[C2,'C′']].forEach(([p,n])=>{const s=V.S(p),g=V.S(c.G),o=unit(sub(s,g));txt(ctx,s[0]+o[0]*16,s[1]+o[1]*16,n,GOLD,'italic 600 16px Times New Roman','center')})}
+  baseTri(ctx,V,T);
+  if(k>=2){[[B2,A],[A,C2],[A2,B],[B,C2],[A2,C],[C,B2]].forEach(([U,W2],i)=>tick(ctx,V,U,W2,Math.floor(i/2)+1,GOLD))}
+  [[A,c.Fa,B,C],[B,c.Fb,C,A],[C,c.Fc,A,B]].forEach(([X,Fp,U,W2])=>{fullLine(ctx,V,X,sub(Fp,X),alpha(POS,k>=3?.95:.7),k>=3?2:1.4);seg(ctx,V.S(X),V.S(Fp),POS,2.2);rightMark(ctx,V,Fp,sub(X,Fp),sub(W2,U),POS);if(k>=3)rightMark(ctx,V,X,sub(X,Fp),sub(W2,U),GOLD)});
+  const sh=V.S(Hc);if(sh[0]>0&&sh[0]<W&&sh[1]>0&&sh[1]<H){dot(ctx,sh[0],sh[1],6,POS);dot(ctx,sh[0],sh[1],2.4,'#fff');txt(ctx,sh[0]+9,sh[1]-11,'H',POS,'italic 700 16px Times New Roman')}
+  if(k>=4)txt(ctx,W-12,18,'보라!',POS,'700 18px Noto Serif KR','right');
+  $('calc6').innerHTML=`<div class="row"><span class="lbl">수심</span>H = ${P(Hc)}</div>`+(k>=1?`<div class="row"><span class="lbl">큰 삼각형</span>A′ = B + C − A = ${P(A2)}, &nbsp;B′ = ${P(B2)}, &nbsp;C′ = ${P(C2)}</div>`:'')+(k>=4?`<div class="row sep"><span class="lbl">큰 삼각형의 외심</span>${P(cb.O)} &nbsp;<span class="okc">= H</span></div>`:'');
+  const ty=triType(T),s=$('s6');s.className='status';s.innerHTML=`지금은 <b>${TYPE_KO[ty.t]}</b>이에요. `+(ty.t==='acute'?'수심이 삼각형 안에 있어요.':ty.t==='right'?`수심이 직각인 꼭짓점 ${ty.v}에 있어요.`:`수심이 삼각형 <b>밖</b>에 있어요. 수선이 변의 연장선에 닿아요.`)}
+
+// ================= TAB 7 오일러 직선 =================
+const on7=bindShapes('pre7');
+const TG=[{k:'O',n:'외심 O'},{k:'G',n:'무게중심 G'},{k:'H',n:'수심 H'},{k:'I',n:'내심 I'},{k:'L',n:'오일러 직선',c:'#888'},{k:'N',n:'구점원'},{k:'K',n:'르무안점 K'}];
+const T7={O:true,G:true,H:true,I:true,L:true,N:false,K:false};
+$('tog7').innerHTML=TG.map(t=>`<button data-k="${t.k}"><i style="background:${t.c||COL[t.k]}"></i>${t.n}</button>`).join('');
+$('tog7').addEventListener('click',e=>{const b=e.target.closest('button');if(b){T7[b.dataset.k]=!T7[b.dataset.k];draw7()}});
+dragWorld($('c7'),()=>TR.pts,getV('c7'),[0,12,0,8],()=>draw7(),validTri);
+function draw7(){on7();$('tog7').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!T7[b.dataset.k]));
+  const{ctx,W,H}=fit($('c7'),.78,280),V=winView(W,H,WIN,10);VT.c7=V;drawGrid(ctx,V,WIN);
+  const T=TR.pts,c=centers(T),{O,G,H:Hc,I,N,R,K}=c,eq=len(sub(O,Hc))<1e-9;
+  if(T7.O){const s=V.S(O);ring(ctx,s[0],s[1],R*V.sc,alpha(ON,.5),1.2,[4,4])}
+  if(T7.N){const s=V.S(N);ring(ctx,s[0],s[1],R/2*V.sc,GOLD,1.8);[c.Ma,c.Mb,c.Mc,c.Fa,c.Fb,c.Fc,mid(c.A,Hc),mid(c.B,Hc),mid(c.C,Hc)].forEach((p,i)=>{const q=V.S(p);dot(ctx,q[0],q[1],4,i<3?OFF:i<6?POS:GOLD)})}
+  if(T7.L&&!eq)fullLine(ctx,V,O,sub(Hc,O),'#8a8a8a',1.8);
+  baseTri(ctx,V,T);
+  if(T7.N){[[c.A,c.Fa],[c.B,c.Fb],[c.C,c.Fc]].forEach(([X,Fp])=>seg(ctx,V.S(X),V.S(Fp),alpha(POS,.4),1.2,[3,3]))}
+  [['O',O],['G',G],['H',Hc],['I',I],['N',N],['K',K]].forEach(([n,p])=>{if(n==='N'?T7.N:T7[n])centerDot(ctx,V,p,n,COL[n],W,H)});hint(ctx);
+  const og=len(sub(G,O)),gh=len(sub(Hc,G)),cross=(Hc[0]-O[0])*(I[1]-O[1])-(Hc[1]-O[1])*(I[0]-O[0]),onLine=Math.abs(cross)<1e-9,ty=triType(T);
+  $('calc7').innerHTML=`<div class="row"><span class="lbl">세 점</span>O = ${P(O)}, &nbsp;G = ${P(G)}, &nbsp;H = ${P(Hc)}</div>
+   <div class="row"><span class="lbl">거리의 비</span>${OV('OG')} ≈ ${f(og)}, &nbsp;${OV('GH')} ≈ ${f(gh)} &nbsp;→ <span class="hi">1 : ${eq?'—':f(gh/og)}</span></div>
+   <div class="row"><span class="lbl">벡터 확인</span>A + B + C − 2O = ${P(sub(add(add(c.A,c.B),c.C),mul(O,2)))} &nbsp;<span class="okc">= H</span></div>
+   <div class="row sep"><span class="lbl">구점원</span>중심 N = ${OV('OH')}의 중점 = ${P(N)}, &nbsp;반지름 ${FR('R','2')} ≈ ${f(R/2)}</div>
+   <div class="row"><span class="lbl">내심 I</span>${P(I)} &nbsp;${onLine?'<span class="okc">오일러 직선 위</span>':'<span class="txt">오일러 직선 밖</span>'}</div>`;
+  const s=$('s7');s.className='status'+(onLine?' good':'');
+  s.innerHTML=onLine?'이등변삼각형이라 대칭축 위에 O, G, H, I가 모두 놓여요. 다른 모양으로 바꿔 보세요.':ty.t==='right'?'직각삼각형에서는 H가 직각인 꼭짓점, O가 빗변의 중점이에요. 오일러 직선은 그 둘을 잇는 중선이에요.':'꼭짓점을 마음대로 끌어도 O, G, H는 한 줄에 서고 비는 1 : 2예요. 구점원도 켜 보세요.'}
+
+// ================= 탭 =================
+const DRAW={dist:draw1,ortho:()=>drawSteps2(),circum:draw3,incen:draw4,centroid:draw5,aux:()=>drawSteps6(),euler:draw7,summary:()=>{}};
+const GROUP={dist:['dist','ortho'],circum:['circum','incen','centroid','aux'],euler:['euler','summary']};
+let cur='dist';
+function show(t,scroll){if(!DRAW[t])t='dist';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>b.classList.toggle('on',(GROUP[b.dataset.go]||[]).includes(t)));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+show(location.hash.slice(1)||'dist',false);
+}
+</script>
+</body>
+</html>
