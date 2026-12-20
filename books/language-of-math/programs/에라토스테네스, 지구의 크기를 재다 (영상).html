@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에라토스테네스, 지구의 크기를 재다 (영상)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 6장 실험(평행선 공리, 수심)과 같은 학습 노트 톤: 크림 바탕, 보라 강조, 720px 한 단 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--accent:#6a4fb3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .3em}
+.sub{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+.player{display:flex;justify-content:center;background:#1f2328;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+video{display:block;width:auto;max-width:100%;height:min(78vh,720px);aspect-ratio:9/16;background:#000}
+a{color:var(--accent);font-weight:700}
+.meta{font-size:.82rem;color:var(--muted);margin:8px 2px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.12rem;margin:0 0 .4em}
+ol{padding-left:1.3em;margin:.3em 0}
+li{margin:.25em 0}
+.next{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin-top:14px;font-size:.93rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">제6장 우주의 형태를 측정하다 · 영상</div>
+  <h1>에라토스테네스, 지구의 크기를 재다</h1>
+  <p class="sub">고대 그리스인은 지구의 크기를 어떻게 측정했을까? 내레이션 영상으로 먼저 보고, 6장의 실험으로 넘어가요.</p>
+  <div class="player">
+    <video controls playsinline preload="metadata" src="에라토스테네스 지구측정 내레이션.mp4"></video>
+  </div>
+  <p class="meta" id="meta">소리를 켜고 보세요.</p>
+  <section>
+    <h2>영상의 흐름</h2>
+    <ol>
+      <li>알렉산드리아 도서관장 에라토스테네스가 기록을 발견해요. 시에네에서는 어느 날 정오에 햇빛이 우물 바닥까지 닿는대요.</li>
+      <li>같은 날 같은 시각, 알렉산드리아에 세운 막대에는 그림자가 생겨요.</li>
+      <li>햇빛은 평행하게 들어오니, 막대를 지구 중심까지 늘리면 중심각도 7.2°예요. 평행선의 엇각이에요.</li>
+      <li>360° ÷ 7.2° = 50. 두 도시 사이 930km에 50을 곱하면 지구 둘레는 약 46,500km.</li>
+      <li>실제 둘레 약 40,000km와 차이는 약 16%. 2200여 년 전, 기하학만으로 잰 값이에요.</li>
+    </ol>
+    <div class="next">“평행선의 엇각이 같다”는 것은 왜 성립할까? 다음 실험 <a href="../../../#/book/language-of-math/parallel-pythagoras" target="_top">평행선 공리와 피타고라스 정리</a>의 3탭에서 공리로부터 증명해 봐요.</div>
+  </section>
+</main>
+<script>
+{const v=document.querySelector('video'),m=document.getElementById('meta');
+ v.addEventListener('loadedmetadata',()=>{const s=Math.round(v.duration);m.textContent='소리를 켜고 보세요. · '+Math.floor(s/60)+'분 '+String(s%60).padStart(2,'0')+'초'});}
+</script>
+</body>
+</html>
