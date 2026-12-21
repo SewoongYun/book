@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>휜 공간과 우주의 모양, 만져보며 이해하기</title>
+<meta name="claude:search" content="책 제6장 우주의 형태를 측정하다 204–219쪽을 탭으로 따라가는 인터랙티브 학습 노트. 지구본을 돌리며 대원과 구면 삼각형의 내각의 합을 재고, 푸앵카레 원판과 쌍곡면에서 평행선이 무수히 많은 쌍곡 기하를 만져 본다. 가우스 곡률과 경이로운 정리, 임계 밀도와 우주의 세 모양, 우주 마이크로파 배경복사 삼각측량까지 이어진다. 크림색 바탕 보라 강조, 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 시리즈(평행선 공리·수심)와 같은 학습 노트 톤: 크림 바탕, 보라 강조, 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+section p{max-width:62ch}
+h2{font-family:'Noto Serif KR',serif;font-size:1.28rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.ov{text-decoration:overline;font-family:'Times New Roman',serif;font-style:italic}
+.v{font-family:'Times New Roman',serif;font-style:italic}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink);color:#fff}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem;animation:pop .35s ease}
+.lockflow .lf b.h{display:block;color:var(--accent);font-size:.82rem}
+.lockflow .lf.bad{background:#fbecea}.lockflow .lf.bad b.h{color:#8e2a2a}
+.lockflow .lf.good{background:#eaf4ee}.lockflow .lf.good b.h{color:#1f5a38}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:scale(1);opacity:1}}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:8px}
+.thm{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95rem;line-height:1.95}
+.thm b.t{display:block;font-family:'Noto Serif KR',serif;margin-bottom:2px}
+.ax{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.ax button{text-align:left;background:#fff;line-height:1.55;padding:8px 12px;font-size:.92rem}
+.ax button b{color:var(--accent);margin-right:6px}
+.ax button.on{border-color:var(--accent);background:#f1ecfa}
+.ax button.five{border-style:dashed}
+.greek{font-family:'Times New Roman',serif;font-style:italic;font-size:1.05em}
+.boa{font-family:'Noto Serif KR',serif;font-size:1.25rem;text-align:center;color:var(--accent);margin:8px 0 0}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calc .lbl{padding-right:.6em}sup{line-height:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제6장 우주의 형태를 측정하다 · 204–219쪽</div>
+  <h1>휜 공간과 우주의 모양, 만져보며 이해하기</h1>
+  <p class="sub">평행선 공리가 깨지면 삼각형 내각의 합도 180°가 아니게 돼요. 그 어긋난 만큼을 재면 밖에서 보지 않고도 공간이 얼마나 휘었는지 알 수 있어요. 지구본에서 출발해 우주 전체의 모양까지 가요.</p>
+  <div class="road" id="road">
+    <button data-go="great"><b>1부 · 1–2탭</b><span>구면 기하</span><small>대원 · 180°보다 큰 삼각형</small></button>
+    <button data-go="hyp"><b>2부 · 3–4탭</b><span>쌍곡 기하</span><small>수많은 평행선 · 180°보다 작은 삼각형</small></button>
+    <button data-go="curv"><b>3부 · 5–8탭</b><span>곡률과 우주</span><small>경이로운 정리 · 우주 삼각측량</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="great"><span class="n">1</span>대원</button>
+  <button data-t="stri"><span class="n">2</span>구면 삼각형</button>
+  <span class="part">2부</span><button data-t="hyp"><span class="n">3</span>평행선이 많은 세계</button>
+  <button data-t="htri"><span class="n">4</span>쌍곡 삼각형</button>
+  <span class="part">3부</span><button data-t="curv"><span class="n">5</span>곡률</button>
+  <button data-t="shape"><span class="n">6</span>우주의 세 모양</button>
+  <button data-t="cmb"><span class="n">7</span>우주 삼각측량</button>
+  <button data-t="summary"><span class="n">8</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 대원 ============ -->
+<div class="tab" id="t-great">
+<div class="goal"><span class="tag">1 · 204–206쪽</span><span class="q">구면에서 ‘직선’은 무엇일까?</span>곧은 선은 없지만 ‘가장 짧은 길’은 있어요.</div>
+<section>
+  <h2>비행기는 왜 북쪽으로 돌아갈까</h2>
+  <div class="ask"><b>먼저 생각해 보기</b>로스앤젤레스와 도쿄는 위도가 거의 같아요. 그럼 서쪽으로 똑바로 가는 길이 가장 짧을까요?</div>
+  <p>직선의 본질을 ‘두 점을 잇는 <b>최단 경로</b>’로 보면 구면에서도 직선을 정할 수 있어요. 구의 중심을 지나는 평면으로 자를 때 생기는 원, <b>대원</b>이에요. 지구본을 끌어서 돌려 보세요.</p>
+  <div class="presets" id="pre1"></div>
+  <canvas id="c1"></canvas>
+  <div class="legend"><span><i style="background:#c4572b"></i>대원 (최단 경로)</span><span><i style="background:#2f5d9e"></i>지도에서 곧은 선</span></div>
+  <p class="small">같은 두 길을 메르카토르 지도에 그리면 이렇게 보여요.</p>
+  <canvas id="c1m"></canvas>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+</section>
+<section>
+  <h2>두 대원은 반드시 만난다</h2>
+  <p>구의 중심을 지나는 서로 다른 두 평면은 항상 중심을 지나는 직선에서 만나요. 그래서 두 대원도 항상 <b>정반대편 두 점</b>에서 만나요. 기울기를 바꿔서 만나지 않게 만들어 보세요.</p>
+  <canvas id="c1c"></canvas>
+  <div class="slider"><label>둘째 대원의 기울기 <b id="l1i"></b></label><input type="range" id="r1i" min="5" max="90" value="35"></div>
+  <div class="slider"><label>둘째 대원의 방향 <b id="l1o"></b></label><input type="range" id="r1o" min="0" max="180" value="60"></div>
+  <div class="status bad" id="s1c"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>위도선(북위 30°선)은 적도와 안 만나는데, 평행선 아닌가?</summary>
+    <p>위도선은 적도를 빼면 <b>대원이 아니에요</b>. 자르는 평면이 구의 중심을 지나지 않으니까요. 곧 위도선은 구면의 ‘직선’이 아니라 굽은 선이에요. 위도선을 따라 걸으면 계속 한쪽으로 핸들을 꺾고 있는 셈이에요.</p>
+  </details>
+  <div class="key">구면에는 평행선이 <b>0개</b>예요. ‘단 하나 있다’던 평행선 공리가 깨졌어요. 그래서 평행선으로 증명했던 ‘내각의 합 180°’도 다시 봐야 해요.</div>
+</section>
+<div class="navrow"><span></span><button class="primary" data-go="stri">다음: 구면 삼각형 →</button></div>
+</div>
+
+<!-- ============ TAB 2 구면 삼각형 ============ -->
+<div class="tab" id="t-stri">
+<div class="goal"><span class="tag">2 · 206–208쪽</span><span class="q">90° + 90° + 90° = 270°인 삼각형</span>180°를 넘은 만큼이 넓이를 알려 줘요.</div>
+<section>
+  <h2>지구 위에 삼각형 그리기</h2>
+  <div class="ask"><b>먼저 생각해 보기</b>적도에서 북극까지 갔다가 왼쪽으로 90° 꺾어 내려오고, 적도에서 다시 90° 꺾어 돌아왔어요. 삼각형인데 직각이 몇 개죠?</div>
+  <p>꼭짓점을 끌면 삼각형이 바뀌고, 빈 곳을 끌면 지구본이 돌아요.</p>
+  <div class="presets" id="pre2"></div>
+  <canvas id="c2"></canvas>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <div class="thm"><b class="t">구면 삼각형의 내각의 합</b>내각의 합 = 180 + 720 × <span class="frac"><span>삼각형의 넓이</span><span>구의 겉넓이</span></span> = 180 + 720 × <span class="frac"><span>삼각형의 넓이</span><span>4πr<sup>2</sup></span></span></div>
+</section>
+<section>
+  <h2>720은 어디서 왔을까?</h2>
+  <p>책에는 공식만 나와요. 증명은 <b>수박 조각</b> 세 쌍을 겹쳐 세는 것으로 충분해요(책 밖 보충). 위에서 만든 삼각형 그대로 칠해져요.</p>
+  <canvas id="c2b"></canvas>
+  <div class="sdots" id="dots2"></div>
+  <div class="lockflow" id="flow2"></div>
+  <div class="controls"><button id="b2prev">← 이전 단계</button><button class="primary" id="b2next">다음 단계 →</button></div>
+</section>
+<div class="navrow"><button data-go="great">← 대원</button><button class="primary" data-go="hyp">다음: 평행선이 많은 세계 →</button></div>
+</div>
+
+<!-- ============ TAB 3 쌍곡 ============ -->
+<div class="tab" id="t-hyp">
+<div class="goal"><span class="tag">3 · 208–211쪽</span><span class="q">평행선 공리‘만’ 깨진 세계를 찾아서</span>2000년 묵은 문제의 답이 여기 있어요.</div>
+<section>
+  <h2>구면으로는 왜 부족했나</h2>
+  <p>‘평행선 공리는 나머지 넷으로 증명할 수 없다’를 보이려면, <b>공리 1~4는 모두 맞고 공리 5만 틀린</b> 세계를 하나 보여 주면 돼요. 그런데 구면은 공리 1도 깨져요. 북극과 남극을 잇는 최단 경로가 무수히 많으니까요(1탭의 ‘북극–남극’).</p>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>평면</th><th>구면</th><th>쌍곡면</th></tr></thead>
+    <tbody>
+      <tr><td>공리 1<br><span class="small">두 점을 잇는 선 하나</span></td><td>성립</td><td style="color:#c23b3b">깨짐</td><td>성립</td></tr>
+      <tr><td>한 점을 지나는<br>평행선의 수</td><td>1개</td><td>0개</td><td><b>무수히 많음</b></td></tr>
+      <tr><td>내각의 합</td><td>180°</td><td>180°보다 큼</td><td>180°보다 작음</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section>
+  <h2>R을 지나는 평행선을 세어 보자</h2>
+  <p>아래 원판은 쌍곡면 전체를 납작하게 담은 <b>지도</b>예요(푸앵카레 원판, 책 밖 보충). 테두리에 수직인 원호가 이 세계의 ‘직선’이고, 선 위의 점은 <b>같은 간격</b>으로 찍혀 있어요. 가장자리로 갈수록 좁아 보이지만 그곳 주민에게는 끝없이 먼 곳이에요.</p>
+  <canvas id="c3"></canvas>
+  <div class="slider"><label>R을 지나는 선의 기울기 <b id="l3t"></b></label><input type="range" id="r3t" min="-90" max="90" value="12"></div>
+  <div class="slider"><label>R과 직선 L의 거리 d <b id="l3d"></b></label><input type="range" id="r3d" min="0.1" max="2.5" step="0.1" value="1"></div>
+  <div class="status" id="s3"></div>
+  <div class="calc" id="calc3"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>d를 0.1까지 줄이면 무슨 일이 일어날까?</summary>
+    <p>만나지 않는 범위가 아주 좁아져서 평행선이 거의 하나뿐인 것처럼 보여요. 휜 공간도 <b>좁은 곳만 보면 평평해 보이는</b> 거예요. 우리가 2000년 동안 유클리드 기하만 있다고 믿은 이유이기도 해요.</p>
+  </details>
+</section>
+<section>
+  <h2>거의 동시에, 세 사람이</h2>
+  <ul class="tl">
+    <li><b>19세기 초</b>가우스가 먼저 알아챘지만, 논란이 될 주제라 발표하지 않음</li>
+    <li><b>1824년경</b>헝가리의 보여이 야노시가 독립적으로 발견, 1831년 아버지 책의 부록으로 발표</li>
+    <li><b>1829</b>러시아 카잔의 로바쳅스키가 논문으로 발표</li>
+  </ul>
+  <p>아버지 보여이 퍼르커시는 아들에게 때를 놓치지 말고 발표하라고 재촉했어요. 봄에 제비꽃이 여기저기서 한꺼번에 피듯, 발견에도 무르익는 때가 있다고요(209쪽). 뉴턴과 라이프니츠의 미적분도 그랬죠.</p>
+</section>
+<div class="navrow"><button data-go="stri">← 구면 삼각형</button><button class="primary" data-go="htri">다음: 쌍곡 삼각형 →</button></div>
+</div>
+
+<!-- ============ TAB 4 쌍곡 삼각형 ============ -->
+<div class="tab" id="t-htri">
+<div class="goal"><span class="tag">4 · 210–211쪽</span><span class="q">부호 두 개를 바꾸면 삼각형이 홀쭉해진다</span>r<sup>2</sup> 자리에 −r<sup>2</sup>을 넣은 세계예요.</div>
+<section>
+  <h2>구면에서 쌍곡면으로</h2>
+  <div class="calc">
+    <div class="row"><span class="lbl">구면</span>x<sup>2</sup> + y<sup>2</sup> + z<sup>2</sup> = r<sup>2</sup></div>
+    <div class="row"><span class="lbl">쌍곡면</span>x<sup>2</sup> + y<sup>2</sup> <span class="warn">−</span> z<sup>2</sup> = <span class="warn">−</span>r<sup>2</sup></div>
+    <div class="row sep"><span class="lbl">직선 역할</span><span class="txt">둘 다 ‘원점을 지나는 평면으로 자른 자국’이에요. 구면에서는 대원, 쌍곡면에서는 쌍곡선이 돼요.</span></div>
+  </div>
+  <p>원판에서 꼭짓점을 끌어 보세요. 바로 아래 쌍곡면(책 그림 15, z &lt; 0인 쪽)에 <b>같은 삼각형</b>이 함께 그려져요.</p>
+  <div class="presets" id="pre4"></div>
+  <canvas id="c4"></canvas>
+  <canvas id="c4b"></canvas>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <div class="thm"><b class="t">쌍곡 삼각형의 내각의 합</b>내각의 합 = 180 <b style="color:#c23b3b">−</b> 720 × <span class="frac"><span>삼각형의 넓이</span><span>4πr<sup>2</sup></span></span></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>삼각형을 한없이 키우면 넓이도 한없이 커질까?</summary>
+    <p>아니요. 내각의 합은 0°보다 작아질 수 없어요. 그래서 180°가 모두 깎인 순간이 한계예요.</p>
+    <div class="calc"><div class="row">0 = 180 − 720 × <span class="frac"><span>넓이</span><span>4πr<sup>2</sup></span></span></div><div class="row">넓이 = <span class="frac"><span>1</span><span>4</span></span> × 4πr<sup>2</sup> = <span class="hi">πr<sup>2</sup></span></div></div>
+    <p>변의 길이는 무한대로 가는데 넓이는 πr<sup>2</sup>을 넘지 못해요. ‘아주 큰 삼각형’ 버튼에서 확인해 보세요.</p>
+  </details>
+</section>
+<section>
+  <h2>그림 15를 볼 때 조심할 점</h2>
+  <p>그림의 쌍곡면은 산봉우리처럼 볼록해서 ‘구면이랑 비슷하게 휜 것 아닌가?’ 싶어요. 비밀은 <b>거리를 재는 자</b>에 있어요. 식에서 z<sup>2</sup>의 부호를 바꿨으니 거리를 잴 때도 z쪽 부호를 바꿔야 해요(책 밖 보충).</p>
+  <div class="calc">
+    <div class="row"><span class="lbl">보통의 자</span>거리<sup>2</sup> = (Δx)<sup>2</sup> + (Δy)<sup>2</sup> + (Δz)<sup>2</sup></div>
+    <div class="row"><span class="lbl">쌍곡면의 자</span>거리<sup>2</sup> = (Δx)<sup>2</sup> + (Δy)<sup>2</sup> <span class="warn">−</span> (Δz)<sup>2</sup></div>
+  </div>
+  <p>보통의 자로 재면 이 면은 정말 양으로 휜 면이에요. 새 자로 재야 음으로 휜 쌍곡 기하가 나와요. 눈에 보이는 모양이 아니라 <b>면 위에서 잰 거리</b>가 기하를 정한다는 뜻이고, 다음 탭의 주제예요. 이 자는 특수 상대성 이론에서 시공간을 재는 자와 같은 꼴이에요.</p>
+</section>
+<div class="navrow"><button data-go="hyp">← 평행선</button><button class="primary" data-go="curv">다음: 곡률 →</button></div>
+</div>
+
+<!-- ============ TAB 5 곡률 ============ -->
+<div class="tab" id="t-curv">
+<div class="goal"><span class="tag">5 · 212–215쪽</span><span class="q">밖에 나가지 않고 휘었는지 아는 법</span>가우스가 스스로 ‘경이롭다’고 부른 정리</div>
+<section>
+  <h2>종이는 말아도 휘지 않는다?</h2>
+  <div class="ask"><b>먼저 생각해 보기</b>종이에 삼각형을 그리고 둥글게 말았어요. 종이 위에 사는 개미가 각도기로 재면 내각의 합은 달라질까요?</div>
+  <canvas id="c5"></canvas>
+  <div class="slider"><label>종이를 만 정도 <b id="l5b"></b></label><input type="range" id="r5b" min="0" max="300" value="120"></div>
+  <div class="calc" id="calc5"></div>
+  <p>찢거나 늘이지 않는 한 종이 위의 거리는 그대로예요. 그래서 각도도, 피타고라스 정리도 그대로예요. 가우스는 이런 휨을 <b>겉보기 휨</b>으로 봤어요. 『플랫 랜드』의 주민이라면 결코 알아챌 수 없는 휨이에요.</p>
+</section>
+<section>
+  <h2>진짜 휨을 재는 비율</h2>
+  <p>구면에서는 삼각형이 작을수록 180°에서 벗어난 각도 작아져요. 그런데 <b>넓이로 나누면</b> 어떨까요? 반지름 r = 1인 구에 정삼각형을 그려요.</p>
+  <canvas id="c5s"></canvas>
+  <div class="slider"><label>삼각형 한 변의 길이 <b id="l5s"></b></label><input type="range" id="r5s" min="0.05" max="1.5" step="0.05" value="1"></div>
+  <div class="calc" id="calc5s"></div>
+  <div class="key">크기를 아무리 줄여도 비율은 그대로예요. 삼각형을 한 점으로 줄인 <b>극한</b>이 그 점의 <b>가우스 곡률</b>이에요. 구면은 <span class="frac"><span>1</span><span>r<sup>2</sup></span></span>, 평면은 0, 쌍곡면은 <span style="white-space:nowrap">−<span class="frac"><span>1</span><span>r<sup>2</sup></span></span></span>이에요.</div>
+</section>
+<section>
+  <h2>럭비공은 자리마다 다르다</h2>
+  <p>뾰족한 끝과 납작한 가운데는 휜 정도가 달라요. 점을 옮기면서 그 자리에 꼭 맞는 구의 크기를 보세요.</p>
+  <canvas id="c5r"></canvas>
+  <div class="slider"><label>가운데 ↔ 뾰족한 끝 <b id="l5r"></b></label><input type="range" id="r5r" min="0" max="90" value="0"></div>
+  <div class="calc" id="calc5r"></div>
+</section>
+<section>
+  <h2>가우스의 산 세 개</h2>
+  <p>가우스는 1818년부터 하노버 왕의 의뢰로 영지를 삼각측량했어요. 호헤하겐·브로켄·인젤베르크 산꼭대기를 이은 삼각형이 유명해요. 180°를 얼마나 넘었어야 할까요?</p>
+  <div class="calc">
+    <div class="row"><span class="lbl">세 변</span>약 69 km, 85 km, 107 km &nbsp;<span class="txt">(책 밖 자료)</span></div>
+    <div class="row"><span class="lbl">넓이</span>약 2930 km<sup>2</sup> &nbsp;<span class="txt">헤론의 공식</span></div>
+    <div class="row"><span class="lbl">넘친 각</span>720° × <span class="frac"><span>2930</span><span>4π × 6371<sup>2</sup></span></span> ≈ 0.0041°</div>
+    <div class="row"><span class="lbl">초로 바꾸면</span>0.0041 × 3600 ≈ <span class="hi">15초</span></div>
+    <div class="row sep"><span class="txt">1초는 1°의 <span class="frac"><span>1</span><span>3600</span></span>이에요. 100 km짜리 삼각형으로도 15초뿐이라, 지구의 휨을 확인하기에는 당시의 측정 정확도가 모자랐다고 책은 말해요(213쪽).</span></div>
+  </div>
+  <div class="note">그래서 답은 더 정밀한 자가 아니라 <b>더 큰 삼각형</b>이에요. 지구보다, 태양계보다, 은하보다 큰 삼각형을 그리면 우주의 휨을 볼 수 있어요.</div>
+</section>
+<div class="navrow"><button data-go="htri">← 쌍곡 삼각형</button><button class="primary" data-go="shape">다음: 우주의 세 모양 →</button></div>
+</div>
+
+<!-- ============ TAB 6 우주의 모양 ============ -->
+<div class="tab" id="t-shape">
+<div class="goal"><span class="tag">6 · 215–217쪽</span><span class="q">우주의 모양은 세 가지뿐</span>어느 쪽인지는 물질과 에너지의 양이 정해요.</div>
+<section>
+  <h2>밀도를 바꾸면 삼각형이 바뀐다</h2>
+  <p>크게 보면 우주는 어디서나, 어느 쪽을 봐도 똑같아 보인다고 가정해요(<b>코페르니쿠스의 원리</b>). 그러면 휜 정도도 어디서나 같아야 하니 남는 것은 양·0·음, 셋뿐이에요. 럭비공 같은 우주는 탈락이에요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>물질이 많아서 서로 세게 끌어당기는 우주는 구면 쪽일까요, 쌍곡면 쪽일까요?</div>
+  <div class="presets" id="pre6"></div>
+  <canvas id="c6"></canvas>
+  <div class="slider"><label>우주의 밀도 (임계 밀도의 몇 배) <b id="l6o"></b></label><input type="range" id="r6o" min="0.5" max="1.5" step="0.01" value="1.3"></div>
+  <div class="slider"><label>정삼각형 한 변 <b id="l6a"></b></label><input type="range" id="r6a" min="10" max="400" step="10" value="300"></div>
+  <div class="status" id="s6"></div>
+  <div class="calc" id="calc6"></div>
+  <p>일반 상대성 이론에 따르면 공간의 곡률은 물질과 에너지의 밀도가 정해요. 딱 평평해지는 값이 <b>임계 밀도</b>예요. 지금 우주에서는 1 m<sup>3</sup>에 수소 원자 대여섯 개쯤밖에 안 되는 아주 옅은 밀도예요(책 밖 보충).</p>
+  <details class="think"><summary><b>식 보기</b>밀도에서 곡률 반지름 r을 구하는 법</summary>
+    <div class="calc"><div class="row">r = <span class="frac"><span>빛의 속도</span><span>우주의 팽창률</span></span> × <span class="frac"><span>1</span><span>√|Ω − 1|</span></span></div><div class="row">&nbsp;&nbsp;≈ 144억 광년 × <span class="frac"><span>1</span><span>√|Ω − 1|</span></span></div>
+    <div class="row"><span class="txt">Ω는 (실제 밀도)를 (임계 밀도)로 나눈 값. Ω = 1이면 r이 무한대, 곧 평평한 공간이에요.</span></div></div>
+  </details>
+</section>
+<div class="navrow"><button data-go="curv">← 곡률</button><button class="primary" data-go="cmb">다음: 우주 삼각측량 →</button></div>
+</div>
+
+<!-- ============ TAB 7 우주 삼각측량 ============ -->
+<div class="tab" id="t-cmb">
+<div class="goal"><span class="tag">7 · 217–219쪽</span><span class="q">빛으로 그린 100억 광년짜리 삼각형</span>우주에서 가장 오래된 빛이 삼각형의 두 변이에요.</div>
+<section>
+  <h2>자와 각도기는 우주에 이미 있다</h2>
+  <p>빅뱅의 흔적인 <b>우주 마이크로파 배경복사</b>는 모든 방향에서 거의 똑같이 와요. 그런데 1992년 COBE 위성이 100만분의 몇 정도의 아주 작은 얼룩을 발견했어요.</p>
+  <div class="lockflow">
+    <div class="lf"><b class="h">밑변</b>얼룩의 실제 크기는 이론으로 계산할 수 있어요.</div><div class="la">↓</div>
+    <div class="lf"><b class="h">두 변</b>얼룩의 양 끝에서 지구까지 곧장 날아온 빛이에요.</div><div class="la">↓</div>
+    <div class="lf good"><b class="h">각도</b>하늘에서 얼룩이 몇 도로 보이는지 재면, 공간이 휘었는지 알 수 있어요.</div>
+  </div>
+  <div class="ask"><b>먼저 생각해 보기</b>구면처럼 휜 우주에서는 얼룩이 평평할 때보다 크게 보일까요, 작게 보일까요?</div>
+  <canvas id="c7"></canvas>
+  <div class="slider"><label>우주의 밀도 (임계 밀도의 몇 배) <b id="l7o"></b></label><input type="range" id="r7o" min="0.7" max="1.3" step="0.01" value="1.2"></div>
+  <p class="small">이 우주에서 올려다본 하늘 (가로 약 16°, 얼룩은 이론에 맞춘 모형 무늬)</p>
+  <canvas id="c7m"></canvas>
+  <div class="calc" id="calc7"></div>
+  <div class="status" id="s7"></div>
+  <div class="key">1990년대 말부터 2000년대 초에 걸친 정밀 관측의 답은 <b>거의 평평하다</b>였어요. 이후 플랑크 위성은 다른 관측과 합쳐 휜 정도(|Ω − 1|)가 0에서 천분의 몇도 벗어나지 않는다고 좁혔어요(책 밖 보충).</div>
+</section>
+<section>
+  <h2>왜 하필 평평할까: 인플레이션</h2>
+  <p>사토 가쓰히코와 앨런 구스 등이 내놓은 <b>인플레이션 우주론</b>의 설명은 이래요. 우주가 태어나자마자 엄청나게 부풀었다면, 처음에 얼마나 휘어 있었든 우리가 보는 범위는 평평해 보여요. 풍선 위의 개미처럼요.</p>
+  <canvas id="c7i"></canvas>
+  <div class="slider"><label>부푼 정도 <b id="l7i"></b></label><input type="range" id="r7i" min="0" max="3" step="0.05" value="0"></div>
+  <div class="calc" id="calc7i"></div>
+  <p>곡률이 <span class="frac"><span>1</span><span>r<sup>2</sup></span></span>이라서 r이 10배가 되면 곡률은 100분의 1이 돼요. 책의 저자가 속한 연구소는 이 이론을 검증할 위성 LiteBIRD를 계획하고 있다고 해요(219쪽, 책이 쓰인 때 기준).</p>
+</section>
+<div class="navrow"><button data-go="shape">← 우주의 세 모양</button><button class="primary" data-go="summary">정리 →</button></div>
+</div>
+
+<!-- ============ TAB 8 정리 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">8 · 정리</span><span class="q">삼각형 하나로 우주의 모양까지</span>개념 지도, 학교 수학, 생각해 볼 질문</div>
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>평행선 공리</b> · 평행선은 단 하나 → 내각의 합 180°</div>
+    <div class="arr">↓ 공리를 부정해 보면</div>
+    <div class="node"><b>구면</b>(평행선 0개, 180° 초과) · <b>쌍곡면</b>(무수히 많음, 180° 미만)</div>
+    <div class="arr">↓ 어긋난 각은 넓이에 비례한다</div>
+    <div class="node"><b>가우스 곡률</b> · <span class="frac"><span>내각의 합 − 180</span><span>삼각형의 넓이</span></span>의 극한</div>
+    <div class="arr">↓ 면 위에서 잰 거리만으로 정해진다</div>
+    <div class="node"><b>경이로운 정리</b> · 밖에서 볼 필요가 없다</div>
+    <div class="arr">↓ 우리도 우주 밖으로 나갈 수 없다</div>
+    <div class="node"><b>배경복사 삼각측량</b> · 우주는 거의 평평하다<br><span class="small">에라토스테네스가 엇각으로 지구를 쟀던 방법의 우주판</span></div>
+  </div>
+  <h3>세 가지 기하 한눈에</h3>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>구면</th><th>평면</th><th>쌍곡면</th></tr></thead>
+    <tbody>
+      <tr><td>곡률</td><td><span class="frac"><span>1</span><span>r<sup>2</sup></span></span></td><td>0</td><td>−<span class="frac"><span>1</span><span>r<sup>2</sup></span></span></td></tr>
+      <tr><td>직선</td><td>대원</td><td>직선</td><td>쌍곡선</td></tr>
+      <tr><td>평행선</td><td>0개</td><td>1개</td><td>무수히 많음</td></tr>
+      <tr><td>내각의 합</td><td>&gt; 180°</td><td>= 180°</td><td>&lt; 180°</td></tr>
+      <tr><td>우주의 밀도</td><td>임계보다 큼</td><td>임계와 같음</td><td>임계보다 작음</td></tr>
+    </tbody>
+  </table></div>
+  <h3>학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">평행선과 내각의 합</td><td class="l">기본 도형, 다각형의 성질 (중1)</td></tr>
+      <tr><td class="l">구의 겉넓이 4πr<sup>2</sup></td><td class="l">입체도형의 성질 (중1)</td></tr>
+      <tr><td class="l">공리 하나만 깨진 예 찾기</td><td class="l">명제와 반례</td></tr>
+      <tr><td class="l">작은 삼각형의 극한 = 곡률</td><td class="l">함수의 극한, 미분계수</td></tr>
+      <tr><td class="l">쌍곡선, 구의 방정식</td><td class="l">이차곡선, 공간좌표 (기하)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>구면에서 세 각이 모두 120°인 삼각형의 넓이는 구의 몇 분의 몇?</summary>
+    <div class="calc"><div class="row">360 = 180 + 720 × x &nbsp;→&nbsp; x = <span class="frac"><span>180</span><span>720</span></span> = <span class="hi"><span class="frac"><span>1</span><span>4</span></span></span></div><div class="row"><span class="txt">네 장이면 구를 꼭 덮어요. 정사면체를 공처럼 부풀린 모양이에요.</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>한 변이 10 m인 운동장 정삼각형은 내각의 합이 180°일까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">넓이</span>약 43.3 m<sup>2</sup></div><div class="row"><span class="lbl">넘친 각</span>720° × <span class="frac"><span>43.3</span><span>5.1 × 10<sup>14</sup></span></span> ≈ <span class="hi">6 × 10<sup>−11</sup>°</span></div><div class="row"><span class="txt">엄밀히는 넘지만 잴 수 없어요. 그래서 학교에서는 180°로 충분해요.</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>거리를 조금도 왜곡하지 않는 세계지도를 만들 수 있을까?</summary>
+    <p>없어요. 거리가 모두 그대로라면 삼각형의 각과 넓이도, 곡률도 그대로여야 해요. 그런데 구면의 곡률은 <span class="frac"><span>1</span><span>r<sup>2</sup></span></span>이고 종이는 0이에요. 경이로운 정리가 완벽한 지도가 불가능함을 증명해 줘요.</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>피자 조각을 살짝 반으로 접어 들면 왜 끝이 처지지 않을까?</summary>
+    <p>피자는 원래 평평해서 곡률이 0이고, 늘어나지 않는 한 계속 0이어야 해요. 곡률은 직교하는 두 방향 휨의 곱이라서, 한 방향으로 이미 휘게 하면 다른 방향의 휨은 0이어야 해요. 그래서 끝이 처질 수 없어요.</p>
+  </details>
+  <div class="note"><b>책에서 짚을 점</b><br>· 206쪽은 대원을 ‘원의 일부’라고 적었지만, 대원은 <b>원 전체</b>이고 최단 경로가 그 일부(호)예요.<br>· 207쪽 발리·나이로비의 실제 경도 차는 약 78°라서 북극의 각은 90°가 아니에요. 책도 ‘나이로비 근처’라고 했듯 대략의 예예요. 2탭의 ‘실제 위치’로 확인할 수 있어요.<br>· 210–211쪽 쌍곡면은 z쪽 부호를 바꾼 자로 재야 음의 곡률이 돼요(4탭). 책에는 이 설명이 없어요.<br>· 215쪽은 ‘곡면 위의 기하는 곡률만으로 완전히 결정된다’고 하는데, 경이로운 정리의 핵심은 반대 방향이에요. <b>곡률이 면 위의 거리만으로 결정된다</b>는 것이에요.<br>· 1탭의 지도 비교, 2탭의 증명, 3탭의 원판 지도, 5탭의 가우스 삼각형 계산은 책 밖에서 보탠 내용이에요.</div>
+</section>
+<div class="navrow"><button data-go="cmb">← 이전</button><button data-go="great">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const ON='#c4572b',OFF='#2f5d9e',POS='#6a4fb3',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b',GRID='#ece7dd';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R=Math.PI/180;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function line(ctx,x0,y0,x1,y1,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([])}
+function poly(ctx,pts,fill,stroke,lw){if(!pts.length)return;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+function dot(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function alpha(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+// 화면 좌표에서 두 방향 사이의 작은 쪽 부채꼴
+function sector(ctx,cx,cy,r,v1,v2,col,fa){const a1=Math.atan2(v1[1],v1[0]);let a2=Math.atan2(v2[1],v2[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.stroke();return a1+d/2}
+// 수학 좌표(반시계) 각 a0→a1 부채꼴
+function wsector(ctx,cx,cy,r,a0,a1,col,fa){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,-a0,-a1,true);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,-a0,-a1,true);ctx.stroke()}
+// 윗줄(선분) 표기
+function ovl(ctx,x,y,base,tail,col,size){ctx.font=`italic ${size}px Times New Roman`;const w1=ctx.measureText(base).width;ctx.font=`${size}px Times New Roman`;const w2=ctx.measureText(tail).width;const x0=x-(w1+w2)/2;
+  ctx.fillStyle=col;ctx.textBaseline='middle';ctx.font=`italic ${size}px Times New Roman`;ctx.fillText(base,x0,y);ctx.font=`${size}px Times New Roman`;ctx.fillText(tail,x0+w1,y);ctx.textBaseline='alphabetic';line(ctx,x0,y-size*.62,x0+w1,y-size*.62,col,1)}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const OV=s=>`<span class="ov">${s}</span>`;
+const f=(x,d)=>String(+x.toFixed(d==null?2:d));
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],dt=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/(len(a)||1));
+const proj=(P,U,V)=>{const d=sub(V,U);return add(U,mul(d,dt(sub(P,U),d)/dt(d,d)))};
+const refl=(P,U,V)=>sub(mul(proj(P,U,V),2),P);
+function lineInt(P1,d1,P2,d2){const den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return null;const w=sub(P2,P1);const s=(w[0]*d2[1]-w[1]*d2[0])/den;return{s,pt:add(P1,mul(d1,s))}}
+function view(W,H,pts,pad){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  const sc=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1)),ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H+(y1-y0)*sc)/2+y0*sc;return{sc,P:p=>[ox+p[0]*sc,oy-p[1]*sc]}}
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+function flowHTML(items){return items.map((it,i)=>(i?'<div class="la">↓</div>':'')+`<div class="lf ${it.c||''}"><b class="h">${it.h}</b>${it.b}</div>`).join('')}
+// 정규화 좌표 점 끌기
+function dragPts(cv,getPts,redraw){let k=-1;
+  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+  cv.addEventListener('pointerdown',e=>{const[x,y,r]=at(e);let best=-1,bd=30;getPts().forEach((p,i)=>{const d=Math.hypot((p[0]-x)*r.width,(p[1]-y)*r.height);if(d<bd){bd=d;best=i}});if(best>=0){k=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(k<0)return;const[x,y]=at(e);const p=getPts()[k];p[0]=Math.min(.96,Math.max(.04,x));p[1]=Math.min(.96,Math.max(.04,y));redraw()});
+  const up=()=>{k=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function grid(ctx,W,H,g){ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.beginPath();for(let x=g;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=g;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
+function stepper(dotsId,flowId,prevId,nextId,steps,state,extra){
+  $(dotsId).innerHTML=steps.map((_,i)=>`<button data-k="${i}">${i+1}</button>`).join('');
+  const draw=()=>{$(flowId).innerHTML=flowHTML(steps.slice(0,state.k+1));$(dotsId).querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===state.k);b.classList.toggle('done',i<state.k)});$(prevId).disabled=state.k===0;$(nextId).disabled=state.k===steps.length-1;if(extra)extra()};
+  $(dotsId).addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.k=+b.dataset.k;draw()}});
+  $(prevId).onclick=()=>{state.k=Math.max(0,state.k-1);draw()};$(nextId).onclick=()=>{state.k=Math.min(steps.length-1,state.k+1);draw()};return draw}
+
+// ================= 공통: 지구본 =================
+const LAND=[[-60,-80,-60,-81,-62,-81,-64,-81,-66,-81,-66,-80,-64,-80,-62,-80,-61,-80,-60,-80],[-159,-79,-161,-80,-162,-79,-163,-79,-164,-79,-163,-78,-161,-78,-160,-79,-159,-79],[-45,-78,-44,-78,-43,-79,-43,-80,-45,-80,-47,-81,-48,-81,-50,-81,-53,-81,-54,-81,-54,-80,-52,-80,-51,-80,-50,-79,-49,-78,-48,-78,-47,-78,-45,-78],[-121,-74,-120,-74,-119,-73,-119,-74,-120,-74,-122,-74,-123,-74,-122,-73,-121,-74],[-126,-73,-124,-74,-125,-74,-126,-74,-127,-73,-126,-73],[-99,-72,-98,-72,-97,-72,-96,-73,-97,-72,-98,-72,-99,-72,-101,-73,-102,-72,-100,-72,-99,-72],[-68,-71,-69,-72,-70,-72,-71,-73,-72,-72,-73,-72,-74,-72,-75,-72,-74,-71,-73,-71,-72,-71,-72,-70,-71,-69,-70,-69,-69,-70,-69,-71,-68,-71],[-180,-85,-179,-84,-177,-84,-176,-84,-174,-85,-173,-84,-170,-84,-169,-84,-167,-85,-164,-85,-162,-85,-158,-85,-155,-85,-151,-85,-149,-86,-146,-85,-143,-85,-147,-85,-150,-84,-151,-84,-154,-84,-153,-83,-153,-82,-155,-82,-155,-81,-157,-81,-154,-81,-152,-81,-151,-81,-149,-81,-147,-81,-146,-80,-147,-80,-148,-80,-150,-79,-152,-79,-153,-79,-155,-79,-156,-79,-157,-78,-158,-78,-158,-77,-157,-77,-155,-77,-154,-77,-153,-77,-151,-77,-150,-77,-149,-77,-148,-77,-146,-76,-146,-75,-145,-75,-144,-76,-143,-75,-142,-75,-140,-75,-139,-75,-138,-75,-136,-75,-135,-74,-134,-74,-132,-74,-131,-74,-130,-74,-128,-74,-127,-74,-125,-75,-124,-74,-123,-74,-121,-75,-120,-74,-119,-74,-117,-74,-116,-74,-115,-74,-114,-74,-113,-74,-112,-75,-111,-74,-110,-75,-109,-75,-108,-75,-106,-75,-105,-75,-103,-75,-102,-75,-101,-75,-100,-75,-101,-75,-101,-74,-103,-74,-103,-73,-104,-73,-103,-73,-102,-73,-100,-73,-99,-73,-98,-73,-98,-74,-96,-74,-95,-73,-94,-73,-92,-73,-91,-73,-90,-73,-89,-73,-88,-73,-87,-73,-86,-73,-85,-73,-84,-74,-83,-74,-81,-74,-81,-73,-80,-73,-79,-74,-78,-73,-77,-74,-76,-74,-75,-74,-74,-74,-73,-73,-72,-73,-70,-73,-69,-73,-68,-73,-67,-72,-68,-71,-68,-70,-69,-70,-68,-69,-67,-68,-68,-68,-68,-67,-67,-67,-66,-66,-65,-66,-64,-65,-63,-65,-62,-65,-61,-64,-60,-64,-59,-64,-59,-63,-58,-63,-57,-64,-58,-64,-59,-64,-60,-64,-61,-64,-61,-65,-62,-65,-63,-65,-63,-66,-62,-66,-63,-66,-64,-67,-65,-67,-66,-68,-65,-68,-65,-69,-64,-69,-63,-69,-63,-70,-62,-70,-62,-71,-61,-72,-61,-73,-61,-74,-62,-74,-63,-75,-64,-75,-66,-76,-67,-76,-68,-76,-70,-76,-71,-77,-72,-77,-74,-77,-76,-77,-77,-77,-75,-77,-74,-78,-75,-78,-76,-78,-78,-78,-78,-79,-77,-80,-75,-80,-73,-80,-71,-81,-70,-81,-68,-81,-66,-81,-63,-82,-62,-82,-60,-82,-59,-83,-58,-83,-57,-83,-55,-83,-54,-82,-52,-82,-50,-82,-47,-82,-45,-82,-43,-82,-42,-82,-41,-81,-38,-81,-36,-81,-34,-81,-32,-81,-30,-81,-29,-80,-30,-80,-30,-79,-32,-79,-34,-79,-36,-79,-36,-78,-35,-78,-34,-78,-32,-78,-31,-77,-30,-77,-29,-77,-28,-76,-26,-76,-25,-76,-24,-76,-22,-76,-21,-76,-20,-76,-19,-75,-18,-75,-17,-75,-16,-74,-15,-74,-16,-74,-16,-73,-15,-73,-14,-73,-13,-73,-12,-72,-11,-72,-10,-71,-9,-71,-9,-72,-7,-72,-7,-71,-6,-71,-4,-71,-3,-71,-2,-71,-1,-71,0,-72,1,-71,2,-71,3,-71,4,-71,5,-71,6,-70,7,-70,8,-70,10,-70,11,-71,12,-71,12,-70,13,-70,15,-70,16,-70,17,-70,18,-70,19,-70,20,-70,21,-70,22,-70,23,-71,24,-71,25,-70,26,-70,27,-70,28,-70,29,-70,30,-70,31,-70,32,-70,33,-69,34,-69,35,-69,36,-69,37,-69,38,-70,39,-70,40,-70,40,-69,41,-69,42,-69,43,-68,44,-68,45,-68,46,-68,47,-68,48,-67,49,-67,50,-67,51,-67,52,-66,53,-66,54,-66,55,-66,56,-66,57,-66,57,-67,58,-67,59,-67,60,-67,61,-68,62,-68,63,-68,64,-67,65,-68,66,-68,67,-68,68,-68,69,-68,70,-69,70,-70,69,-70,68,-70,68,-71,69,-71,68,-71,68,-72,69,-72,70,-72,71,-72,72,-72,72,-71,73,-71,73,-70,74,-70,76,-70,77,-70,78,-69,79,-68,80,-68,81,-68,82,-67,83,-67,84,-67,85,-67,86,-67,87,-67,88,-66,89,-67,90,-67,91,-67,92,-67,93,-67,94,-67,95,-67,96,-67,97,-67,98,-67,99,-67,100,-67,101,-67,102,-66,103,-66,104,-66,105,-66,106,-67,107,-67,108,-67,109,-67,110,-67,111,-66,112,-66,113,-66,114,-66,115,-66,116,-67,117,-67,119,-67,120,-67,121,-67,122,-67,123,-66,124,-67,125,-67,126,-67,127,-67,128,-67,129,-67,130,-67,131,-66,132,-66,133,-66,134,-66,135,-66,135,-65,136,-66,137,-67,139,-67,140,-67,141,-67,142,-67,143,-67,144,-67,145,-67,146,-67,146,-68,147,-68,148,-68,149,-68,150,-69,151,-69,153,-69,154,-69,155,-69,156,-69,157,-69,158,-69,159,-70,160,-70,161,-70,162,-71,163,-71,164,-71,165,-71,166,-71,167,-71,168,-71,169,-71,171,-71,171,-72,170,-73,169,-74,168,-74,167,-74,166,-74,166,-75,165,-75,164,-75,164,-76,163,-77,164,-77,164,-78,165,-78,167,-78,167,-79,165,-79,164,-79,162,-79,161,-80,160,-81,161,-81,162,-82,164,-82,165,-83,167,-83,169,-83,169,-84,172,-84,173,-84,176,-84,178,-84,-180,-85],[-68,-54,-66,-54,-65,-55,-66,-55,-67,-55,-68,-56,-69,-55,-70,-55,-71,-55,-72,-54,-73,-54,-75,-53,-74,-53,-72,-54,-71,-54,-70,-53,-69,-53,-68,-53,-68,-54],[-59,-51,-58,-52,-59,-52,-60,-52,-61,-52,-60,-51,-59,-52,-59,-51],[70,-50,69,-50,69,-49,70,-49,71,-49,70,-50],[145,-41,146,-41,147,-41,148,-41,148,-42,148,-43,147,-44,146,-44,145,-43,145,-42,145,-41],[173,-41,174,-41,174,-42,173,-43,173,-44,172,-44,171,-44,171,-45,171,-46,170,-46,169,-47,168,-47,168,-46,167,-46,167,-45,168,-44,169,-44,170,-44,171,-43,172,-42,172,-41,173,-40,173,-41],[175,-36,175,-37,176,-37,176,-38,177,-38,178,-38,179,-38,178,-39,177,-39,177,-40,177,-41,176,-41,175,-42,175,-41,175,-40,174,-40,174,-39,175,-39,175,-38,175,-37,174,-37,174,-36,173,-35,173,-34,174,-35,175,-36],[167,-22,166,-22,165,-22,165,-21,164,-20,165,-20,165,-21,166,-21,167,-22],[178,-17,179,-18,178,-18,177,-18,178,-17,178,-18,178,-17],[-180,-17,179,-17,179,-16,-180,-16,-180,-17],[168,-16,168,-17,167,-16,168,-16],[50,-14,50,-15,50,-16,50,-15,50,-16,50,-17,49,-17,49,-18,49,-19,49,-20,48,-22,48,-24,47,-25,46,-25,45,-26,45,-25,44,-25,44,-24,43,-23,43,-22,43,-21,44,-21,44,-20,44,-19,44,-18,44,-17,44,-16,45,-16,46,-16,47,-15,48,-15,48,-14,49,-13,49,-12,50,-12,50,-13,50,-14],[144,-14,144,-15,145,-14,145,-15,145,-16,146,-17,146,-18,146,-19,147,-19,148,-20,149,-20,149,-21,150,-22,150,-23,151,-22,151,-23,152,-24,153,-25,153,-26,153,-27,154,-28,154,-29,153,-29,153,-30,153,-31,153,-32,152,-33,151,-34,151,-35,150,-36,150,-37,149,-38,148,-38,147,-38,147,-39,146,-39,145,-39,145,-38,144,-38,144,-39,143,-39,142,-38,141,-38,140,-37,140,-36,139,-36,138,-36,138,-35,138,-34,138,-35,137,-35,138,-34,138,-33,137,-34,136,-34,136,-35,135,-34,135,-33,134,-33,133,-32,132,-32,131,-31,130,-32,128,-32,127,-32,126,-32,125,-33,124,-33,124,-34,123,-34,122,-34,121,-34,120,-34,119,-35,119,-34,119,-35,118,-35,117,-35,116,-34,115,-34,116,-33,116,-32,115,-31,115,-30,115,-29,114,-28,114,-27,113,-27,113,-26,114,-27,113,-26,114,-26,114,-25,113,-24,114,-24,114,-23,114,-22,114,-23,115,-22,115,-21,116,-21,117,-21,118,-20,119,-20,120,-20,121,-20,121,-19,122,-19,122,-18,122,-17,123,-16,123,-17,124,-17,124,-16,125,-15,126,-15,126,-14,127,-14,128,-14,128,-15,129,-15,130,-15,129,-14,130,-14,130,-13,131,-13,131,-12,132,-12,133,-12,132,-11,133,-11,134,-12,135,-12,136,-12,137,-12,137,-13,136,-13,136,-14,135,-15,136,-16,137,-16,138,-16,138,-17,139,-17,140,-18,141,-17,141,-16,142,-15,142,-14,142,-13,142,-12,142,-11,143,-11,143,-12,144,-13,144,-14],[162,-10,162,-11,161,-10,162,-10],[121,-10,120,-10,119,-10,120,-9,120,-10,121,-10],[161,-10,160,-10,160,-9,161,-10],[162,-10,161,-9,161,-8,161,-9,162,-10],[124,-10,123,-10,124,-10,124,-9,125,-9,126,-8,127,-8,127,-9,126,-9,125,-9,124,-10],[118,-8,119,-8,119,-9,118,-9,117,-9,117,-8,118,-8],[123,-8,123,-9,121,-9,120,-9,120,-8,121,-8,121,-9,122,-8,123,-8],[160,-8,160,-9,159,-8,158,-7,159,-8,160,-8],[158,-7,157,-7,156,-7,157,-7,158,-7],[109,-7,111,-7,111,-6,113,-7,113,-8,114,-8,116,-8,115,-9,113,-8,112,-8,111,-8,109,-8,108,-8,106,-7,105,-7,106,-6,107,-6,108,-6,109,-7],[135,-6,134,-7,134,-6,134,-5,135,-6],[156,-7,155,-7,155,-6,155,-5,155,-6,156,-6,156,-7],[152,-5,151,-6,150,-6,149,-6,148,-6,148,-5,149,-6,150,-6,150,-5,150,-6,151,-5,152,-5,152,-4,152,-5],[127,-3,127,-4,126,-4,126,-3,127,-3],[130,-3,131,-4,130,-3,129,-3,128,-3,129,-3,130,-3],[153,-4,153,-5,153,-4,152,-4,152,-3,151,-3,151,-2,151,-3,152,-3,153,-4],[134,-1,134,-3,135,-3,136,-2,137,-2,138,-2,139,-2,140,-2,141,-3,143,-3,145,-4,146,-5,148,-6,148,-7,147,-7,148,-8,149,-9,149,-10,150,-10,151,-10,151,-11,150,-11,150,-10,149,-10,148,-10,147,-9,146,-8,145,-8,144,-8,143,-8,143,-9,142,-9,141,-9,140,-8,139,-8,138,-8,139,-7,138,-6,138,-5,136,-5,135,-4,134,-4,133,-4,133,-3,132,-3,133,-2,134,-2,132,-2,131,-1,132,-1,132,0,134,-1],[125,1,124,0,123,0,121,0,120,0,120,-1,121,-1,123,-1,122,-2,122,-3,122,-4,123,-5,123,-6,122,-5,123,-4,122,-5,121,-5,122,-4,121,-4,121,-3,120,-3,120,-4,120,-6,119,-5,120,-4,119,-3,119,-2,119,-1,120,0,120,1,121,1,122,1,123,1,124,1,125,2,125,1],[129,1,129,0,128,0,128,-1,128,0,127,1,128,2,129,2,129,1],[106,-6,105,-6,104,-5,103,-4,102,-4,101,-3,101,-2,100,-1,99,0,99,1,99,2,98,2,97,3,96,4,95,5,96,5,97,5,98,4,99,4,100,3,101,2,102,2,102,1,103,1,104,0,103,-1,104,-1,105,-2,106,-2,106,-3,106,-4,106,-6],[118,2,119,1,118,1,117,0,118,-1,117,-1,117,-2,116,-4,115,-4,114,-3,113,-3,112,-3,111,-3,110,-3,110,-2,110,-1,109,0,109,1,110,2,111,2,111,3,112,3,113,3,114,4,114,5,115,5,116,6,117,7,118,6,119,5,118,5,119,4,118,4,117,3,118,2],[126,8,127,7,126,6,126,7,125,7,126,6,125,6,124,6,124,7,124,8,123,7,122,7,122,8,123,8,123,9,124,8,125,9,125,10,126,9,126,8],[81,6,80,6,80,7,80,8,80,10,81,9,82,8,82,6,81,6],[-61,10,-62,10,-62,11,-61,11,-61,10],[124,10,123,9,122,10,123,10,123,11,123,10,124,11,124,10],[119,9,117,8,118,9,118,10,119,10,120,11,119,10,119,9],[122,12,123,12,123,11,122,10,122,11,122,12],[126,12,126,11,125,11,125,10,125,11,124,11,125,11,125,12,124,13,125,13,126,12],[122,13,121,12,121,13,120,13,121,13,122,13],[121,19,122,18,123,17,122,16,122,15,122,14,123,14,124,14,124,13,123,13,123,14,123,13,122,14,121,14,121,15,121,14,120,15,120,16,120,18,121,19],[-66,18,-67,18,-67,19,-66,19,-66,18],[-77,18,-78,18,-78,19,-78,18,-77,18,-76,18,-77,18],[-73,20,-72,20,-71,20,-70,20,-70,19,-69,19,-68,19,-69,18,-70,18,-71,18,-72,18,-73,18,-74,18,-74,19,-73,19,-73,18,-72,19,-73,19,-73,20],[110,19,109,18,109,19,109,20,110,20,111,20,111,19,110,19],[-156,19,-156,20,-155,20,-155,19,-156,19],[-80,23,-79,22,-78,23,-78,22,-77,22,-77,21,-76,21,-75,21,-74,20,-75,20,-76,20,-78,20,-77,20,-77,21,-78,21,-79,22,-80,22,-81,22,-82,22,-82,23,-83,23,-83,22,-84,22,-85,22,-84,22,-84,23,-83,23,-82,23,-81,23,-80,23],[121,23,121,22,120,23,120,24,121,25,122,25,122,24,121,23],[-78,27,-79,26,-79,27,-78,27],[-77,27,-77,26,-77,27,-78,27,-77,27],[135,34,134,33,134,34,133,33,132,33,133,34,134,34,135,34],[35,36,34,35,33,35,32,35,33,35,34,35,35,36],[24,36,24,35,25,35,26,35,25,35,24,35,24,36],[16,38,15,37,14,37,12,38,13,38,14,38,15,38,16,38],[9,41,10,41,10,39,9,39,8,39,8,40,8,41,9,41],[141,37,141,36,140,35,139,35,137,35,136,33,135,34,135,35,133,34,132,34,131,34,132,33,131,31,130,31,130,32,130,33,129,33,130,34,131,34,132,35,133,35,135,36,136,36,137,37,139,38,140,39,140,41,141,41,142,40,142,39,141,38,141,37],[10,42,9,41,9,42,9,43,10,42],[144,44,145,44,146,43,144,43,143,42,142,43,141,42,140,42,140,43,141,43,142,45,142,46,143,45,144,44],[-64,47,-63,46,-62,46,-63,46,-64,46,-64,47],[-62,49,-64,49,-65,50,-64,50,-63,50,-62,49],[-124,49,-124,48,-126,49,-127,50,-128,50,-128,51,-127,51,-127,50,-126,50,-125,50,-125,49,-124,49],[-56,51,-57,50,-56,50,-55,50,-56,50,-55,49,-54,50,-53,49,-54,49,-53,49,-53,48,-53,47,-54,47,-54,48,-55,47,-56,47,-55,47,-56,48,-57,48,-59,48,-59,49,-58,49,-57,51,-56,52,-55,52,-56,51],[-133,54,-132,54,-132,53,-131,52,-132,52,-132,53,-133,53,-133,54],[144,51,145,49,143,49,143,48,144,47,144,46,143,47,142,46,142,47,142,48,142,49,142,50,142,51,142,52,142,53,143,54,142,54,143,54,143,53,143,52,144,51],[-7,52,-9,52,-10,52,-9,53,-10,54,-8,55,-7,55,-6,55,-6,54,-6,53,-7,52],[13,56,12,55,11,55,11,56,12,56,13,56],[-153,57,-154,57,-155,57,-154,58,-153,58,-152,58,-153,57],[-3,59,-4,58,-3,58,-2,58,-2,57,-3,56,-2,56,-1,55,0,54,0,53,2,53,2,52,1,52,1,51,-1,51,-2,50,-3,51,-4,50,-5,50,-6,50,-4,51,-3,51,-5,52,-4,52,-5,53,-3,53,-3,54,-4,55,-5,55,-5,56,-6,55,-6,56,-6,57,-6,58,-5,59,-4,59,-3,59],[-82,63,-83,62,-84,62,-83,63,-82,63],[-172,64,-171,64,-170,64,-170,63,-169,63,-170,63,-171,63,-172,63,-172,64],[-85,66,-85,65,-84,65,-83,65,-82,64,-81,64,-80,64,-81,63,-83,64,-84,64,-86,63,-86,64,-87,64,-86,64,-86,65,-86,66,-85,66],[-15,66,-14,65,-15,64,-18,64,-19,63,-20,64,-23,64,-22,64,-24,65,-22,65,-24,66,-22,66,-21,66,-19,66,-18,66,-16,67,-15,66],[-76,67,-77,67,-77,68,-76,68,-75,68,-75,67,-76,67],[-180,69,-178,68,-175,67,-174,66,-175,67,-172,67,-170,66,-171,66,-173,65,-173,64,-174,64,-175,65,-176,65,-177,66,-178,65,-179,66,-180,66,-179,65,-180,65,180,65,179,65,177,65,178,64,179,63,179,62,177,63,175,62,174,62,172,61,171,60,170,60,169,61,166,60,165,60,164,60,163,59,162,58,163,58,163,56,162,56,162,55,160,54,160,53,159,53,158,52,157,51,156,52,156,53,155,55,156,57,157,57,157,58,158,58,160,59,162,60,164,61,164,63,163,62,160,61,159,62,157,61,154,60,155,59,153,59,151,59,151,60,150,60,149,59,145,59,142,59,139,57,135,55,137,55,137,54,138,54,139,54,140,54,141,53,141,52,141,51,141,50,140,48,139,47,138,46,137,45,136,44,135,43,134,43,133,43,132,43,131,43,131,42,130,42,130,41,129,41,129,40,128,40,128,39,127,39,128,39,129,37,129,36,129,35,128,35,127,34,126,34,126,35,127,36,126,37,127,37,126,38,125,38,125,39,125,40,124,40,123,40,122,39,121,39,122,39,121,40,122,40,122,41,121,41,120,40,119,39,118,39,118,38,119,38,119,37,120,37,121,38,122,37,123,37,121,37,121,36,120,36,119,35,120,34,121,33,121,32,122,32,122,31,121,31,122,30,122,29,122,28,121,28,120,27,120,26,119,25,117,24,116,23,115,23,114,22,114,23,113,22,112,22,111,21,110,20,110,21,109,22,108,22,107,21,106,20,106,19,106,18,107,17,108,16,109,15,109,13,109,12,108,11,107,10,106,10,105,9,105,10,104,10,103,11,103,12,102,13,101,13,100,13,100,12,99,11,99,10,99,9,100,9,100,8,100,7,101,7,102,7,102,6,103,6,103,5,103,4,103,3,104,3,104,2,104,1,103,2,101,3,101,4,101,5,100,5,100,6,100,7,99,8,98,8,98,9,99,10,98,11,99,11,98,12,99,13,98,14,98,15,98,16,97,17,97,16,95,16,94,16,95,17,94,18,94,19,94,20,93,20,92,21,92,22,91,23,90,23,91,22,90,22,89,22,88,22,87,21,86,20,85,19,84,18,83,18,82,17,82,16,81,16,80,16,80,15,80,14,80,13,80,12,80,10,79,10,79,9,78,9,78,8,77,9,76,10,76,11,75,12,75,13,75,14,74,15,74,16,73,18,73,19,73,20,73,21,71,21,70,21,69,22,70,22,69,23,68,24,67,24,67,25,66,25,65,25,63,25,61,25,60,25,59,26,57,26,57,27,56,27,55,26,53,27,52,28,51,29,50,30,49,30,48,30,48,29,49,28,49,27,50,27,50,26,51,25,51,26,52,26,52,25,51,25,52,24,53,24,54,24,55,25,56,26,56,25,57,24,58,24,59,24,59,23,60,23,60,22,59,22,59,21,58,20,58,19,57,19,57,18,56,18,55,18,55,17,54,17,53,17,52,16,51,15,50,15,49,14,48,14,47,14,47,13,46,13,45,13,44,13,43,13,43,14,43,15,43,16,43,17,42,17,42,18,41,19,40,20,39,21,39,22,39,23,38,24,37,24,37,25,37,26,36,27,35,28,35,29,35,30,35,29,34,28,33,28,32,30,33,29,33,28,34,26,35,25,36,24,35,24,36,23,37,22,37,21,37,20,37,19,38,18,39,17,39,16,40,15,41,14,42,14,42,13,43,13,43,12,43,11,44,11,44,10,45,10,46,11,47,11,48,11,49,11,50,12,51,12,51,11,51,10,51,9,50,8,49,7,49,5,48,4,47,3,46,2,44,1,43,0,42,-1,42,-2,41,-2,40,-3,40,-4,39,-5,39,-6,39,-7,39,-8,40,-9,40,-10,40,-11,40,-12,41,-13,41,-14,41,-15,40,-15,40,-16,39,-17,37,-18,36,-19,35,-20,35,-21,35,-22,36,-22,36,-23,35,-24,36,-24,35,-24,34,-25,33,-25,33,-26,33,-27,32,-28,32,-29,31,-29,31,-30,30,-31,29,-32,28,-33,27,-33,26,-34,25,-34,24,-34,23,-34,22,-34,21,-34,20,-35,19,-34,18,-34,18,-33,18,-32,18,-31,17,-30,16,-29,16,-28,15,-27,15,-26,15,-25,14,-24,14,-23,14,-22,13,-21,13,-20,13,-19,12,-18,12,-17,12,-16,12,-15,12,-14,13,-14,13,-13,13,-12,14,-12,14,-11,13,-10,13,-9,13,-8,13,-7,12,-6,12,-5,11,-4,10,-3,9,-2,9,-1,9,0,9,1,10,2,10,3,9,4,8,4,9,5,7,4,6,4,5,5,5,6,4,6,3,6,2,6,1,6,-1,5,-2,5,-3,5,-4,5,-5,5,-6,5,-7,5,-8,4,-9,5,-10,6,-11,6,-11,7,-12,7,-13,8,-13,9,-14,9,-14,10,-15,10,-15,11,-16,11,-16,12,-17,12,-17,13,-17,14,-18,15,-17,15,-17,16,-16,16,-17,17,-16,17,-16,18,-16,19,-16,20,-17,21,-17,22,-16,23,-16,24,-15,24,-15,25,-15,26,-14,26,-14,27,-13,28,-12,28,-11,29,-10,29,-10,30,-10,31,-9,32,-9,33,-8,34,-7,34,-6,35,-6,36,-5,36,-5,35,-4,35,-3,35,-2,35,-1,36,0,36,1,36,1,37,3,37,5,37,6,37,7,37,8,37,10,37,11,37,11,36,11,35,10,34,11,34,11,33,13,33,14,33,15,32,16,31,17,31,18,31,19,30,20,31,20,32,21,33,22,33,23,33,23,32,24,32,25,32,26,32,27,31,28,31,29,31,30,31,31,32,32,31,33,31,34,31,35,32,34,32,35,32,35,33,35,34,36,35,36,36,36,37,35,37,34,36,33,36,32,37,31,37,30,36,29,37,28,37,27,38,26,38,27,39,26,39,27,40,29,40,29,41,31,41,32,42,34,42,35,42,37,41,38,41,40,41,42,42,41,43,40,43,39,44,38,45,37,45,38,46,38,47,39,47,38,47,37,47,36,47,35,46,36,45,37,45,36,45,35,45,34,44,33,45,34,45,32,45,33,46,34,46,33,46,32,46,32,47,31,47,30,46,30,45,29,45,29,44,28,43,28,42,29,41,28,41,27,41,26,40,26,41,25,41,24,41,24,40,23,40,23,39,24,39,24,38,23,38,23,37,23,36,22,36,22,37,21,38,21,39,20,39,20,40,19,40,19,41,20,42,19,42,18,42,18,43,17,43,16,44,15,44,15,45,14,45,14,46,13,46,12,45,13,44,14,44,14,43,15,42,16,42,17,41,18,41,18,40,17,40,16,40,17,39,16,38,16,39,16,40,15,40,15,41,14,41,13,41,12,42,11,42,11,43,10,44,9,44,8,44,7,44,7,43,5,43,3,43,3,42,2,41,1,41,0,40,0,39,0,38,-1,38,-1,37,-2,37,-3,37,-4,37,-5,36,-6,36,-7,37,-8,37,-9,37,-9,38,-10,39,-9,39,-9,40,-9,41,-9,42,-9,43,-8,44,-7,44,-5,44,-4,43,-2,43,-1,44,-1,46,-2,47,-3,48,-4,48,-5,49,-3,49,-2,49,-2,50,-1,49,1,50,2,51,3,51,4,52,5,53,6,54,7,53,7,54,8,54,9,54,9,55,8,56,8,57,9,57,10,57,11,58,11,57,10,57,11,56,10,56,10,55,11,54,12,54,13,54,14,54,15,54,16,55,18,55,19,55,19,54,20,54,20,55,21,55,21,56,21,57,22,57,23,58,23,57,24,57,24,58,23,59,25,59,26,60,27,59,28,59,29,60,28,61,26,60,24,60,23,60,22,60,21,61,22,62,21,63,22,63,22,64,25,65,25,66,24,66,22,66,21,65,21,64,20,64,18,63,17,61,18,61,19,60,18,59,17,59,16,57,16,56,15,56,14,55,13,55,13,56,12,57,11,59,10,59,8,58,7,58,6,59,5,60,5,62,6,63,9,63,11,64,12,66,15,68,16,69,19,70,21,70,23,70,25,71,26,71,28,71,31,70,30,70,31,70,32,70,34,69,37,69,40,68,41,67,40,66,38,66,34,67,33,67,35,66,35,64,36,64,37,64,37,65,40,65,42,66,43,66,44,66,45,67,44,67,44,68,43,69,46,68,47,68,46,68,46,67,48,67,48,68,50,68,54,69,53,68,55,68,57,68,59,69,60,68,61,69,60,70,61,70,64,70,65,69,69,68,69,69,68,69,67,69,67,70,67,71,69,72,69,73,70,73,73,73,73,72,72,71,73,70,73,69,74,68,73,68,71,66,72,66,73,67,74,67,75,68,74,68,75,69,74,69,74,70,74,71,73,71,75,72,75,73,76,72,75,71,76,71,76,72,78,72,80,72,81,72,81,73,81,74,82,74,85,74,87,74,86,74,87,75,88,75,90,76,93,76,96,76,97,76,99,76,101,76,101,77,102,77,104,78,106,77,105,77,107,77,107,76,108,77,111,77,113,76,114,76,114,75,113,75,110,74,109,74,111,74,112,74,113,74,114,73,114,74,116,74,119,74,119,73,123,73,123,74,125,74,127,74,129,73,129,72,128,72,130,71,131,71,132,72,134,71,136,72,137,71,138,72,140,71,139,72,140,73,150,72,153,71,157,71,159,71,160,70,161,69,162,70,164,70,166,69,168,70,170,69,171,69,170,70,174,70,176,70,179,69,-180,69],[-96,69,-98,69,-100,69,-99,70,-98,70,-97,70,-96,69],[-180,72,180,71,179,71,-180,72],[-180,72,-179,72,-178,71,-179,71,-180,71,-180,72],[-91,69,-91,68,-89,69,-88,69,-88,68,-87,67,-86,68,-86,69,-86,70,-84,70,-83,70,-81,69,-82,68,-81,68,-81,67,-83,66,-85,66,-86,67,-86,66,-87,65,-88,64,-90,64,-91,64,-91,63,-92,63,-93,62,-94,61,-95,60,-95,59,-93,59,-93,58,-92,57,-91,57,-89,57,-88,56,-87,56,-86,56,-85,55,-83,55,-82,55,-82,54,-82,53,-81,52,-80,51,-79,52,-79,53,-79,54,-80,55,-78,55,-77,56,-77,57,-77,58,-79,59,-77,60,-78,61,-78,62,-77,63,-76,62,-75,62,-74,62,-73,62,-72,62,-71,61,-70,61,-70,60,-69,59,-68,59,-68,58,-66,59,-65,60,-64,59,-63,58,-61,57,-62,56,-60,56,-60,55,-58,55,-57,55,-57,54,-56,54,-56,53,-56,52,-57,51,-59,51,-60,50,-62,50,-64,50,-65,50,-66,50,-67,50,-69,49,-70,48,-71,47,-70,47,-69,48,-67,49,-65,49,-64,49,-65,48,-65,47,-64,46,-63,46,-62,46,-61,47,-60,46,-61,45,-63,45,-64,44,-65,44,-66,44,-64,45,-66,45,-67,45,-68,44,-69,44,-70,44,-71,43,-71,42,-70,42,-71,41,-72,41,-73,41,-74,41,-72,41,-73,41,-74,41,-74,40,-75,39,-76,39,-75,39,-75,38,-76,37,-76,38,-76,39,-77,39,-76,38,-77,38,-76,38,-76,37,-76,36,-76,35,-77,35,-78,34,-79,34,-79,33,-80,33,-81,32,-81,31,-81,30,-81,29,-81,28,-80,27,-80,26,-80,25,-81,25,-81,26,-82,26,-82,27,-83,27,-83,28,-83,29,-84,30,-85,30,-86,30,-88,30,-89,30,-90,30,-89,30,-89,29,-90,29,-91,29,-92,30,-93,30,-94,30,-95,29,-96,29,-97,28,-97,27,-97,26,-98,25,-98,24,-98,23,-98,22,-97,21,-97,20,-96,19,-95,19,-94,18,-93,19,-92,19,-91,19,-91,20,-90,21,-89,21,-88,21,-87,22,-87,21,-87,20,-88,20,-87,19,-88,19,-88,18,-88,19,-88,18,-88,17,-89,16,-88,16,-87,16,-86,16,-85,16,-84,16,-84,15,-83,15,-83,14,-84,14,-84,13,-83,13,-83,12,-84,12,-84,11,-83,10,-82,9,-81,9,-80,9,-80,10,-79,10,-79,9,-78,9,-77,9,-76,9,-76,10,-75,11,-74,11,-73,11,-73,12,-72,12,-71,12,-72,11,-72,10,-72,9,-71,9,-71,10,-71,11,-70,11,-70,12,-70,11,-69,11,-68,11,-67,11,-66,11,-66,10,-65,10,-64,10,-64,11,-63,11,-62,11,-63,10,-62,10,-61,9,-60,9,-60,8,-59,8,-58,7,-58,6,-57,6,-56,6,-55,6,-54,6,-53,5,-52,5,-52,4,-51,4,-51,2,-50,2,-50,1,-51,0,-50,0,-49,0,-49,-1,-48,-1,-47,-1,-45,-2,-44,-2,-45,-3,-43,-2,-41,-3,-40,-3,-39,-4,-37,-5,-36,-5,-35,-5,-35,-7,-35,-9,-36,-10,-37,-11,-38,-12,-38,-13,-39,-13,-39,-14,-39,-16,-39,-17,-39,-18,-40,-18,-40,-20,-41,-21,-41,-22,-42,-22,-42,-23,-43,-23,-45,-23,-45,-24,-46,-24,-48,-25,-48,-26,-49,-27,-48,-27,-49,-28,-49,-29,-50,-29,-51,-31,-52,-32,-53,-33,-53,-34,-54,-34,-55,-35,-56,-35,-57,-34,-58,-34,-57,-35,-57,-36,-57,-37,-58,-38,-59,-39,-61,-39,-62,-39,-62,-40,-62,-41,-63,-41,-64,-41,-65,-41,-65,-42,-64,-42,-63,-43,-64,-43,-65,-43,-65,-45,-66,-45,-67,-45,-67,-46,-68,-46,-67,-47,-66,-47,-66,-48,-67,-49,-68,-50,-69,-50,-69,-51,-69,-52,-68,-52,-69,-52,-70,-53,-71,-53,-71,-54,-73,-54,-74,-53,-75,-52,-75,-51,-75,-50,-76,-49,-75,-48,-74,-47,-76,-47,-75,-46,-74,-44,-73,-44,-73,-42,-74,-43,-74,-42,-74,-40,-73,-39,-74,-38,-74,-37,-73,-37,-73,-36,-72,-34,-71,-32,-72,-31,-71,-30,-71,-29,-71,-28,-71,-26,-70,-24,-70,-21,-70,-20,-70,-18,-71,-18,-71,-17,-73,-16,-75,-15,-76,-15,-76,-14,-77,-12,-78,-10,-79,-8,-80,-7,-81,-7,-81,-6,-81,-5,-81,-4,-80,-3,-80,-2,-80,-3,-81,-2,-81,-1,-80,0,-80,1,-79,1,-79,2,-78,3,-77,4,-77,5,-78,6,-77,6,-77,7,-78,7,-78,8,-79,9,-80,9,-80,8,-80,7,-81,7,-81,8,-82,8,-83,8,-84,8,-84,9,-85,10,-86,10,-86,11,-87,12,-88,13,-87,13,-88,13,-89,13,-90,14,-91,14,-92,14,-92,15,-93,16,-94,16,-95,16,-96,16,-97,16,-98,16,-99,17,-100,17,-101,17,-102,18,-103,18,-104,19,-105,19,-105,20,-106,20,-105,21,-106,21,-105,21,-106,22,-106,23,-107,24,-108,25,-109,26,-110,27,-111,28,-112,28,-112,29,-113,30,-113,31,-114,32,-115,32,-115,31,-115,30,-114,30,-114,29,-113,29,-113,28,-112,28,-112,27,-111,26,-111,25,-111,24,-110,24,-109,23,-110,23,-111,24,-112,24,-112,25,-112,26,-113,26,-113,27,-114,27,-115,28,-114,28,-114,29,-115,29,-116,30,-116,31,-117,32,-117,33,-118,34,-119,34,-120,34,-121,35,-122,36,-123,38,-124,39,-124,40,-124,41,-124,42,-125,43,-124,44,-124,46,-124,47,-124,48,-125,48,-123,48,-123,47,-122,47,-123,48,-123,49,-125,50,-126,50,-127,51,-128,52,-129,53,-129,54,-131,54,-131,55,-132,55,-132,56,-134,57,-134,58,-135,58,-137,58,-138,59,-140,60,-141,60,-143,60,-144,60,-146,60,-147,61,-148,61,-148,60,-149,60,-150,60,-151,59,-152,59,-152,60,-151,61,-150,61,-151,61,-152,61,-153,60,-154,59,-153,59,-154,58,-155,58,-156,57,-157,57,-158,56,-160,56,-161,55,-162,55,-163,55,-165,54,-165,55,-164,55,-163,55,-162,56,-161,56,-160,56,-159,57,-158,57,-158,58,-157,59,-158,59,-159,59,-159,58,-160,59,-161,59,-162,59,-162,60,-163,60,-164,60,-165,60,-165,61,-166,61,-166,62,-165,63,-164,63,-163,63,-162,64,-162,63,-161,64,-162,64,-161,65,-162,65,-163,64,-164,65,-165,64,-166,65,-167,65,-168,66,-167,66,-164,67,-164,66,-162,66,-162,67,-164,67,-164,68,-165,68,-167,68,-166,69,-164,69,-163,69,-163,70,-162,70,-161,70,-159,71,-158,71,-157,71,-155,71,-154,71,-152,71,-151,70,-150,71,-148,70,-146,70,-145,70,-144,70,-142,70,-141,70,-139,69,-138,69,-137,69,-136,69,-134,70,-133,70,-131,70,-130,70,-129,70,-128,70,-127,70,-126,69,-124,70,-124,69,-123,70,-121,70,-120,69,-118,69,-116,69,-115,69,-114,68,-115,68,-113,68,-111,68,-110,68,-109,67,-108,68,-109,68,-108,69,-107,69,-106,69,-105,69,-104,68,-103,68,-101,68,-100,68,-98,68,-99,68,-98,69,-96,68,-96,67,-95,68,-94,69,-95,70,-96,70,-96,71,-95,72,-94,72,-93,71,-92,70,-91,69],[-114,73,-115,73,-112,73,-111,72,-110,73,-109,73,-108,72,-108,73,-107,73,-105,73,-105,72,-104,71,-103,70,-101,70,-103,70,-102,69,-104,69,-106,69,-107,69,-109,69,-112,69,-113,69,-114,69,-115,69,-116,69,-117,70,-115,70,-114,70,-112,70,-114,71,-116,71,-118,71,-116,71,-118,71,-119,72,-118,73,-115,73,-114,73],[-105,73,-107,73,-107,74,-105,74,-105,73],[-76,73,-77,73,-78,73,-79,73,-80,73,-81,73,-81,74,-80,74,-78,74,-76,73],[-87,73,-86,73,-85,73,-82,74,-81,73,-81,72,-79,72,-78,73,-76,72,-74,72,-74,71,-72,72,-71,71,-69,71,-68,70,-67,69,-69,69,-66,68,-65,68,-63,67,-62,67,-62,66,-64,65,-65,65,-67,66,-68,66,-67,65,-66,65,-65,64,-65,63,-66,63,-69,64,-67,63,-66,62,-69,62,-71,63,-72,63,-72,64,-73,64,-75,65,-75,64,-78,64,-79,65,-78,65,-76,65,-74,65,-74,66,-73,67,-73,68,-75,69,-77,69,-76,69,-77,70,-78,70,-79,70,-81,70,-85,70,-87,70,-89,70,-90,71,-88,71,-90,71,-90,72,-89,73,-88,74,-86,74,-87,73],[-100,74,-99,74,-97,74,-97,73,-98,73,-97,73,-97,72,-98,71,-99,71,-100,72,-102,73,-100,73,-102,73,-100,74],[144,73,142,73,140,73,141,74,142,74,143,73,144,73],[-93,73,-94,72,-95,72,-96,73,-95,74,-92,74,-91,74,-92,73,-93,73],[-120,71,-123,71,-124,71,-126,72,-125,73,-124,74,-125,74,-122,74,-120,74,-118,74,-117,74,-116,73,-117,73,-119,73,-120,72,-120,71],[151,75,150,75,148,75,146,75,148,75,151,75],[-94,75,-96,75,-97,75,-96,75,-95,76,-94,75],[145,76,144,75,141,75,139,75,137,75,138,76,139,76,141,76,145,76],[-98,77,-98,76,-98,75,-100,75,-101,75,-101,76,-103,76,-101,76,-100,77,-99,77,-98,77],[-108,76,-107,76,-106,76,-106,75,-110,75,-112,74,-114,74,-114,75,-112,75,-116,75,-118,75,-116,76,-115,76,-113,76,-111,76,-109,75,-110,76,-110,77,-109,77,-108,76],[58,71,57,71,54,71,53,71,52,71,51,72,52,72,52,73,54,74,56,75,58,76,61,76,65,76,66,77,68,77,69,77,68,76,65,76,62,75,58,74,57,73,55,72,56,72,58,71],[-95,77,-94,77,-92,77,-91,76,-90,76,-89,76,-88,76,-86,75,-85,76,-83,76,-81,76,-80,75,-82,74,-83,75,-86,74,-88,74,-90,75,-92,75,-93,75,-93,76,-94,76,-96,76,-97,77,-95,77],[-116,78,-116,77,-117,77,-118,76,-120,76,-121,76,-123,76,-121,77,-119,78,-118,77,-116,78],[-94,78,-94,77,-96,78,-94,78],[-110,78,-112,77,-114,78,-113,78,-111,78,-110,78],[25,78,22,77,21,78,23,78,25,78],[-110,79,-111,78,-113,78,-113,79,-111,79,-110,79],[-96,78,-97,78,-98,78,-99,78,-99,79,-97,79,-96,78],[-100,78,-101,78,-103,78,-105,78,-104,79,-105,79,-104,79,-101,79,-100,78],[105,78,99,78,101,79,102,79,103,79,105,79,105,78],[18,80,22,79,19,79,18,78,17,77,16,77,14,77,15,78,13,78,11,79,10,80,13,80,14,80,15,80,16,80,17,80,18,80],[25,80,27,80,26,80,23,79,20,80,18,80,17,80,20,81,22,80,23,81,25,80],[51,81,50,80,49,80,48,80,47,80,47,81,45,81,47,81,48,81,49,81,50,81,52,81,51,81],[100,79,98,79,95,79,93,79,93,80,91,80,94,81,96,81,98,81,100,80,100,79],[-87,80,-86,79,-87,79,-89,78,-91,78,-93,78,-94,79,-93,79,-95,79,-96,80,-97,80,-96,81,-95,81,-94,81,-95,81,-92,81,-91,81,-89,81,-88,80,-87,80],[-68,83,-66,83,-64,83,-62,83,-62,82,-64,82,-67,82,-68,82,-65,82,-68,81,-69,81,-71,80,-73,80,-74,79,-77,79,-76,79,-75,79,-76,78,-78,78,-80,77,-78,77,-81,76,-83,76,-86,76,-88,76,-89,76,-90,77,-88,77,-88,78,-85,78,-86,78,-88,78,-87,79,-85,79,-87,80,-84,80,-83,80,-82,80,-84,81,-88,81,-89,81,-90,81,-91,82,-92,82,-90,82,-89,82,-87,82,-85,83,-84,83,-83,82,-82,83,-81,83,-79,83,-76,83,-73,83,-71,83,-68,83],[-27,84,-21,83,-23,82,-27,82,-32,82,-31,82,-28,82,-25,82,-23,82,-22,82,-23,81,-21,82,-16,82,-13,82,-12,81,-16,81,-17,80,-20,80,-18,80,-19,79,-20,79,-20,78,-18,77,-20,77,-22,77,-20,76,-20,75,-21,75,-19,74,-22,74,-20,74,-21,73,-22,73,-24,73,-22,73,-22,72,-24,73,-25,72,-23,72,-22,71,-24,70,-24,71,-26,71,-25,71,-26,70,-24,70,-22,70,-25,69,-28,68,-31,68,-32,68,-33,68,-34,67,-36,66,-37,66,-38,66,-40,65,-41,65,-41,64,-41,63,-43,63,-42,62,-43,61,-43,60,-45,60,-46,61,-48,61,-49,61,-50,62,-52,64,-52,65,-54,66,-53,67,-54,67,-53,68,-51,69,-51,70,-52,70,-53,69,-55,70,-54,71,-53,71,-51,71,-53,71,-54,72,-55,71,-56,72,-55,73,-56,74,-57,75,-59,75,-59,76,-61,76,-63,76,-66,76,-69,76,-70,76,-71,77,-69,77,-67,77,-71,78,-73,78,-69,79,-66,79,-65,80,-68,80,-67,81,-64,81,-62,81,-63,82,-60,82,-57,82,-54,82,-53,82,-50,82,-48,82,-47,82,-45,82,-47,82,-47,83,-43,83,-40,83,-39,84,-35,84,-27,84]];
+const ll=(lat,lon)=>{const a=lat*D2R,b=lon*D2R;return[Math.cos(a)*Math.cos(b),Math.cos(a)*Math.sin(b),Math.sin(a)]};
+const toLL=p=>[Math.asin(Math.max(-1,Math.min(1,p[2])))/D2R,Math.atan2(p[1],p[0])/D2R];
+const d3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nz=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)};
+// 육지를 위도·경도 격자에 칠해 두고, 지구본을 그릴 때 픽셀마다 찾아 쓴다
+const MW=1440,MH=720,MASK=(()=>{const c=document.createElement('canvas');c.width=MW;c.height=MH;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';LAND.forEach(p=>{const q=[];let pv=p[0];for(let i=0;i<p.length;i+=2){let lo=p[i];while(lo-pv>180)lo-=360;while(lo-pv<-180)lo+=360;pv=lo;q.push([lo,p[i+1]])}if(Math.abs(pv-p[0])>300)q.push([pv,-90],[p[0],-90]);[-360,0,360].forEach(h=>{x.beginPath();q.forEach((t,i)=>x[i?'lineTo':'moveTo']((t[0]+h+180)*4,(90-t[1])*4));x.closePath();x.fill()})});const d=x.getImageData(0,0,MW,MH).data,o=new Uint8Array(MW*MH);for(let i=0;i<o.length;i++)o[i]=d[i*4+3];return o})();
+const gcv=document.createElement('canvas');
+// 화면 방향으로 돌리기: [오른쪽, 위, 앞]
+function cam(V){const a=V.lon*D2R,b=V.lat*D2R,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  return{f:p=>{const t=p[0]*ca+p[1]*sa;return[p[1]*ca-p[0]*sa,p[2]*cb-t*sb,t*cb+p[2]*sb]},
+    inv:q=>{const t=q[2]*cb-q[1]*sb,z=q[1]*cb+q[2]*sb;return[t*ca-q[0]*sa,t*sa+q[0]*ca,z]}}}
+function globe(ctx,cx,cy,R,V,land,tri){const C=cam(V);
+  ctx.fillStyle='#e8eff6';ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+  if(land!==false||tri){const N=Math.min(560,Math.round(2*R*DPR));gcv.width=gcv.height=N;const g=gcv.getContext('2d'),im=g.createImageData(N,N),m=tri&&tri.map(v=>C.f(v)),a=V.lon*D2R,b=V.lat*D2R,cb=Math.cos(b),sb=Math.sin(b);
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,y=1-(j+.5)/N*2,r=x*x+y*y;if(r>.998)continue;const z=Math.sqrt(1-r),k=(j*N+i)*4;let w=0;
+      if(land!==false){const la=Math.asin(Math.max(-1,Math.min(1,y*cb+z*sb))),lo=a+Math.atan2(x,z*cb-y*sb),u=((Math.floor((lo/(2*Math.PI)+.5)*MW)%MW)+MW)%MW,v=Math.min(MH-1,Math.floor((.5-la/Math.PI)*MH));w=MASK[v*MW+u]/255}
+      let c0=232-12*w,c1=239-22*w,c2=246-50*w;if(m&&m.every(q=>q[0]*x+q[1]*y+q[2]*z>0)){c0=c0*.74+106*.26;c1=c1*.74+79*.26;c2=c2*.74+179*.26}
+      im.data[k]=c0;im.data[k+1]=c1;im.data[k+2]=c2;im.data[k+3]=255}
+    g.putImageData(im,0,0);ctx.drawImage(gcv,cx-R,cy-R,2*R,2*R)}
+  const G=[];for(let lo=0;lo<360;lo+=30){const p=[];for(let la=-90;la<=90;la+=5)p.push(ll(la,lo));G.push(p)}
+  for(let la=-60;la<=60;la+=30){const p=[];for(let lo=0;lo<=360;lo+=5)p.push(ll(la,lo));G.push(p)}
+  G.forEach(p=>path3(ctx,cx,cy,R,C,p,'rgba(47,93,158,.18)',.8,true));
+  ctx.strokeStyle='#8fa3b8';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();return C}
+function path3(ctx,cx,cy,R,C,pts,col,lw,frontOnly){const q=pts.map(C.f);
+  for(let s=0;s<2;s++){if(s===0&&frontOnly)continue;ctx.strokeStyle=s?col:col;ctx.globalAlpha=s?1:.35;ctx.lineWidth=s?lw:lw*.7;ctx.setLineDash(s?[]:[4,4]);ctx.beginPath();let on=false;
+    q.forEach(p=>{const ok=s?p[2]>=-.01:p[2]<.01;if(ok){ctx[on?'lineTo':'moveTo'](cx+p[0]*R,cy-p[1]*R);on=true}else on=false});ctx.stroke()}
+  ctx.setLineDash([]);ctx.globalAlpha=1}
+function gc(a,b,n){n=n||60;const w=Math.acos(Math.max(-1,Math.min(1,d3(a,b)))),o=[];if(w<1e-6)return[a,b];for(let i=0;i<=n;i++){const t=i/n,s=Math.sin(w),k=Math.sin((1-t)*w)/s,m=Math.sin(t*w)/s;o.push([0,1,2].map(j=>a[j]*k+b[j]*m))}return o}
+function circ(n){const u=nz(Math.abs(n[2])<.9?cr(n,[0,0,1]):cr(n,[1,0,0])),v=cr(n,u),o=[];for(let i=0;i<=120;i++){const t=i*Math.PI/60;o.push([0,1,2].map(j=>u[j]*Math.cos(t)+v[j]*Math.sin(t)))}return o}
+function mark3(ctx,cx,cy,R,C,p,name,col){const q=C.f(p);if(q[2]<-.02)return;const x=cx+q[0]*R,y=cy-q[1]*R;dot(ctx,x,y,5.5,'#fff');dot(ctx,x,y,4,col||INK);if(name){ctx.font='700 13px Noto Sans KR';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.textAlign='center';ctx.textBaseline='middle';const ty=y+(q[1]>.55?16:-15);ctx.strokeText(name,x,ty);txt(ctx,x,ty,name,col||INK,'700 13px Noto Sans KR','center')}}
+function geoOf(cv){const w=cv.clientWidth||600,h=parseFloat(cv.style.height)||300;return{cx:w/2,cy:h/2,R:h/2-14}}
+function globeDrag(cv,V,redraw,getPts){let m=null;
+  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=geoOf(cv);m={k:-1,x:e.clientX,y:e.clientY};
+    if(getPts){const C=cam(V);let bd=30;getPts().forEach((p,i)=>{const q=C.f(p);if(q[2]<0)return;const d=Math.hypot(g.cx+q[0]*g.R-x,g.cy-q[1]*g.R-y);if(d<bd){bd=d;m.k=i}})}
+    cv.setPointerCapture(e.pointerId);e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!m)return;const g=geoOf(cv);
+    if(m.k>=0){const r=cv.getBoundingClientRect();let a=(e.clientX-r.left-g.cx)/g.R,b=-(e.clientY-r.top-g.cy)/g.R;const l=Math.hypot(a,b);if(l>.97){a*=.97/l;b*=.97/l}
+      getPts()[m.k]=nz(cam(V).inv([a,b,Math.sqrt(1-a*a-b*b)]))}
+    else{V.lon-=(e.clientX-m.x)*60/g.R;V.lat=Math.max(-90,Math.min(90,V.lat+(e.clientY-m.y)*60/g.R));m.x=e.clientX;m.y=e.clientY}
+    redraw(m.k>=0)});
+  const up=()=>{m=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+const KM=6371;const num=x=>Math.round(x).toLocaleString('ko-KR');
+
+// ================= TAB 1 대원 =================
+const RT=[{n:'LA → 도쿄',a:[34.05,-118.24,'LA'],b:[35.68,139.69,'도쿄'],v:[42,-170]},{n:'서울 → 뉴욕',a:[37.57,126.98,'서울'],b:[40.71,-74.01,'뉴욕'],v:[62,-155]},{n:'북극–남극',a:[90,0,'북극'],b:[-90,0,'남극'],v:[12,130],pole:true}];
+const T1={r:RT[0],V:{lat:42,lon:-170}};
+const on1=presetBind('pre1',RT,r=>r.n,r=>{T1.r=r;T1.V.lat=r.v[0];T1.V.lon=r.v[1];draw1()},r=>r===T1.r);
+globeDrag($('c1'),T1.V,()=>draw1g());
+function route(){const r=T1.r,A=ll(r.a[0],r.a[1]),B=ll(r.b[0],r.b[1]);let dl=r.b[1]-r.a[1];dl=((dl+540)%360)-180;const psi=x=>Math.log(Math.tan(Math.PI/4+x*D2R/2));
+  const rh=[];for(let i=0;i<=80;i++){const y=psi(r.a[0])+(psi(r.b[0])-psi(r.a[0]))*i/80;rh.push([(2*Math.atan(Math.exp(y))-Math.PI/2)/D2R,r.a[1]+dl*i/80])}
+  return{A,B,dl,psi,rh}}
+function draw1g(){const cv=$('c1');const{ctx,W,H}=fit(cv,.8,300),{cx,cy,R}=geoOf(cv),r=T1.r,C=globe(ctx,cx,cy,R,T1.V);
+  if(r.pole){for(let i=0;i<12;i++){const p=[];for(let la=90;la>=-90;la-=4)p.push(ll(la,i*30+10));path3(ctx,cx,cy,R,C,p,ON,2)}mark3(ctx,cx,cy,R,C,[0,0,1],'북극');mark3(ctx,cx,cy,R,C,[0,0,-1],'남극');return}
+  const q=route();path3(ctx,cx,cy,R,C,q.rh.map(p=>ll(p[0],p[1])),OFF,2.5);path3(ctx,cx,cy,R,C,gc(q.A,q.B),ON,3);mark3(ctx,cx,cy,R,C,q.A,r.a[2]);mark3(ctx,cx,cy,R,C,q.B,r.b[2])}
+function draw1(){on1();draw1g();const r=T1.r,cv=$('c1m');
+  const{ctx,W,H}=fit(cv,.55,200),q=route(),mid=r.pole?150:r.a[1]+q.dl/2,sc=W/360*1.35/D2R,y0=r.pole?0:q.psi(35),mx=lo=>W/2+(lo-mid)*D2R*sc,my=la=>H/2-(q.psi(Math.max(-80,Math.min(84,la)))-y0)*sc;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();ctx.fillStyle='#e8eff6';ctx.fillRect(0,0,W,H);ctx.fillStyle='#dcd9c4';ctx.strokeStyle='#bdb99c';ctx.lineWidth=.7;
+  [-720,-360,0,360].forEach(s=>LAND.forEach(p=>{ctx.beginPath();let pv=p[0];for(let i=0;i<p.length;i+=2){let lo=p[i];while(lo-pv>180)lo-=360;while(lo-pv<-180)lo+=360;pv=lo;ctx[i?'lineTo':'moveTo'](mx(lo+s),my(p[i+1]))};ctx.closePath();ctx.fill();ctx.stroke()}));
+  for(let la=-60;la<=60;la+=30)line(ctx,0,my(la),W,my(la),'rgba(47,93,158,.18)',.8);
+  const c=$('calc1'),s=$('s1');
+  if(r.pole){for(let i=0;i<12;i++){const x=mx(mid-165+i*30);line(ctx,x,0,x,H,ON,2)}
+    c.innerHTML=`<div class="row"><span class="lbl">북극 → 남극</span>π × 6371 = <span class="hi">${num(Math.PI*KM)} km</span></div><div class="row"><span class="txt">어느 경선으로 내려가도 길이가 같아요. 최단 경로가 무수히 많아요.</span></div>`;
+    s.className='status bad';s.innerHTML='‘두 점을 잇는 선은 단 하나’라는 <b>공리 1도 깨져요</b>. 이 점이 3탭에서 중요해져요.'}
+  else{const g=gc(q.A,q.B,80).map(toLL);let prev=r.a[1];const P=g.map(p=>{let lo=p[1];while(lo-prev>180)lo-=360;while(lo-prev<-180)lo+=360;prev=lo;return[mx(lo),my(p[0])]});
+    const E=q.rh[80];line(ctx,mx(r.a[1]),my(r.a[0]),mx(E[1]),my(E[0]),OFF,2.5);ctx.strokeStyle=ON;ctx.lineWidth=3;ctx.beginPath();P.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p[0],p[1]));ctx.stroke();
+    [[mx(r.a[1]),my(r.a[0]),r.a[2]],[mx(E[1]),my(E[0]),r.b[2]]].forEach(p=>{dot(ctx,p[0],p[1],4.5,INK);txt(ctx,p[0],p[1]+16,p[2],INK,'700 12px Noto Sans KR','center')});
+    const w=Math.acos(d3(q.A,q.B)),D=w*KM,dphi=(r.b[0]-r.a[0])*D2R,k=Math.abs(dphi)<1e-6?Math.cos(r.a[0]*D2R):dphi/(q.psi(r.b[0])-q.psi(r.a[0])),L=KM*Math.hypot(dphi,k*q.dl*D2R),top=Math.max(...g.map(p=>p[0]));
+    c.innerHTML=`<div class="row"><span class="lbl">중심각</span>${f(w/D2R,1)}°</div><div class="row"><span class="lbl">대원</span>2π × 6371 × ${FR(f(w/D2R,1),360)} ≈ <span class="hi">${num(D)} km</span></div><div class="row"><span class="lbl">지도의 직선</span>≈ ${num(L)} km</div><div class="row sep"><span class="lbl">차이</span><span class="warn">${num(L-D)} km</span> &nbsp;<span class="txt">가장 북쪽은 북위 ${f(top,0)}°</span></div>`;
+    s.className='status';s.innerHTML='지도에서는 주황색이 돌아가는 길 같지만 실제로는 <b>더 짧아요</b>. 지구본에서 주황색이 화면 가운데를 지나게 돌려 보면 곧게 보여요.'}
+  ctx.restore();draw1c()}
+const V1c={lat:20,lon:20};globeDrag($('c1c'),V1c,()=>draw1c());$('r1i').oninput=$('r1o').oninput=()=>draw1c();
+function draw1c(){const i=+$('r1i').value,o=+$('r1o').value;$('l1i').textContent=i+'°';$('l1o').textContent=o+'°';const cv=$('c1c');const{ctx}=fit(cv,.7,270),{cx,cy,R}=geoOf(cv),C=globe(ctx,cx,cy,R,V1c,false);
+  const n=[Math.sin(i*D2R)*Math.sin(o*D2R),-Math.sin(i*D2R)*Math.cos(o*D2R),Math.cos(i*D2R)],X=nz(cr([0,0,1],n)),Y=X.map(x=>-x);
+  path3(ctx,cx,cy,R,C,circ([0,0,1]),OFF,2.8);path3(ctx,cx,cy,R,C,circ(n),ON,2.8);
+  [X,Y].forEach(p=>{const q=C.f(p),x=cx+q[0]*R,y=cy-q[1]*R;ctx.globalAlpha=q[2]<0?.4:1;ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.stroke();ctx.globalAlpha=1});
+  const x=C.f(X),y=C.f(Y);line(ctx,cx+x[0]*R,cy-x[1]*R,cx+y[0]*R,cy-y[1]*R,MUT,1,[4,4]);dot(ctx,cx,cy,3,MUT);
+  $('s1c').innerHTML=`기울기가 ${i}°여도 ○ 두 곳에서 만나요. ${i<=8?'거의 겹칠 만큼 눕혀도 마찬가지예요. ':''}두 점은 지름의 양 끝이에요.`}
+
+// ================= TAB 2 구면 삼각형 =================
+const PR2=[{n:'책 그림 13',p:[[90,0],[0,37],[0,127]],v:[28,80]},{n:'발리·나이로비 실제 위치',p:[[90,0],[-1.29,36.82],[-8.41,115.19]],v:[28,76]},{n:'우리나라만 한 크기',p:[[38,125],[34.5,127],[37,129.5]],v:[36,127]},{n:'구의 4분의 1',p:[[90,0],[-19.47,17],[-19.47,137]],v:[32,77]}];
+const T2={P:[],V:{lat:28,lon:80},cur:null,k:0};
+function set2(p){T2.P=p.p.map(q=>ll(q[0],q[1]));T2.V.lat=p.v[0];T2.V.lon=p.v[1];T2.cur=p}
+set2(PR2[0]);
+const on2=presetBind('pre2',PR2,p=>p.n,p=>{set2(p);draw2()},p=>p===T2.cur);
+globeDrag($('c2'),T2.V,m=>{if(m)T2.cur=null;draw2()},()=>T2.P);
+function sang(a,b,c){const u=nz(cr(a,b)),v=nz(cr(a,c));return Math.acos(Math.max(-1,Math.min(1,d3(u,v))))/D2R}
+function sarea(a,b,c){const n=Math.abs(d3(a,cr(b,c)));return 2*Math.atan2(n,1+d3(a,b)+d3(b,c)+d3(c,a))}
+function draw2(){on2();const cv=$('c2');const{ctx,H}=fit(cv,.8,300),{cx,cy,R}=geoOf(cv),[a,b,c]=T2.P,sg=d3(a,cr(b,c))<0?-1:1,C=globe(ctx,cx,cy,R,T2.V,true,[cr(a,b),cr(b,c),cr(c,a)].map(v=>v.map(x=>x*sg)));
+  [[a,b],[b,c],[c,a]].forEach(e=>path3(ctx,cx,cy,R,C,gc(e[0],e[1]),POS,2.6));
+  const N=T2.cur&&T2.cur.n!=='우리나라만 한 크기'&&T2.cur.n!=='구의 4분의 1'?['북극점','나이로비','발리']:['A','B','C'];
+  const small=sarea(a,b,c)<.02;T2.P.forEach((p,i)=>mark3(ctx,cx,cy,R,C,p,small?'':N[i],[ON,OFF,OK][i]));
+  txt(ctx,8,H-12,'점: 끌어 옮기기 · 빈 곳: 돌리기',MUT,'11px Noto Sans KR');
+  const A=[sang(a,b,c),sang(b,c,a),sang(c,a,b)],S=A[0]+A[1]+A[2],E=sarea(a,b,c),fr=E/(4*Math.PI),dg=small?3:1;
+  $('calc2').innerHTML=`<div class="row"><span class="lbl">세 각 재기</span>${A.map(x=>f(x,dg)+'°').join(' + ')} = <span class="hi">${f(S,dg)}°</span></div>
+  <div class="row sep"><span class="lbl">넓이의 비율</span>${FR('삼각형의 넓이','구의 겉넓이')} = ${T2.cur===PR2[0]?FR(1,8):T2.cur===PR2[3]?FR(1,4):f(fr,small?6:4)} &nbsp;<span class="txt">약 ${num(E*KM*KM/1e4)}만 km²</span></div>
+  <div class="row"><span class="lbl">공식</span>180 + 720 × ${T2.cur===PR2[0]?FR(1,8):T2.cur===PR2[3]?FR(1,4):f(fr,small?6:4)} = <span class="hi">${f(180+720*fr,dg)}°</span></div>`;
+  $('s2').innerHTML=small?'나라 하나 크기로는 180°와 거의 구별되지 않아요. 작은 삼각형은 평면처럼 보여요.':`180°보다 <b>${f(S-180,1)}°</b> 넘쳤어요. 따로 구한 넓이를 공식에 넣은 값과 똑같아요.`;
+  draw2b()}
+const ST2=[
+ {h:'1 · 수박 조각 한 쌍',b:'각 A를 이루는 두 대원은 구를 네 조각으로 나눠요. 그중 각이 A인 <b>마주 보는 두 조각</b>을 칠했어요. 넓이는 구의 '+FR('2A','360')+'예요.'},
+ {h:'2 · B와 C에서도 똑같이',b:'각 B, C에서도 한 쌍씩 칠하면 넓이는 구의 '+FR('2B','360')+', '+FR('2C','360')+'예요.'},
+ {h:'3 · 겹친 횟수 세기',b:'세 쌍을 모두 칠하면 구 전체가 덮여요. 대부분은 한 번씩, <b>삼각형과 그 정반대편 삼각형만 세 번씩</b> 칠해져요. 그래서 두 번 × 두 곳, 곧 삼각형 네 개만큼 더 칠한 셈이에요.'},
+ {h:'4 · 식으로 옮기기',b:FR('2(A + B + C)','360')+' × (구) = (구) + 4 × (삼각형)<br>양변에 180을 곱하고 구의 넓이로 나누면<br><b>A + B + C = 180 + 720 × '+FR('삼각형','구')+'</b>',c:'good'}];
+const drawSteps2=stepper('dots2','flow2','b2prev','b2next',ST2,T2,()=>draw2b());
+const V2b=T2.V;globeDrag($('c2b'),V2b,()=>draw2());
+const off=document.createElement('canvas');
+function draw2b(){const cv=$('c2b');const{ctx}=fit(cv,.7,270),{cx,cy,R}=geoOf(cv),C=cam(T2.V),[a,b,c]=T2.P;
+  let n=[cr(a,b),cr(b,c),cr(c,a)];if(d3(a,cr(b,c))<0)n=n.map(v=>v.map(x=>-x));const m=n.map(v=>C.f(v)),N=Math.min(420,Math.round(2*R*DPR));off.width=off.height=N;const o=off.getContext('2d'),im=o.createImageData(N,N);
+  const pal=[[196,87,43],[47,93,158],[47,143,91]];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,y=1-(j+.5)/N*2,r=x*x+y*y;if(r>1)continue;const z=Math.sqrt(1-r),s=m.map(v=>v[0]*x+v[1]*y+v[2]*z>0),inA=s[0]===s[2],inB=s[0]===s[1],inC=s[1]===s[2];let col=[238,240,242],k=(j*N+i)*4;
+    if(inA&&inB&&inC)col=T2.k===0?pal[0].map(v=>v*.55+255*.45):[106,79,179];else{const w=inA?0:inB?1:2;if(T2.k>0||w===0)col=pal[w].map(v=>v*.45+255*.55)}
+    im.data[k]=col[0];im.data[k+1]=col[1];im.data[k+2]=col[2];im.data[k+3]=255}
+  o.putImageData(im,0,0);ctx.drawImage(off,cx-R,cy-R,2*R,2*R);
+  n.forEach(v=>path3(ctx,cx,cy,R,C,circ(nz(v)),'#fff',1.6,true));ctx.strokeStyle='#8fa3b8';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+  T2.P.forEach((p,i)=>mark3(ctx,cx,cy,R,C,p,'ABC'[i],INK))}
+
+// ================= 쌍곡 도구 (푸앵카레 원판) =================
+const cm=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cj=a=>[a[0],-a[1]],cd=(a,b)=>{const n=b[0]*b[0]+b[1]*b[1];return mul(cm(a,cj(b)),1/n)};
+const mob=(z,p)=>cd(add(z,p),add([1,0],cm(cj(p),z))),imob=(z,p)=>cd(sub(z,p),sub([1,0],cm(cj(p),z)));
+const hray=(p,th,t)=>mob(mul([Math.cos(th),Math.sin(th)],Math.tanh(t/2)),p);
+function hseg(p,q,n){const w=imob(q,p),L=2*Math.atanh(Math.min(.999999,len(w))),th=Math.atan2(w[1],w[0]),o=[];n=n||50;for(let i=0;i<=n;i++)o.push(hray(p,th,L*i/n));return{o,L,th}}
+function disc(ctx,cx,cy,R){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();ctx.strokeStyle='#8a7fae';ctx.lineWidth=1.6;ctx.stroke()}
+function pl(ctx,pts,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p[0],p[1]));ctx.stroke();ctx.setLineDash([])}
+
+// ================= TAB 3 평행선이 많은 세계 =================
+$('r3t').oninput=$('r3d').oninput=()=>draw3();
+function draw3(){const th=+$('r3t').value,d=+$('r3d').value;$('l3t').textContent=th+'°';$('l3d').textContent=f(d,1);
+  const cv=$('c3');const{ctx}=fit(cv,.85,310),{cx,cy,R}=geoOf(cv),S=p=>[cx+p[0]*R,cy-p[1]*R];disc(ctx,cx,cy,R);
+  const P=[0,Math.tanh(d/2)],Pi=2*Math.atan(Math.exp(-d))/D2R,lim=90-Pi,full=a=>{const o=[];for(let t=-14;t<=14;t+=.1)o.push(S(hray(P,a*D2R,t)));return o};
+  // 만나지 않는 선들의 영역
+  for(let i=-6;i<=6;i++)pl(ctx,full(lim*i/6),Math.abs(i)===6?OK:alpha(OK,.32),Math.abs(i)===6?1.8:1.1,Math.abs(i)===6?[6,4]:[]);
+  pl(ctx,[S([-1,0]),S([1,0])],INK,2.6);const hit=Math.abs(th)>lim+1e-9;pl(ctx,full(th),hit?ON:POS,3);
+  for(let t=-5;t<=5;t+=.5){const a=S(hray([0,0],0,t)),b=S(hray(P,th*D2R,t));dot(ctx,a[0],a[1],2.6,INK);dot(ctx,b[0],b[1],2.6,hit?ON:POS)}
+  const r=S(P);line(ctx,r[0],r[1],cx,cy,MUT,1.2,[3,3]);dot(ctx,r[0],r[1],6,INK);dot(ctx,r[0],r[1],2.5,'#fff');txt(ctx,r[0]+10,r[1]-14,'R',INK,'italic 700 17px Times New Roman');txt(ctx,cx-R*.62,cy+15,'L',INK,'italic 700 17px Times New Roman');
+  if(hit){let lo=0,hi=th>0?-1:1,sgn=hi;const g=t=>hray(P,th*D2R,t)[1];hi=sgn*20;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(g(m)>0)lo=m;else hi=m}const X=S(hray(P,th*D2R,lo));ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(X[0],X[1],10,0,7);ctx.stroke()}
+  const s=$('s3');s.className='status '+(hit?'':'good');s.innerHTML=hit?`이 선은 L과 <b>만나요</b>(○). 기울기를 0° 쪽으로 돌려 보세요.`:`이 선은 L과 <b>영원히 만나지 않아요</b>. 초록 점선 사이의 선은 전부 그래요. 평행선이 무수히 많아요.`;
+  $('calc3').innerHTML=`<div class="row"><span class="lbl">안 만나는 범위</span>−${f(lim,1)}° ~ ${f(lim,1)}° &nbsp;<span class="txt">(R에서 L에 내린 수선에 직각인 방향이 0°)</span></div><div class="row"><span class="lbl">평면이라면</span>0° 하나뿐</div>`}
+
+// ================= TAB 4 쌍곡 삼각형 =================
+const PR4=[{n:'작은 삼각형',p:[[-.08,-.06],[.09,-.05],[0,.1]]},{n:'보통',p:[[-.55,-.4],[.6,-.35],[.05,.62]]},{n:'아주 큰 삼각형',p:[[-.86,-.49],[.86,-.49],[0,.99]]}];
+const T4={P:PR4[1].p.map(p=>p.slice()),c:PR4[1]};
+const on4=presetBind('pre4',PR4,p=>p.n,p=>{T4.P=p.p.map(q=>q.slice());T4.c=p;draw4()},p=>p===T4.c);
+{let k=-1;const cv=$('c4'),at=e=>{const r=cv.getBoundingClientRect(),g=geoOf(cv);return[(e.clientX-r.left-g.cx)/g.R,-(e.clientY-r.top-g.cy)/g.R,g.R]};
+ cv.addEventListener('pointerdown',e=>{const[x,y,R]=at(e);let bd=34;k=-1;T4.P.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y)*R;if(d<bd){bd=d;k=i}});if(k>=0){cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+ cv.addEventListener('pointermove',e=>{if(k<0)return;let[x,y]=at(e);const l=Math.hypot(x,y);if(l>.99){x*=.99/l;y*=.99/l}T4.P[k]=[x,y];T4.c=null;draw4()});
+ const up=()=>{k=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function hang(a,b,c){const u=imob(b,a),v=imob(c,a);return Math.acos(Math.max(-1,Math.min(1,dt(u,v)/(len(u)*len(v)))))/D2R}
+function draw4(){on4();const cv=$('c4');const{ctx,W,H}=fit(cv,.85,310),{cx,cy,R}=geoOf(cv),S=p=>[cx+p[0]*R,cy-p[1]*R];disc(ctx,cx,cy,R);
+  [.5,1,1.5,2,2.5,3].forEach(t=>{ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R*Math.tanh(t/2),0,7);ctx.stroke()});
+  const[a,b,c]=T4.P,E=[hseg(a,b),hseg(b,c),hseg(c,a)],all=E.flatMap(e=>e.o),A=[hang(a,b,c),hang(b,c,a),hang(c,a,b)],sum=A[0]+A[1]+A[2];
+  poly(ctx,all.map(S),alpha(POS,.16));E.forEach(e=>pl(ctx,e.o.map(S),POS,2.8));
+  const cs=[ON,OFF,OK],g=mul(add(add(a,b),c),1/3);T4.P.forEach((p,i)=>{const s=S(p);dot(ctx,s[0],s[1],7,cs[i]);dot(ctx,s[0],s[1],2.8,'#fff');const o=unit(sub(p,g)),big=len(p)>.8,q=[s[0]+o[0]*20*(big?-1.6:1),s[1]-o[1]*20*(big?-1.6:1)];txt(ctx,q[0],q[1],'ABC'[i],cs[i],'italic 700 16px Times New Roman','center')});
+  // 넓이: 두 변과 끼인각으로 따로 계산
+  const x=Math.tanh(E[0].L/2),y=Math.tanh(E[2].L/2),C=A[0]*D2R,area=2*Math.atan2(x*y*Math.sin(C),1-x*y*Math.cos(C));
+  const fr=area/(4*Math.PI);
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">세 각 재기</span>${A.map(v=>f(v,1)+'°').join(' + ')} = <span class="hi">${f(sum,1)}°</span></div><div class="row"><span class="lbl">세 변</span>${E.map(e=>f(e.L,2)).join(', ')} &nbsp;<span class="txt">(r = 1)</span></div>
+  <div class="row sep"><span class="lbl">넓이</span>${f(area,3)} &nbsp;<span class="txt">두 변과 끼인각으로 따로 계산</span></div><div class="row"><span class="lbl">공식</span>180 − 720 × ${FR(f(area,3),'4π × 1<sup>2</sup>')} = <span class="hi">${f(180-720*fr,1)}°</span></div>`;
+  $('s4').innerHTML=sum>177?'삼각형이 작으면 거의 180°예요. 여기서도 좁은 곳은 평평해 보여요.':sum<25?`거의 0°예요. 넓이 ${f(area,2)}는 한계인 π ≈ 3.14에 가까워요.`:`180°보다 <b>${f(180-sum,1)}°</b> 모자라요. 변이 안쪽으로 휜 홀쭉한 삼각형이에요.`;
+  draw4b(E)}
+function draw4b(E){const cv=$('c4b');const{ctx,W,H}=fit(cv,.55,220);const up=p=>{const n=dt(p,p),k=1/(1-n);return[2*p[0]*k,2*p[1]*k,-(1+n)*k]};
+  const top=2.35,zm=Math.cosh(top),rm=Math.sinh(top),tilt=.6,vz=.45,sc=Math.min((W-30)/(2*rm),(H-40)/((zm-1)*vz+rm*tilt+1)),P=q=>[W/2+q[0]*sc,28+.95*sc-(q[2]+1)*vz*sc-q[1]*tilt*sc];
+  const ring=t=>{const o=[];for(let i=0;i<=72;i++){const a=i*Math.PI/36;o.push(P([Math.sinh(t)*Math.cos(a),Math.sinh(t)*Math.sin(a),-Math.cosh(t)]))}return o};
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  [.6,1.1,1.6,2,top].forEach(t=>{const r=ring(t);pl(ctx,r,t===top?'#8a7fae':'#bdb4d8',t===top?1.6:1)});
+  const side=[];for(let t=-top;t<=top+.01;t+=.1)side.push(P([Math.sinh(t),0,-Math.cosh(t)]));pl(ctx,side,'#bdb4d8',1);pl(ctx,side.map((_,i)=>{const t=-top+i*.1;return P([0,Math.sinh(t),-Math.cosh(t)])}),'#bdb4d8',1);
+  const all=E.flatMap(e=>e.o).map(p=>P(up(p)));poly(ctx,all,alpha(POS,.2));E.forEach(e=>pl(ctx,e.o.map(p=>P(up(p))),POS,2.6));
+  T4.P.forEach((p,i)=>{const s=P(up(p));if(s[1]<H&&s[1]>0){dot(ctx,s[0],s[1],5,[ON,OFF,OK][i])}});ctx.restore();
+  txt(ctx,10,14,'쌍곡면에서 본 같은 삼각형',MUT,'11px Noto Sans KR');if(T4.P.some(p=>2*Math.atanh(len(p))>top+.6))txt(ctx,W-10,14,'꼭짓점은 화면 아래 멀리',POS,'700 11px Noto Sans KR','right')}
+
+// ================= TAB 5 곡률 =================
+$('r5b').oninput=()=>draw5b();$('r5s').oninput=()=>draw5s();$('r5r').oninput=()=>draw5r();
+function draw5b(){const be=+$('r5b').value;$('l5b').textContent=be+'°';const{ctx,W,H}=fit($('c5'),.6,250),k=Math.max(1e-4,be*D2R/2),u0=Math.min(W*.4,H*.72);
+  const M=(u,v)=>{const x=Math.sin(k*u)/k,y=(1-Math.cos(k*u))/k;return[W/2+x*u0,H*.42-v*u0*.55+y*u0*.34]};
+  const N=48,cells=[];for(let i=0;i<N;i++){const u=-1+2*i/N,w=u+2/N,m=(u+w)/2;cells.push({y:(1-Math.cos(k*m))/k,q:[M(u,-1),M(w,-1),M(w,1),M(u,1)],n:Math.cos(k*m)})}
+  // 그림: 가운데가 뒤, 양 끝이 앞으로 말려 온다
+  cells.sort((a,b)=>a.y-b.y).forEach(c=>poly(ctx,c.q,`rgba(${Math.round(236+14*c.n)},${Math.round(228+14*c.n)},${Math.round(212+18*c.n)},.72)`));
+  const E=[];for(let i=0;i<=40;i++)E.push(M(-1+i/20,1));pl(ctx,E,'#a79c84',1.2);pl(ctx,E.map((_,i)=>M(-1+i/20,-1)),'#a79c84',1.2);pl(ctx,[M(-1,-1),M(-1,1)],'#a79c84',1.2);pl(ctx,[M(1,-1),M(1,1)],'#a79c84',1.2);
+  const T=[[-.6,-.55],[.6,-.55],[0,.65]],tri=[];for(let e=0;e<3;e++){const a=T[e],b=T[(e+1)%3];for(let i=0;i<30;i++)tri.push(M(a[0]+(b[0]-a[0])*i/30,a[1]+(b[1]-a[1])*i/30))}
+  poly(ctx,tri,alpha(POS,.18),POS,2.6);T.forEach((p,i)=>{const s=M(p[0],p[1]);dot(ctx,s[0],s[1],5,[ON,OFF,OK][i])});
+  const a=M(-.6,-.55),b=M(.6,-.55);line(ctx,a[0],a[1],b[0],b[1],NEG,1.6,[5,4]);
+  // 종이 비율: 가로 단위 1, 세로 단위 .55·... 를 1:1로 본 삼각형
+  const q=Math.atan2(1.2,.6)/D2R,ap=180-2*q,ch=2*Math.sin(k*.6)/k;
+  $('calc5').innerHTML=`<div class="row"><span class="lbl">종이 위의 각</span>${f(q,1)}° + ${f(q,1)}° + ${f(ap,1)}° = <span class="okc">180°</span></div><div class="row"><span class="lbl">종이 위 거리</span><span class="okc">1.2</span> &nbsp;<span class="txt">개미가 걷는 밑변, 그대로</span></div><div class="row"><span class="lbl">허공의 거리</span><span class="warn">${f(ch,2)}</span> &nbsp;<span class="txt">빨간 점선, 밖에서 봐야 보임</span></div>`}
+function draw5s(){const a=+$('r5s').value;$('l5s').textContent=f(a,2);const cv=$('c5s');const{ctx}=fit(cv,.6,240),{cx,cy,R}=geoOf(cv),V={lat:0,lon:0},C=globe(ctx,cx,cy,R,V,false);
+  const rr=Math.asin(Math.min(1,Math.sin(a/2)/Math.sin(Math.PI/3))),P=[0,1,2].map(i=>{const t=Math.PI/2+i*2*Math.PI/3;return[Math.cos(rr),Math.sin(rr)*Math.cos(t),Math.sin(rr)*Math.sin(t)]});
+  const e=[0,1,2].flatMap(i=>gc(P[i],P[(i+1)%3],30)).map(C.f).map(p=>[cx+p[0]*R,cy-p[1]*R]);poly(ctx,e,alpha(POS,.25),POS,2.4);
+  const ex=3*Math.acos(Math.cos(a)/(1+Math.cos(a)))-Math.PI,ar=sarea(...P);
+  $('calc5s').innerHTML=`<div class="row"><span class="lbl">넘친 각</span>${f(180+ex/D2R,3)} − 180 = ${f(ex/D2R,3)}°</div><div class="row"><span class="lbl">넓이</span>${ar.toFixed(5)}</div><div class="row sep"><span class="lbl">비율</span>${FR('넘친 각','넓이')} = <span class="hi">${f(ex/D2R/ar,1)}</span> &nbsp;<span class="txt">언제나 같음</span></div><div class="row"><span class="lbl">왜 57.3?</span>${FR('720','4πr<sup>2</sup>')} = ${FR('180','π')} × ${FR(1,'r<sup>2</sup>')} &nbsp;<span class="txt">각을 라디안으로 재면 딱 ${FR(1,'r<sup>2</sup>')}</span></div>`}
+function draw5r(){const t=+$('r5r').value*D2R,a=1,c=1.7;$('l5r').textContent=t<.2?'가운데':t>1.4?'뾰족한 끝':'사이';const{ctx,W,H}=fit($('c5r'),.5,210),sc=Math.min(W/7.5,H/4.3),cx=W/2-1.85*sc,cy=H*.46;
+  ctx.fillStyle='#ead9c6';ctx.strokeStyle='#a4703f';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,c*sc,a*sc,0,0,7);ctx.fill();ctx.stroke();
+  [.35,.7].forEach(k=>{ctx.strokeStyle='rgba(164,112,63,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,c*sc,a*sc*k,0,0,7);ctx.stroke()});[-1.1,-.55,0,.55,1.1].forEach(z=>{const r=a*Math.sqrt(1-z*z/c/c);ctx.beginPath();ctx.ellipse(cx+z*sc,cy,r*sc*.22,r*sc,0,0,7);ctx.stroke()});
+  const den=Math.cos(t)**2/a**2+Math.sin(t)**2/c**2,K=1/(a**4*c**2*den**2),rr=1/Math.sqrt(K),px=cx+c*sc*Math.sin(t),py=cy-a*sc*Math.cos(t);
+  dot(ctx,px,py,8,ON);dot(ctx,px,py,3,'#fff');const gx=W/2+1.85*sc;ctx.strokeStyle=ON;ctx.lineWidth=2;ctx.fillStyle=alpha(ON,.1);ctx.beginPath();ctx.arc(gx,cy,rr*sc,0,7);ctx.fill();ctx.stroke();txt(ctx,gx,H-10,'이 자리에 맞는 구',ON,'700 11px Noto Sans KR','center');
+  $('calc5r').innerHTML=`<div class="row"><span class="lbl">가우스 곡률</span><span class="hi">${f(K,2)}</span> &nbsp;<span class="txt">맞는 구의 반지름 ${f(rr,2)}</span></div><div class="row"><span class="lbl">넓이 0.1 삼각형</span>180 + 57.3 × ${f(K,2)} × 0.1 ≈ <span class="hi">${f(180+57.2958*K*.1,1)}°</span></div><div class="row"><span class="txt">가운데 반지름 1, 긴 반지름 1.7인 럭비공. 삼각형을 작게 봤을 때의 어림값이에요.</span></div>`}
+
+// ================= TAB 6 우주의 세 모양 =================
+const PR6=[{n:'밀도 부족 (0.7배)',o:.7},{n:'임계 밀도 (1배)',o:1},{n:'밀도 초과 (1.3배)',o:1.3}];
+const on6=presetBind('pre6',PR6,p=>p.n,p=>{$('r6o').value=p.o;draw6()},p=>Math.abs(p.o-+$('r6o').value)<.001);
+$('r6o').oninput=$('r6a').oninput=()=>draw6();
+function draw6(){on6();const o=+$('r6o').value,a=+$('r6a').value;$('l6o').textContent=f(o,2)+'배';$('l6a').textContent=a+'억 광년';
+  const k=o-1,flat=Math.abs(k)<.004,r=flat?Infinity:144/Math.sqrt(Math.abs(k)),x=a/r;let A=60;if(!flat)A=k>0?Math.acos(Math.cos(x)/(1+Math.cos(x)))/D2R:Math.acos(Math.cosh(x)/(1+Math.cosh(x)))/D2R;
+  const sum=3*A,ar=flat?Math.sqrt(3)/4*a*a:Math.abs(sum-180)*D2R*r*r;
+  const cv=$('c6');const{ctx,W,H}=fit(cv,.62,260);ctx.fillStyle='#1d2036';ctx.fillRect(0,0,W,H);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<110;i++)dot(ctx,rnd()*W,rnd()*H,rnd()*1.3+.3,`rgba(255,255,255,${.25+rnd()*.5})`);
+  const L=Math.min(W*.5,H*.62),cy=H*.56,de=(A-60)/2*D2R,V=[0,1,2].map(i=>{const t=-Math.PI/2+i*2*Math.PI/3;return[W/2+L*.577*Math.cos(t),cy+L*.577*Math.sin(t)]}),pts=[],ref=V;
+  for(let i=0;i<3;i++){const p=V[i],q=V[(i+1)%3],d=sub(q,p),n=unit([d[1],-d[0]]);for(let j=0;j<30;j++){const s=j/30;let h=0;if(Math.abs(de)>1e-5){const RR=len(d)/2/Math.sin(de),z=(s-.5)*len(d);h=Math.sign(RR)*Math.sqrt(RR*RR-z*z)-RR*Math.cos(de)}pts.push(add(add(p,mul(d,s)),mul(n,h)))}}
+  const col=flat?'#8fd0a8':k>0?'#f0a27f':'#9bbcf0';poly(ctx,pts,flat?'rgba(143,208,168,.22)':k>0?'rgba(240,162,127,.25)':'rgba(155,188,240,.22)',col,2.8);ctx.setLineDash([4,5]);poly(ctx,ref,null,'rgba(255,255,255,.4)',1);ctx.setLineDash([]);V.forEach(p=>dot(ctx,p[0],p[1],4.5,'#fff'));
+  txt(ctx,W/2,20,`내각의 합 ${f(sum,1)}°`,'#fff','700 15px Noto Sans KR','center');
+  const s=$('s6');s.className='status'+(flat?' good':'');s.innerHTML=flat?'<b>평평한 우주</b> · 삼각형을 아무리 크게 그려도 180°예요.':k>0?'<b>양곡률 우주</b> · 임계보다 많은 물질이 공간을 구면처럼 휘게 해요. 끝은 없지만 크기는 유한할 수 있어요.':'<b>음곡률 우주</b> · 물질이 모자라 쌍곡면처럼 휘어요.';
+  $('calc6').innerHTML=(flat?`<div class="row"><span class="lbl">곡률</span>0 &nbsp;<span class="txt">r이 무한히 큼</span></div>`:`<div class="row"><span class="lbl">곡률 반지름 r</span>≈ ${num(r)}억 광년</div><div class="row"><span class="lbl">공식</span>180 ${k>0?'+':'−'} 720 × ${FR('넓이','4πr<sup>2</sup>')}</div><div class="row"><span class="lbl">대입</span>180 ${k>0?'+':'−'} 720 × ${f(ar/(4*Math.PI*r*r),4)}</div>`)+`<div class="row"><span class="lbl">한 각</span>${f(A,1)}° &nbsp;<span class="lbl">내각의 합</span><span class="hi">${f(sum,1)}°</span></div>`+(a<=60&&!flat?'<div class="row"><span class="txt">60억 광년 이하의 삼각형으로는 차이가 작아요. 더 키워 보세요.</span></div>':'')}
+
+// ================= TAB 7 우주 삼각측량 =================
+$('r7o').oninput=()=>draw7();$('r7i').oninput=()=>draw7i();
+const DD=452,SS=4.7;// 억 광년: 배경복사까지 현재 거리, 얼룩의 기준 길이
+const Sk=(k,x)=>Math.abs(k)<.004?x:(q=>k>0?Math.sin(x*q)/q:Math.sinh(x*q)/q)(Math.sqrt(Math.abs(k))/144);
+const MODES=(()=>{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,o=[];for(let i=0;i<46;i++){const t=r()*Math.PI*2,k=.75+r()*.6;o.push([Math.cos(t)*k,Math.sin(t)*k,r()*6.28,.6+r()*.4])}for(let i=0;i<20;i++){const t=r()*Math.PI*2,k=.15+r()*.5;o.push([Math.cos(t)*k,Math.sin(t)*k,r()*6.28,.45])}return o})();
+function draw7(){const o=+$('r7o').value,k=o-1,flat=Math.abs(k)<.004;$('l7o').textContent=f(o,2)+'배';const m=DD/Sk(k,DD),th0=SS/DD/D2R,th=th0*m;
+  {const{ctx,W,H}=fit($('c7'),.5,210);ctx.fillStyle='#1d2036';ctx.fillRect(0,0,W,H);const x0=46,x1=W-44,cy=H/2,hs=H*.2;
+   const ray=(kk,col,lw,dash)=>[1,-1].forEach(sg=>{const p=[];for(let i=0;i<=60;i++)p.push([x0+(x1-x0)*i/60,cy-sg*hs*Sk(kk,DD*i/60)/Sk(kk,DD)]);pl(ctx,p,col,lw,dash)});
+   if(!flat)ray(0,'rgba(255,255,255,.45)',1.2,[5,5]);ray(k,flat?'#8fd0a8':k>0?'#f0a27f':'#9bbcf0',2.8);
+   ctx.fillStyle='#cdbcf5';ctx.fillRect(x1,cy-hs,8,2*hs);dot(ctx,x0-10,cy,13,'#5d8fc9');txt(ctx,x0-10,cy+26,'지구','#fff','12px Noto Sans KR','center');txt(ctx,W-12,cy-hs-14,'얼룩 (실제 크기 고정)','#cdbcf5','12px Noto Sans KR','right');txt(ctx,12,16,'각도는 크게 과장해서 그림',"rgba(255,255,255,.65)",'11px Noto Sans KR');
+   if(!flat)txt(ctx,W/2,H-12,'점선: 평평한 우주의 빛','rgba(255,255,255,.65)','11px Noto Sans KR','center')}
+  {const{ctx,W,H}=fit($('c7m'),.4,150),nx=180,ny=Math.round(nx*H/W);off.width=nx;off.height=ny;const c=off.getContext('2d'),im=c.createImageData(nx,ny),wl=1.64*m,q=2*Math.PI/wl*16/nx;
+   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let v=0;for(const w of MODES)v+=w[3]*Math.cos(q*(w[0]*(i-nx/2)+w[1]*(j-ny/2))+w[2]);v=Math.max(-1,Math.min(1,v/8));const a=v<0?[47,93,158]:[196,87,43],t=Math.abs(v),z=(j*nx+i)*4;for(let g=0;g<3;g++)im.data[z+g]=[250,240,214][g]*(1-t)+a[g]*t;im.data[z+3]=255}
+   c.putImageData(im,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,H);const dg=W/16;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(8,H-30,dg+44,22);line(ctx,14,H-19,14+dg,H-19,INK,3);txt(ctx,20+dg,H-19,'1°',INK,'700 12px Noto Sans KR')}
+  $('calc7').innerHTML=`<div class="row"><span class="lbl">밑변</span>약 ${SS}억 광년 &nbsp;<span class="txt">이론값, 지금 크기로 환산</span></div><div class="row"><span class="lbl">두 변</span>약 ${DD}억 광년 &nbsp;<span class="txt">우주 팽창까지 넣은 지금 거리</span></div><div class="row"><span class="lbl">평평하면</span>${FR('4.7','452')} × ${FR('180°','π')} ≈ <span class="okc">${f(th0,2)}°</span></div><div class="row sep"><span class="lbl">이 우주라면</span><span class="hi">${f(th,2)}°</span> &nbsp;<span class="txt">평평할 때의 ${f(m,2)}배</span></div><div class="row"><span class="lbl">실제 관측</span><span class="okc">0.60°</span></div>`;
+  const s=$('s7');s.className='status '+(flat?'good':'bad');s.innerHTML=flat?'관측값과 <b>딱 맞아요</b>. 우주는 거의 평평해요.':`빛이 ${k>0?'볼록하게 휘어 들어와 얼룩이 <b>더 크게</b>':'오목하게 휘어 들어와 얼룩이 <b>더 작게</b>'} 보여요. 관측값 0.60°와 맞지 않아요. 밀도를 조절해 맞춰 보세요.`;
+  s.innerHTML+=' <span class="small">(거리를 고정한 간단한 모형이에요. 책의 ‘100억 광년 정도’는 대략의 크기예요.)</span>'}
+function draw7i(){const e=+$('r7i').value,g=10**e;$('l7i').textContent=(g<100?f(g,1):num(g))+'배';const{ctx,W,H}=fit($('c7i'),.42,180),r0=H*.36,r=r0*g,cy=H*.24+r;
+  ctx.fillStyle=alpha(POS,.12);ctx.strokeStyle=POS;ctx.lineWidth=2.6;ctx.beginPath();if(r<4000){ctx.arc(W/2,cy,r,0,7)}else{ctx.moveTo(-5,H*.24+(W/2)**2/(2*r));ctx.quadraticCurveTo(W/2,H*.24-(W/2)**2/(2*r),W+5,H*.24+(W/2)**2/(2*r));ctx.lineTo(W+5,H+5);ctx.lineTo(-5,H+5);ctx.closePath()}ctx.fill();ctx.stroke();
+  const w=r0*.62,an=w/r,p=[];for(let i=-20;i<=20;i++){const t=an*i/20;p.push([W/2+r*Math.sin(t),H*.24+2*r*Math.sin(t/2)**2])}pl(ctx,p,ON,6);txt(ctx,W/2,H*.24-18,'우리가 볼 수 있는 범위',ON,'700 12px Noto Sans KR','center');
+  $('calc7i').innerHTML=`<div class="row"><span class="lbl">곡률</span>${FR(1,'r<sup>2</sup>')} 이 처음의 ${g<1.05?'1배':FR(1,num(g*g))}</div><div class="row"><span class="lbl">90° 넘치던 삼각형</span>이제 <span class="hi">${90/(g*g)<.001?(90/(g*g)).toFixed(5):f(90/(g*g),3)}°</span> 넘침 &nbsp;<span class="txt">같은 넓이로 비교</span></div>`}
+
+// ================= 탭 =================
+const DRAW={great:draw1,stri:()=>{drawSteps2();draw2()},hyp:draw3,htri:draw4,curv:()=>{draw5b();draw5s();draw5r()},shape:draw6,cmb:()=>{draw7();draw7i()},summary:()=>{}};
+const GROUP={great:['great','stri'],hyp:['hyp','htri'],curv:['curv','shape','cmb','summary']};
+let cur='great';
+function show(t,scroll){if(!DRAW[t])t='great';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>b.classList.toggle('on',(GROUP[b.dataset.go]||[]).includes(t)));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+show(location.hash.slice(1)||'great',false);
+}
+</script>
+</body>
+</html>
