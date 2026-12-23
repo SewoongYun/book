@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구적법과 적분, 만져보며 이해하기</title>
+<meta name="claude:search" content="책 제7장 미적분은 적분부터 228–241쪽을 아홉 탭으로 따라가는 인터랙티브 학습 노트. 직사각형과 삼각형의 넓이에서 출발해 곡선 도형과 원을 안팎의 다각형으로 조이는 아르키메데스의 구적법, 그래프 아래 넓이와 오차 기둥, 적분 기호 읽기, x와 x²의 적분, 페르마의 부등식, 심화로 이토 적분과 옵션 가격까지 슬라이더와 끌기로 만져 본다. 크림색 바탕 보라 강조, 분수를 위아래로 쌓아 쓰는 구분구적법·정적분 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 시리즈(평행선 공리·휜 공간)와 같은 학습 노트 톤: 크림 바탕, 보라 강조, 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+section p{max-width:62ch}
+h2{font-family:'Noto Serif KR',serif;font-size:1.28rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.ov{text-decoration:overline;font-family:'Times New Roman',serif;font-style:italic}
+.v{font-family:'Times New Roman',serif;font-style:italic}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink);color:#fff}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem;animation:pop .35s ease}
+.lockflow .lf b.h{display:block;color:var(--accent);font-size:.82rem}
+.lockflow .lf.bad{background:#fbecea}.lockflow .lf.bad b.h{color:#8e2a2a}
+.lockflow .lf.good{background:#eaf4ee}.lockflow .lf.good b.h{color:#1f5a38}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:scale(1);opacity:1}}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:8px}
+.thm{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95rem;line-height:1.95}
+.thm b.t{display:block;font-family:'Noto Serif KR',serif;margin-bottom:2px}
+.ax{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.ax button{text-align:left;background:#fff;line-height:1.55;padding:8px 12px;font-size:.92rem}
+.ax button b{color:var(--accent);margin-right:6px}
+.ax button.on{border-color:var(--accent);background:#f1ecfa}
+.ax button.five{border-style:dashed}
+.greek{font-family:'Times New Roman',serif;font-style:italic;font-size:1.05em}
+.boa{font-family:'Noto Serif KR',serif;font-size:1.25rem;text-align:center;color:var(--accent);margin:8px 0 0}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calc .lbl{padding-right:.6em}sup{line-height:0}
+.calc .row.wrap{white-space:normal}.calc.big{text-align:center;font-size:1.12rem}
+td b.hi{color:var(--accent);font-weight:700}tr.now td{background:#f1ecfa;font-weight:700}td{font-variant-numeric:tabular-nums}
+.integ{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0;font-family:'Times New Roman',serif}
+.integ button{font-family:inherit;font-style:italic;font-size:1.7rem;background:#fff;min-height:64px;min-width:52px;padding:4px 12px;line-height:1.2}
+.integ .big{font-size:2.8rem;font-style:normal}.integ .lim{display:flex;flex-direction:column;justify-content:space-between;font-size:1.1rem;align-items:center}
+.integ button.on{border-color:var(--accent);background:#f1ecfa;color:var(--accent)}
+.lr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.lr>div{border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.6}.lr>div>b:first-child{display:block;font-size:1rem}
+.lr .l{background:#e8eef7}.lr .l>b:first-child{color:var(--off)}.lr .r{background:#faeae3}.lr .r>b:first-child{color:var(--on)}
+button.coin{min-width:40px;padding:4px;background:#fff;border-color:var(--accent);font-weight:700;color:var(--accent)}
+.tl li b{white-space:nowrap}.frac sup{font-size:.68em}
+button.lnk{padding:2px 10px;min-height:36px;background:#fff;color:var(--accent);font-weight:700;margin-left:4px}
+@media(max-width:520px){.calc .row{white-space:normal}.calc .row:has(>.lbl){padding-left:5rem}.calc .row>.lbl{margin-left:-5rem;min-width:5rem;padding-right:.4rem}#tb9,#t-circle table{font-size:.82rem}#tb9 td,#tb9 th,#t-circle td,#t-circle th{padding:6px 3px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제7장 미적분은 적분부터 · 228–241쪽</div>
+  <h1>구적법과 적분, 만져보며 이해하기</h1>
+  <p class="sub">정사각형 넓이 하나에서 출발해 꺾은선 도형, 원, 그래프 아래 넓이까지 가요. 모르는 넓이를 안팎에서 끼워 조이는 아르키메데스의 생각이 어떻게 기호 ∫가 되는지, 직접 조여 보며 따라가요.</p>
+  <div class="road" id="road">
+    <button data-go="rect"><b>1부 · 1–2탭</b><span>넓이의 출발점</span><small>직사각형 · 꺾은선 도형</small></button>
+    <button data-go="curve"><b>2부 · 3–4탭</b><span>아르키메데스의 구적법</span><small>끼워 조이기 · 원</small></button>
+    <button data-go="graph"><b>3부 · 5–11탭</b><span>적분</span><small>그래프 · 기호 · 여러 함수 · 이토 · 금융</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="rect"><span class="n">1</span>직사각형</button>
+  <button data-t="poly"><span class="n">2</span>꺾은선 도형</button>
+  <span class="part">2부</span><button data-t="curve"><span class="n">3</span>끼워 조이기</button>
+  <button data-t="circle"><span class="n">4</span>원의 넓이</button>
+  <span class="part">3부</span><button data-t="graph"><span class="n">5</span>그래프 아래</button>
+  <button data-t="symbol"><span class="n">6</span>기호 ∫ 읽기</button>
+  <button data-t="linear"><span class="n">7</span>x와 x²</button>
+  <button data-t="fermat"><span class="n">8</span>페르마와 xᵏ</button>
+  <button data-t="ito"><span class="n">9</span>심화: 이토 적분</button>
+  <button data-t="finance"><span class="n">10</span>심화: 금융 수학</button>
+  <button data-t="summary"><span class="n">11</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 직사각형 ============ -->
+<div class="tab" id="t-rect">
+<div class="goal"><span class="tag">1 · 228쪽</span><span class="q">왜 ‘가로 × 세로’가 넓이일까?</span>자연수에서 분수로, 분수에서 √2로 넓혀 가요.</div>
+<section>
+  <h2>정사각형을 세는 것에서 시작</h2>
+  <p>한 변이 1 m인 정사각형의 넓이를 1 m²로 정했어요. 나머지는 모두 여기서 끌어내야 해요. 길이의 종류를 바꿔 보세요.</p>
+  <details class="think"><summary><b>먼저 생각해 보기</b>가로가 √2 m이면 정사각형을 몇 개 늘어놓아야 할까?</summary>
+    <p>아무리 잘게 나눈 정사각형을 써도 √2에 딱 맞게 늘어놓을 수 없어요. √2는 분수로 쓸 수 없는 수이기 때문이에요. 그래서 세 번째 단계에서는 ‘세기’ 대신 <b>양쪽에서 조이기</b>를 써요. 아래 ‘무리수’를 눌러 보세요.</p>
+  </details>
+  <div class="presets" id="pre1"></div>
+  <div id="g1a" class="two">
+    <div class="slider"><label for="r1m"><span>가로 m</span><b id="l1m"></b></label><input type="range" id="r1m" min="1" max="8" step="1" value="6"></div>
+    <div class="slider"><label for="r1n"><span>세로 n</span><b id="l1n"></b></label><input type="range" id="r1n" min="1" max="6" step="1" value="4"></div>
+  </div>
+  <div id="g1b" class="two">
+    <div class="slider"><label for="r1p"><span>가로 조각 수 p</span><b id="l1p"></b></label><input type="range" id="r1p" min="1" max="9" step="1" value="5"></div>
+    <div class="slider"><label for="r1r"><span>세로 조각 수 r</span><b id="l1r"></b></label><input type="range" id="r1r" min="1" max="7" step="1" value="4"></div>
+    <div class="slider"><label for="r1d"><span>1 m를 몇 등분? d</span><b id="l1d"></b></label><input type="range" id="r1d" min="2" max="5" step="1" value="3"></div>
+  </div>
+  <div id="g1c">
+    <div class="slider"><label for="r1k"><span>√2를 소수 몇째 자리까지?</span><b id="l1k"></b></label><input type="range" id="r1k" min="0" max="7" step="1" value="1"></div>
+  </div>
+  <canvas id="c1" role="img" aria-label="직사각형을 작은 정사각형으로 나눈 그림"></canvas>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+  <div class="key"><b>세 단계 (228쪽)</b>: ① 자연수는 정사각형을 <b>센다</b>. ② 분수는 닮은꼴로 키워 자연수 직사각형으로 <b>바꾼다</b>. ③ 무리수는 분수로 다가가는 <b>극한</b>을 생각한다. 셋 다 답은 가로 × 세로예요.</div>
+</section>
+<div class="navrow"><span></span><button data-go="poly">다음: 꺾은선 도형 →</button></div>
+</div>
+
+<!-- ============ TAB 2 꺾은선 도형 ============ -->
+<div class="tab" id="t-poly">
+<div class="goal"><span class="tag">2 · 229–230쪽</span><span class="q">곧은 선으로 둘러싸이면 무엇이든 잴 수 있다</span>직사각형 → 삼각형 → 모든 꺾은선 도형</div>
+<section>
+  <h2>삼각형은 직사각형의 반</h2>
+  <p>꼭대기 점을 끌어 보세요. 색이 같은 두 조각은 크기가 같아요. 꼭대기가 밑변 바깥으로 나가면 어떻게 될까요?</p>
+  <canvas id="c2a" role="img" aria-label="직사각형 안의 삼각형"></canvas>
+  <div class="calc" id="calc2a"></div>
+  <div class="status" id="s2a"></div>
+</section>
+<section>
+  <h2>어떤 꺾은선 도형도 삼각형으로 쪼개진다</h2>
+  <p>점을 끌어 모양을 바꾸고, 하나씩 잘라 보세요. 모눈 한 칸의 넓이를 1로 잡았어요.</p>
+  <div class="presets" id="pre2"></div>
+    <div class="slider"><label for="r2k"><span>잘라 낸 삼각형</span><b id="l2k"></b></label><input type="range" id="r2k" min="0" max="9" step="1" value="3"></div>
+  <canvas id="c2b" role="img" aria-label="꺾은선 도형을 삼각형으로 분할한 그림"></canvas>
+  <div class="calc" id="calc2b"></div>
+  <div class="status" id="s2b"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>꼭짓점이 n개면 삼각형은 몇 개일까?</summary>
+    <p>삼각형 하나를 잘라 낼 때마다 꼭짓점이 하나씩 줄어요. 꼭짓점이 3개 남으면 그 자체가 마지막 삼각형이니, 모두 <b>n − 2개</b>예요. 움푹 들어간 도형도 똑같아요(책 밖 보충).</p>
+  </details>
+  <div class="key">꺾은선으로 둘러싸인 도형은 <b>넓이를 정확히 계산할 수 있는 도형</b>이에요. 다음 탭부터는 이 ‘아는 도형’으로 ‘모르는 도형’을 공략해요.</div>
+</section>
+<div class="navrow"><button data-go="rect">← 이전</button><button data-go="curve">다음: 2부 끼워 조이기 →</button></div>
+</div>
+
+<!-- ============ TAB 3 끼워 조이기 ============ -->
+<div class="tab" id="t-curve">
+<div class="goal"><span class="tag">3 · 230–233쪽</span><span class="q">모르는 넓이를 안과 밖에서 끼운다</span>어림이 아니라 ‘보증’이 되는 이유</div>
+<section>
+  <h2>안쪽 도형 B, 바깥쪽 도형 C</h2>
+  <p>곡선 도형 A의 넓이는 몰라요. 하지만 A 안에 그린 꺾은선 도형 B와, A를 둘러싼 꺾은선 도형 C의 넓이는 2탭의 방법으로 계산할 수 있어요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>꺾은선 하나로 곡선을 대충 따라 그려도 넓이가 비슷하게 나와요. 그런데 왜 굳이 두 개나 그릴까?</div>
+  <div class="presets" id="pre3"></div>
+    <div class="slider"><label for="r3k"><span>단계 n</span><b id="l3k"></b></label><input type="range" id="r3k" min="1" max="6" step="1" value="1"></div>
+  <canvas id="c3" role="img" aria-label="곡선 도형 A와 안쪽 도형 B, 바깥쪽 도형 C"></canvas>
+  <div class="legend"><span><i style="background:#1f2328"></i>도형 A (곡선)</span><span><i style="background:#2f5d9e"></i>도형 B (안쪽)</span><span><i style="background:#c4572b"></i>도형 C (바깥쪽)</span></div>
+  <canvas id="c3b" role="img" aria-label="B와 C의 넓이 사이 간격이 좁아지는 그림"></canvas>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+</section>
+<section>
+  <h2>모르는 값에 가까워진다는 걸 어떻게 보증할까</h2>
+  <p>A의 넓이를 모르는데 ‘A에 가까워진다’고 말할 수 있을까요? 아르키메데스의 답을 한 단계씩 봐요.</p>
+  <div class="sdots" id="dots3"></div>
+  <div class="lockflow" id="flow3"></div>
+  <div class="navrow"><button id="b3prev">← 이전 단계</button><button class="primary" id="b3next">다음 단계 →</button></div>
+  <div class="key"><b>아르키메데스의 구적법 (232–233쪽)</b>: 넓이(B<sub>n</sub>) ≤ 넓이(A) ≤ 넓이(C<sub>n</sub>)이고, 넓이(C<sub>n</sub>) − 넓이(B<sub>n</sub>)이 0에 가까워지면, 양쪽이 만나는 값이 A의 넓이예요.</div>
+  <div class="note">아르키메데스는 이 방법을 기원전 4세기의 에우독소스가 제안했다고 했어요. 그래서 ‘에우독소스의 실진법’이라고도 불러요(233쪽).</div>
+</section>
+<div class="navrow"><button data-go="poly">← 이전</button><button data-go="circle">다음: 원의 넓이 →</button></div>
+</div>
+
+<!-- ============ TAB 4 원 ============ -->
+<div class="tab" id="t-circle">
+<div class="goal"><span class="tag">4 · 233–234쪽</span><span class="q">정사각형에서 시작해 변을 두 배씩</span>오차가 매번 반 이하로 줄어드는 것을 확인해요.</div>
+<section>
+  <h2>원을 정다각형으로 조이기</h2>
+  <p>반지름이 1인 원이에요. n단계에서는 정2<sup>n+1</sup>각형을 써요. n = 1이면 정사각형, n = 2면 정팔각형이에요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>변의 수를 두 배로 늘리면 오차는 몇 배로 줄어들까?</div>
+    <div class="slider"><label for="r4n"><span>단계 n</span><b id="l4n"></b></label><input type="range" id="r4n" min="1" max="8" step="1" value="1"></div>
+  <canvas id="c4" role="img" aria-label="원에 내접하고 외접하는 정다각형"></canvas>
+  <div class="calc" id="calc4"></div>
+  <h3>단계별 기록</h3>
+  <div class="tw"><table><thead><tr><th>n</th><th>변의 수</th><th>B<sub>n</sub></th><th>C<sub>n</sub></th><th>오차</th><th>배율</th></tr></thead><tbody id="tb4"></tbody></table></div>
+  <div class="status" id="s4"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>책은 ‘반 이하’라는데 왜 4분의 1쯤일까? (책 밖 보충)</summary>
+    <p>한 조각의 중심각의 반을 θ라 하면(정N각형에서 θ = <span class="frac"><span>180°</span><span>N</span></span>) 두 넓이는 이래요.</p>
+    <div class="calc"><div class="row">B = N sin θ cos θ, &nbsp;C = N tan θ</div><div class="row">C − B = N tan θ (1 − cos<sup>2</sup>θ) = <span class="hi">C × sin<sup>2</sup>θ</span></div></div>
+    <p>변을 두 배로 늘리면 θ가 반이 되고, 작은 각에서 sin θ도 거의 반이 돼요. 제곱하니 약 <span class="frac"><span>1</span><span>4</span></span>이에요. 정사각형에서 정팔각형으로 갈 때도 0.243배라 ‘반 이하’는 처음부터 넉넉히 성립해요.</p>
+  </details>
+</section>
+<section>
+  <h2>오차를 주문하기</h2>
+  <p>“오차를 이만큼 이하로 해 줘”라고 하면 언제나 맞춰 줄 수 있어요. 이것이 ‘극한에서 0이 된다’의 뜻이에요.</p>
+    <div class="slider"><label for="r4e"><span>허용 오차</span><b id="l4e"></b></label><input type="range" id="r4e" min="1" max="10" step="1" value="3"></div>
+  <div class="calc" id="calc4e"></div>
+  <div class="key">B<sub>n</sub>과 C<sub>n</sub>이 만나는 값이 원의 넓이예요. 반지름이 1이면 3.14159…, 곧 <b>π</b>예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>πr<sup>2</sup>은 어디서 나올까? (책 밖 보충)</summary>
+    <p>바깥쪽 C<sub>n</sub>은 높이가 모두 반지름 r인 삼각형들이에요. 밑변을 다 더하면 다각형의 둘레가 돼요.</p>
+    <div class="calc"><div class="row">C<sub>n</sub> = <span class="frac"><span>1</span><span>2</span></span> × (C<sub>n</sub>의 둘레) × r</div><div class="row"><span class="lbl">극한에서</span><span class="frac"><span>1</span><span>2</span></span> × 2πr × r = <span class="hi">πr<sup>2</sup></span></div></div>
+  </details>
+</section>
+<div class="navrow"><button data-go="curve">← 이전</button><button data-go="graph">다음: 3부 그래프 아래 →</button></div>
+</div>
+
+<!-- ============ TAB 5 그래프 아래 ============ -->
+<div class="tab" id="t-graph">
+<div class="goal"><span class="tag">5 · 234–237쪽</span><span class="q">오차를 한 줄로 쌓으면 직사각형 하나</span>구적법이 적분이 되는 순간</div>
+<section>
+  <h2>곡선 y = f(x) 아래의 넓이</h2>
+  <p>구간 a ≤ x ≤ b를 n등분하고, 안쪽 직사각형 B<sub>n</sub>과 바깥쪽 직사각형 C<sub>n</sub>으로 끼워요. 주황색이 둘의 차이, 곧 오차예요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>계단처럼 흩어진 주황색 조각을 왼쪽으로 밀어 한 줄로 쌓으면 높이는 얼마가 될까?</div>
+  <div class="presets" id="pre5"></div>
+    <div class="slider"><label for="r5n"><span>나누는 개수 n</span><b id="l5n"></b></label><input type="range" id="r5n" min="1" max="40" step="1" value="4"></div>
+    <div class="slider"><label for="r5t"><span>주황색 조각 밀기</span><b id="l5t"></b></label><input type="range" id="r5t" min="0" max="1" step="0.01" value="0"></div>
+  <div class="controls"><button class="primary" id="b5play">쌓아 보기</button></div>
+  <canvas id="c5" role="img" aria-label="그래프 아래 넓이를 직사각형으로 끼운 그림"></canvas>
+  <div class="legend"><span><i style="background:#c9d6e8"></i>B<sub>n</sub> (안쪽)</span><span><i style="background:#e9b9a5"></i>C<sub>n</sub> − B<sub>n</sub> (오차)</span></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <div class="key"><b>오차 공식 (237쪽)</b>: 넓이(C<sub>n</sub>) − 넓이(B<sub>n</sub>) = (f(b) − f(a)) × ε, &nbsp;ε = <span class="frac"><span>b − a</span><span>n</span></span>. 높이는 그대로인데 폭 ε만 0으로 줄어드니 오차도 0이 돼요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 ‘단조롭게 증가’한다고 가정했을까?</summary>
+    <p>계속 올라가기만 하면 각 칸에서 가장 낮은 곳은 왼쪽 끝, 가장 높은 곳은 오른쪽 끝이에요. 그래서 조각들이 겹치지 않고 f(a)에서 f(b)까지 딱 이어 쌓여요. 오르내리는 곡선은 오르는 구간과 내리는 구간으로 나눠서 따로 하면 돼요(235쪽). 위에서 ‘산 모양’을 골라 보세요.</p>
+  </details>
+</section>
+<section>
+  <h2>조합하면 닫힌 도형도 된다</h2>
+  <p>그래프 아래 넓이를 구할 줄 알면, 빼기만으로 곡선에 둘러싸인 도형의 넓이도 구할 수 있어요.</p>
+  <div class="presets" id="pre5b"></div>
+  <canvas id="c5b" role="img" aria-label="위 곡선 아래 넓이에서 아래 곡선 아래 넓이를 뺀 그림"></canvas>
+  <div class="status" id="s5b"></div>
+</section>
+<div class="navrow"><button data-go="circle">← 이전</button><button data-go="symbol">다음: 기호 ∫ 읽기 →</button></div>
+</div>
+
+<!-- ============ TAB 6 기호 ============ -->
+<div class="tab" id="t-symbol">
+<div class="goal"><span class="tag">6 · 237–238쪽</span><span class="q">∫ f(x) dx는 그림을 그대로 적은 문장</span>라이프니츠의 기호를 하나씩 눌러 읽어요.</div>
+<section>
+  <h2>기호를 눌러 보세요</h2>
+  <div class="integ" id="ig6">
+    <button data-k="0" aria-label="인테그랄 기호" class="big">∫</button><button data-k="1" aria-label="구간 a부터 b" class="lim"><span>b</span><span>a</span></button><button data-k="2">f(x)</button><button data-k="3">dx</button>
+  </div>
+  <canvas id="c6" role="img" aria-label="적분 기호의 각 부분이 가리키는 그림"></canvas>
+  <div class="status" id="s6"></div>
+    <div class="slider"><label for="r6n"><span>직사각형 개수</span><b id="l6n"></b></label><input type="range" id="r6n" min="4" max="60" step="1" value="8"></div>
+  <div class="key"><b>통째로 읽으면 (237쪽)</b>: 높이가 f(x), 밑변이 dx인 직사각형을 x = a부터 b까지 나란히 세워 그 넓이를 모두 더한다.</div>
+  <div class="note">책은 ∫를 sum의 S, d를 difference의 머리글자로 설명해요. 라이프니츠가 실제로 쓴 말은 라틴어 <i>summa</i>(합)와 <i>differentia</i>(차)예요(책 밖 보충).</div>
+</section>
+<section>
+  <h2>적분에도 종류가 있다</h2>
+  <p>지금까지의 적분은 19세기 독일 수학자 리만의 정의를 따른 <b>리만 적분</b>이에요(237–238쪽).</p>
+  <div class="tw"><table>
+    <thead><tr><th>이름</th><th>생각</th><th>어울리는 곳</th></tr></thead>
+    <tbody>
+      <tr><td>리만</td><td class="l">x축을 잘게 나눠 세로로 세운다</td><td class="l">고등학교에서 배우는 함수</td></tr>
+      <tr><td>르베그</td><td class="l">값(높이)이 비슷한 곳끼리 모아서 센다</td><td class="l">리만으로 안 되는 들쭉날쭉한 함수, 확률론</td></tr>
+      <tr><td>이토</td><td class="l">제멋대로 흔들리는 값을 따라가며 더한다</td><td class="l">주가, 스톡옵션 가격</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">이토 적분은 왜 따로 필요할까요? 주가처럼 흔들리는 곡선에서는 5탭의 ‘조이기’가 통하지 않기 때문이에요. 9탭 심화에서 직접 확인해요. <button class="lnk" data-go="ito">9탭 이토 적분으로 →</button></div>
+</section>
+<div class="navrow"><button data-go="graph">← 이전</button><button data-go="linear">다음: x와 x² →</button></div>
+</div>
+
+<!-- ============ TAB 7 x, x² ============ -->
+<div class="tab" id="t-linear">
+<div class="goal"><span class="tag">7 · 238–241쪽</span><span class="q">적분을 ‘수열의 합’으로 바꿔 계산한다</span>y = x에서 확인하고, y = x²으로 나아가요.</div>
+<section>
+  <h2>먼저 필요한 도구: 1 + 2 + ⋯ + n</h2>
+  <p>같은 계단을 하나 더 만들어 뒤집어 붙여 보세요. 피타고라스 시대부터 알려진 방법이에요(239쪽).</p>
+  <div class="two">
+    <div class="slider"><label for="r7m"><span>n</span><b id="l7m"></b></label><input type="range" id="r7m" min="1" max="12" step="1" value="6"></div>
+    <div class="slider"><label for="r7t"><span>뒤집어 붙이기</span><b id="l7t"></b></label><input type="range" id="r7t" min="0" max="1" step="0.01" value="0"></div>
+  </div>
+  <canvas id="c7a" role="img" aria-label="계단 두 개를 붙여 만든 직사각형"></canvas>
+  <div class="calc" id="calc7a"></div>
+</section>
+<section>
+  <h2>y = x를 0부터 a까지</h2>
+  <p>답은 이미 알아요. 밑변 a, 높이 a인 직각삼각형이니 <span class="frac"><span>a<sup>2</sup></span><span>2</span></span>이에요. 구적법도 같은 답을 내는지 시험해 봐요. y = x²도 똑같은 순서로 할 수 있어요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>n = 10일 때 바깥쪽 계단은 진짜 넓이보다 몇 % 클까?</div>
+  <div class="presets" id="pre7"></div>
+  <div class="two">
+    <div class="slider"><label for="r7a"><span>끝점 a</span><b id="l7a"></b></label><input type="range" id="r7a" min="1" max="4" step="0.5" value="2"></div>
+    <div class="slider"><label for="r7n"><span>나누는 개수 n</span><b id="l7n"></b></label><input type="range" id="r7n" min="1" max="100" step="1" value="4"></div>
+  </div>
+  <canvas id="c7" role="img" aria-label="바깥쪽 직사각형으로 덮은 그래프"></canvas>
+  <div class="calc" id="calc7"></div>
+  <div class="status" id="s7"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>1<sup>2</sup> + 2<sup>2</sup> + ⋯ + n<sup>2</sup>의 공식은 어떻게 나올까? (책 밖 보충)</summary>
+    <p>(m + 1)<sup>3</sup> − m<sup>3</sup> = 3m<sup>2</sup> + 3m + 1을 m = 1부터 n까지 더해요. 왼쪽은 도미노처럼 지워져요.</p>
+    <div class="calc"><div class="row">(n + 1)<sup>3</sup> − 1 = 3S<sub>2</sub> + 3 × <span class="frac"><span>n(n + 1)</span><span>2</span></span> + n</div><div class="row"><span class="lbl">정리하면</span>S<sub>2</sub> = <span class="frac"><span>1</span><span>3</span></span>n<sup>3</sup> + <span class="frac"><span>1</span><span>2</span></span>n<sup>2</sup> + <span class="frac"><span>1</span><span>6</span></span>n</div><div class="row"><span class="lbl">n = 3</span>9 + 4.5 + 0.5 = <span class="okc">14</span> = 1 + 4 + 9</div></div>
+  </details>
+  <div class="key"><span class="frac"><span>a<sup>2</sup></span><span>2</span></span>의 2, <span class="frac"><span>a<sup>3</sup></span><span>3</span></span>의 3은 합 공식의 <b>맨 앞 계수</b>에서 와요. 나머지 항은 n으로 나뉘어 극한에서 사라져요. 이차함수의 적분은 아르키메데스가 기원전 3세기에 이미 찾아냈어요(240쪽).</div>
+</section>
+<div class="navrow"><button data-go="symbol">← 이전</button><button data-go="fermat">다음: 페르마와 xᵏ →</button></div>
+</div>
+
+<!-- ============ TAB 8 페르마 ============ -->
+<div class="tab" id="t-fermat">
+<div class="goal"><span class="tag">8 · 241쪽</span><span class="q">정확한 공식이 없어도 끼우면 된다</span>페르마가 1636년 편지에 쓴 부등식</div>
+<section>
+  <h2>거듭제곱의 합을 끼우는 부등식</h2>
+  <p>y = x<sup>k</sup>을 적분하려면 1<sup>k</sup> + 2<sup>k</sup> + ⋯ + n<sup>k</sup>이 필요해요. 페르마는 이 합을 정확히 구하는 대신 양쪽에서 끼웠어요. 3탭과 같은 생각이에요.</p>
+  <div class="calc big"><div class="row"><span class="frac"><span>n<sup>k+1</sup></span><span>k + 1</span></span> &lt; 1<sup>k</sup> + 2<sup>k</sup> + ⋯ + n<sup>k</sup> &lt; <span class="frac"><span>(n + 1)<sup>k+1</sup></span><span>k + 1</span></span></div></div>
+  <div class="two">
+    <div class="slider"><label for="r8k"><span>지수 k</span><b id="l8k"></b></label><input type="range" id="r8k" min="1" max="8" step="1" value="3"></div>
+    <div class="slider"><label for="r8n"><span>나누는 개수 n</span><b id="l8n"></b></label><input type="range" id="r8n" min="1" max="200" step="1" value="5"></div>
+  </div>
+  <canvas id="c8" role="img" aria-label="구간 0부터 1까지의 적분값이 끼이는 그림"></canvas>
+  <div class="calc" id="calc8"></div>
+  <div class="status" id="s8"></div>
+  <div class="note"><b>책의 오식으로 보여요.</b> 241쪽에는 오른쪽 분자가 (n + 1)<sup>k</sup>으로 인쇄돼 있는데, 그러면 부등식이 성립하지 않아요. k = 2, n = 10이면 합은 385인데 <span class="frac"><span>11<sup>2</sup></span><span>3</span></span> ≈ 40.3이에요. 지수를 k + 1로 고치면 <span class="frac"><span>11<sup>3</sup></span><span>3</span></span> ≈ 443.7로 맞아요. 이 자료는 고친 식을 써요.</div>
+</section>
+<section>
+  <h2>적분 없이 부등식 증명하기 (책 밖 보충)</h2>
+  <p>적분으로 증명하면 돌고 도는 셈이니, 차를 이용해요.</p>
+  <div class="sdots" id="dots8"></div>
+  <div class="lockflow" id="flow8"></div>
+  <div class="navrow"><button id="b8prev">← 이전 단계</button><button class="primary" id="b8next">다음 단계 →</button></div>
+</section>
+<section>
+  <h2>정확한 공식을 찾은 두 사람</h2>
+  <p>거듭제곱의 합 공식을 나란히 놓으면 맨 앞 계수가 눈에 들어와요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>k</th><th>1<sup>k</sup> + 2<sup>k</sup> + ⋯ + n<sup>k</sup></th><th>적분 계수</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="l"><b class="hi"><span class="frac"><span>1</span><span>2</span></span>n<sup>2</sup></b> + <span class="frac"><span>1</span><span>2</span></span>n</td><td><span class="frac"><span>1</span><span>2</span></span></td></tr>
+      <tr><td>2</td><td class="l"><b class="hi"><span class="frac"><span>1</span><span>3</span></span>n<sup>3</sup></b> + <span class="frac"><span>1</span><span>2</span></span>n<sup>2</sup> + <span class="frac"><span>1</span><span>6</span></span>n</td><td><span class="frac"><span>1</span><span>3</span></span></td></tr>
+      <tr><td>3</td><td class="l"><b class="hi"><span class="frac"><span>1</span><span>4</span></span>n<sup>4</sup></b> + <span class="frac"><span>1</span><span>2</span></span>n<sup>3</sup> + <span class="frac"><span>1</span><span>4</span></span>n<sup>2</sup></td><td><span class="frac"><span>1</span><span>4</span></span></td></tr>
+      <tr><td>4</td><td class="l"><b class="hi"><span class="frac"><span>1</span><span>5</span></span>n<sup>5</sup></b> + <span class="frac"><span>1</span><span>2</span></span>n<sup>4</sup> + <span class="frac"><span>1</span><span>3</span></span>n<sup>3</sup> − <span class="frac"><span>1</span><span>30</span></span>n</td><td><span class="frac"><span>1</span><span>5</span></span></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="tl">
+    <li><b>기원전 4세기</b>에우독소스, 실진법을 제안</li>
+    <li><b>기원전 3세기</b>아르키메데스, 원과 이차함수의 넓이를 계산</li>
+    <li><b>1636</b>페르마, 부등식으로 x<sup>k</sup>을 적분할 수 있다고 편지에 씀</li>
+    <li><b>1712</b>세키 다카카즈의 합 공식이 사후에 『괄요산법』으로 나옴</li>
+    <li><b>1713</b>바로 다음 해, 야코프 베르누이의 유고에도 같은 공식이 실림</li>
+  </ul>
+</section>
+<div class="navrow"><button data-go="linear">← 이전</button><button data-go="ito">다음: 심화 이토 적분 →</button></div>
+</div>
+
+<!-- ============ TAB 9 이토 적분 (심화) ============ -->
+<div class="tab" id="t-ito">
+<div class="goal"><span class="tag">9 · 심화 · 238쪽에서 더 나아가기</span><span class="q">잘게 나눠도 사라지지 않는 오차가 있다면?</span>왼쪽 합과 오른쪽 합의 뜻부터 천천히 시작해요. 이 탭은 대부분 책 밖 보충이에요.</div>
+<section>
+  <h2>1. 왼쪽 합, 오른쪽 합이 뭐예요?</h2>
+  <p>적분은 <b>(높이) × (밑변)을 모두 더한 것</b>이었어요. 그런데 한 칸 안에서도 곡선의 높이가 변해요. 그러면 직사각형의 높이를 어디서 잴까요?</p>
+  <div class="lr"><div class="l"><b>왼쪽 합</b>칸이 <b>시작할 때</b>의 높이를 써요</div><div class="r"><b>오른쪽 합</b>칸이 <b>끝날 때</b>의 높이를 써요</div></div>
+  <p>곡선 y = x²을 0부터 2까지 재 볼게요. 두 버튼을 번갈아 누르며 점의 위치를 보세요.</p>
+  <div class="presets" id="pre9a"></div>
+    <div class="slider"><label for="r9n"><span>나누는 개수</span><b id="l9n"></b></label><input type="range" id="r9n" min="1" max="40" step="1" value="4"></div>
+  <canvas id="c9a" role="img" aria-label="칸의 왼쪽 끝 또는 오른쪽 끝에서 높이를 잰 직사각형"></canvas>
+  <div class="calc" id="calc9a"></div>
+  <div class="status" id="s9a"></div>
+  <div class="note">오르는 곡선이라면 왼쪽 합은 5탭의 안쪽 B<sub>n</sub>, 오른쪽 합은 바깥쪽 C<sub>n</sub>과 같아요. 새로운 것이 아니라 <b>높이를 재는 자리에 붙인 이름</b>이에요.</div>
+</section>
+<section>
+  <h2>2. 주식으로 바꿔 읽기</h2>
+  <p>매일 동전을 던져 1씩 오르내리는 주식이 있어요. 처음 가격에서 얼마나 움직였는지를 <b>W</b>라 할게요(처음엔 0). 규칙은 하나, <b>W만큼의 주식을 갖는다</b>예요. 그러면 하루의 손익은 이렇게 돼요.</p>
+  <div class="calc big"><div class="row">손익 = (가진 주식 수) × (주가 변화)</div></div>
+  <p>높이가 ‘주식 수’, 밑변이 ‘주가 변화’인 직사각형이에요. 그런데 주식 수를 <b>아침의 W</b>로 정할까요, <b>저녁의 W</b>로 정할까요?</p>
+  <div class="lr"><div class="l"><b>왼쪽 합</b>아침에 정한다. 오늘 결과를 <b>모르고</b> 산다</div><div class="r"><b>오른쪽 합</b>저녁에 정한다. 결과를 <b>보고 나서</b> 샀다고 우긴다</div></div>
+  <p><b>주가 변화</b> 줄의 +1, −1을 눌러 바꿔 보세요. 그림에서 파란 점이 아침, 주황 점이 저녁이에요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>맨 아랫줄 ‘차이’의 합은 어떤 동전이 나와야 달라질까?</div>
+  <canvas id="c9w" role="img" aria-label="나흘 동안의 주가 경로"></canvas>
+  <div class="tw"><table id="tb9"></table></div>
+  <div class="status" id="s9w"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 하루의 차이가 늘 1일까?</summary>
+    <p>저녁 주가는 아침 주가에 오늘 변화를 더한 값이에요. 그래서 저녁 주식 수는 아침보다 딱 ‘변화’만큼 많아요.</p>
+    <div class="calc"><div class="row"><span class="lbl">하루 차이</span>(저녁 − 아침) × 변화 = 변화 × 변화 = <span class="hi">(변화)<sup>2</sup></span></div><div class="row"><span class="lbl">오른 날</span>(+1)<sup>2</sup> = 1</div><div class="row"><span class="lbl">내린 날</span>(−1)<sup>2</sup> = 1</div></div>
+    <p>변화가 플러스든 마이너스든 제곱하면 양수예요. 그래서 서로 지워지지 않고 차곡차곡 쌓여요.</p>
+  </details>
+  <div class="key"><b>여기까지의 결론</b>: (오른쪽 합) − (왼쪽 합) = <b>변화의 제곱을 모두 더한 것</b>. 주식 수가 음수면 ‘내리면 버는 쪽’에 건 것으로 읽으면 돼요.</div>
+</section>
+<section>
+  <h2>3. 제곱의 합은 사라질까, 남을까</h2>
+  <p>이제 1초를 점점 잘게 나눠요. 한 칸의 변화를 한 변으로 하는 <b>작은 정사각형</b>을 그리면, 그 넓이가 (변화)²이에요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>칸이 많아지면 정사각형은 작아지지만 개수는 늘어요. 넓이를 다 더하면 어떻게 될까?</div>
+    <div class="slider"><label for="r9m"><span>1초를 나눈 칸 수</span><b id="l9m"></b></label><input type="range" id="r9m" min="2" max="20" step="1" value="2"></div>
+  <canvas id="c9m" role="img" aria-label="변화의 제곱을 정사각형 넓이로 그려 비교한 그림"></canvas>
+  <div class="tw"><table><thead><tr><th></th><th>얌전한 곡선</th><th>주가 같은 곡선</th></tr></thead><tbody id="tb9m"></tbody></table></div>
+  <div class="status" id="s9m"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>주가 같은 곡선은 왜 0.25초에 0.5나 움직일까?</summary>
+    <p>0.25초마다 0.25씩만 움직인다면, 오르내림이 서로 지워져서 잘게 나눌수록 거의 움직이지 않는 곡선이 돼요. 흔들림이 살아 있으려면 <b>분산</b>이 유지되어야 해요.</p>
+    <div class="calc"><div class="row"><span class="lbl">분산의 합</span>4칸 × (한 걸음)<sup>2</sup> = 1</div><div class="row"><span class="lbl">그래서</span>(한 걸음)<sup>2</sup> = 0.25 &nbsp;→&nbsp; 한 걸음 = <span class="hi">0.5</span></div><div class="row"><span class="lbl">일반적으로</span>(한 걸음)<sup>2</sup> = 시간 간격 Δt &nbsp;→&nbsp; 한 걸음 = √Δt</div></div>
+    <p>이렇게 움직이는 곡선을 <b>브라운 운동</b>이라고 해요.</p>
+  </details>
+  <div class="key">얌전한 곡선에서는 (dx)<sup>2</sup>을 <b>무시</b>해도 돼요. 주가 같은 곡선에서는 (dW)<sup>2</sup>이 <b>dt로 남아요</b>. 이 차이가 이토 적분의 핵심이에요.</div>
+</section>
+<section>
+  <h2>4. 진짜 무작위로 확인하기</h2>
+  <p>실제 브라운 운동은 걸음의 크기도 제각각이에요. 그래도 제곱의 합이 1로 모이는지 실험해 봐요.</p>
+  <div class="presets" id="pre9"></div>
+    <div class="slider"><label for="r9k"><span>1초를 나눈 칸 수</span><b id="l9k"></b></label><input type="range" id="r9k" min="2" max="12" step="1" value="4"></div>
+  <canvas id="c9" role="img" aria-label="곡선의 경로와 변화의 제곱의 합"></canvas>
+  <div class="calc" id="calc9"></div>
+  <div class="status" id="s9"></div>
+  <div class="note"><b>헷갈리기 쉬운 세 가지</b><br>· 걸음 <b>하나</b>의 제곱은 Δt와 다를 수 있어요. 0.25초 동안 0.3만 움직이면 제곱은 0.09예요.<br>· 여러 번 반복한 제곱의 <b>평균</b>이 Δt예요.<br>· 잘게 나눠 모두 <b>더하면</b> 들쭉날쭉함이 서로 메워져서 전체 시간에 가까워져요. 큰 수의 법칙과 같은 생각이에요.</div>
+</section>
+<section>
+  <h2>5. 그래서 왼쪽 합으로 약속한다</h2>
+  <p>잘게 나눠도 두 합이 다르니, 어느 쪽을 쓸지 정해야 해요. 2번의 나흘짜리 주식에서 동전이 나올 수 있는 16가지를 모두 세어 봤어요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>나흘 뒤 주가</th><th>경우의 수</th><th>왼쪽 합</th><th>오른쪽 합</th></tr></thead>
+    <tbody>
+      <tr><td>+4 또는 −4</td><td>2가지</td><td>+6</td><td>+10</td></tr>
+      <tr><td>+2 또는 −2</td><td>8가지</td><td>0</td><td>+4</td></tr>
+      <tr><td>0</td><td>6가지</td><td>−2</td><td>+2</td></tr>
+      <tr class="now"><td>평균</td><td>16가지</td><td>0</td><td>+4</td></tr>
+    </tbody>
+  </table></div>
+  <p>오른쪽 합은 어떤 동전이 나와도 돈을 벌어요. 결과를 보고 샀으니 당연해요. 왼쪽 합은 벌 때도 잃을 때도 있고 평균이 0, 공정한 게임이에요.</p>
+  <div class="key"><b>이토 적분</b> = 주가 같은 곡선에서 <b>왼쪽 합</b>의 극한. 높이를 칸이 시작할 때 정하는 것은 ‘미래는 모른다’는 뜻이에요.</div>
+</section>
+<section>
+  <h2>6. 답을 식으로 구하기</h2>
+  <p>7탭에서 0부터 a까지 x의 적분은 <span class="frac"><span>a<sup>2</sup></span><span>2</span></span>이었어요. x를 W로 바꾸면 답이 조금 달라져요. 필요한 것은 곱셈 공식뿐이에요.</p>
+  <div class="sdots" id="dots9"></div>
+  <div class="lockflow" id="flow9"></div>
+  <div class="navrow"><button id="b9prev">← 이전 단계</button><button class="primary" id="b9next">다음 단계 →</button></div>
+</section>
+<div class="navrow"><button data-go="fermat">← 이전</button><button data-go="finance">다음: 금융 수학 →</button></div>
+</div>
+
+<!-- ============ TAB 10 금융 수학 (심화) ============ -->
+<div class="tab" id="t-finance">
+<div class="goal"><span class="tag">10 · 심화 · 금융 수학</span><span class="q">흔들림에도 값이 있다</span>9탭의 (dW)<sup>2</sup> = dt가 주식과 옵션에서 하는 일</div>
+<section>
+  <h2>1. 흔들림은 공짜가 아니다</h2>
+  <p>주가가 σ만큼 올랐다가 σ만큼 내리면 제자리일까요?</p>
+    <div class="slider"><label for="r9s"><span>흔들림 σ</span><b id="l9s"></b></label><input type="range" id="r9s" min="5" max="60" step="5" value="20"></div>
+  <div class="calc" id="calc9s"></div>
+  <div class="note">한 걸음마다 약 <span class="frac"><span>σ<sup>2</sup></span><span>2</span></span>씩 깎여요. 9탭 6번에서 나온 −<span class="frac"><span>T</span><span>2</span></span>와 같은 뿌리예요. 주가 모형에서 평균 성장률 μ의 주식이 실제로는 μ − <span class="frac"><span>σ<sup>2</sup></span><span>2</span></span>의 속도로 자라는 것도 이 때문이에요.</div>
+</section>
+<section>
+  <h2>2. 옵션 가격 정하기</h2>
+  <p>지금 100인 주식이 내일 오르거나 내려요. ‘내일 이 주식을 100에 살 수 있는 권리’(콜옵션)는 오늘 얼마여야 할까요? 이자는 없다고 할게요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>오를 확률이 90%라면 옵션은 더 비싸야 할까?</div>
+  <div class="two">
+    <div class="slider"><label for="r9u"><span>오르는 폭 U</span><b id="l9u"></b></label><input type="range" id="r9u" min="5" max="50" step="5" value="20"></div>
+    <div class="slider"><label for="r9d"><span>내리는 폭 D</span><b id="l9d"></b></label><input type="range" id="r9d" min="5" max="50" step="5" value="20"></div>
+  </div>
+  <div class="calc" id="calc9o"></div>
+  <div class="status" id="s9o"></div>
+  <div class="key">이 한 걸음을 아주 잘게, 아주 많이 이어 붙인 극한이 이토 적분이고, 거기서 나온 것이 <b>블랙·숄즈 공식</b>(1973)이에요. 책에서 이토 기요시를 ‘월스트리트에서 가장 유명한 일본인’이라고 부른 이유예요(238쪽).</div>
+</section>
+<section>
+  <h2>3. 심화활동으로 이어 가기</h2>
+  <div class="tw"><table>
+    <thead><tr><th>탐구 질문</th><th>해 볼 일</th><th>연결</th></tr></thead>
+    <tbody>
+      <tr><td class="l">동전만으로 주가를 흉내 낼 수 있을까?</td><td class="l">걸음 ±√Δt로 경로 여러 개를 만들고 마지막 위치의 분포 보기</td><td class="l">이항분포, 정규분포</td></tr>
+      <tr><td class="l">실제 주가의 흔들림은 얼마나 클까?</td><td class="l">일별 종가로 로그수익률의 제곱을 더해 두 종목, 두 시기 비교하기</td><td class="l">로그, 분산</td></tr>
+      <tr><td class="l">‘이기는 규칙’을 만들 수 있을까?</td><td class="l">어제까지의 정보만 쓰는 규칙을 짜서 많이 반복하고 평균 손익 보기</td><td class="l">기댓값, 표본평균</td></tr>
+      <tr><td class="l">두 걸음짜리 옵션의 가격은?</td><td class="l">2번의 계산을 마지막 날부터 거꾸로 두 번 하기</td><td class="l">경제 수학, 연립방정식</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">고등학생은 유한 번 던지는 동전 모형까지 정확히 계산할 수 있어요. 극한으로 넘어가는 엄밀한 증명은 대학 과정이에요. 동전 모형은 실제 주가를 단순하게 만든 것이라, 급락처럼 드물고 큰 움직임은 잘 담지 못해요. 그 차이를 찾는 것도 좋은 탐구예요.</div>
+</section>
+<div class="navrow"><button data-go="ito">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 11 정리 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">11 · 정리</span><span class="q">정사각형 하나에서 ∫까지</span>개념 지도, 학교 수학, 생각해 볼 질문</div>
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>직사각형</b> · 정사각형을 센다 → 가로 × 세로</div>
+    <div class="arr">↓ 반으로 자른다</div>
+    <div class="node"><b>삼각형</b> → <b>모든 꺾은선 도형</b> · 정확히 잴 수 있는 도형</div>
+    <div class="arr">↓ 곡선 도형을 안팎에서 끼운다</div>
+    <div class="node"><b>아르키메데스의 구적법</b> · B<sub>n</sub> ≤ A ≤ C<sub>n</sub>, 차이 → 0<br><span class="small">A를 몰라도 C<sub>n</sub> − B<sub>n</sub>은 계산할 수 있다</span></div>
+    <div class="arr">↓ 도형을 ‘그래프 아래’로 바꾼다</div>
+    <div class="node"><b>적분</b> ∫ f(x) dx · 오차 = (f(b) − f(a)) × ε → 0</div>
+    <div class="arr">↓ 직사각형의 합 = 수열의 합</div>
+    <div class="node"><b>거듭제곱의 합</b> · 맨 앞 계수 <span class="frac"><span>1</span><span>k + 1</span></span>만 남는다</div>
+    <div class="arr">↓ 정확한 공식 없이도 끼우면 된다 (페르마)</div>
+    <div class="node"><b>x<sup>k</sup>의 적분</b> · 0부터 a까지 <span class="frac"><span>a<sup>k+1</sup></span><span>k + 1</span></span></div>
+    <div class="arr">↓ 심화: 차이가 0으로 가지 않는 곡선이라면?</div>
+    <div class="node"><b>이토 적분</b> · (dW)<sup>2</sup>이 dt로 남는다 → 왼쪽 합으로 약속 → 금융 수학</div>
+  </div>
+  <div class="note"><b>왜 ‘적분부터’일까?</b> 여기까지 오는 동안 미분은 한 번도 쓰지 않았어요. 적분은 ‘넓이’라는 눈에 보이는 문제에서 나왔고, 역사에서도 미분보다 먼저였어요. 교과서에서는 미분을 먼저 배우고 적분을 그 반대 과정으로 만나는 것과 순서가 달라요.</div>
+  <h3>학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">직사각형, 삼각형의 넓이</td><td class="l">다각형의 둘레와 넓이 (초등 5학년)</td></tr>
+      <tr><td class="l">원을 정다각형으로 조이기</td><td class="l">원의 넓이 (초등 6학년), 삼각비 (중3)</td></tr>
+      <tr><td class="l">B<sub>n</sub> ≤ A ≤ C<sub>n</sub>에서 극한</td><td class="l">수열의 극한의 대소 관계 (미적분)</td></tr>
+      <tr><td class="l">1 + 2 + ⋯ + n, 제곱의 합</td><td class="l">수열의 합, 수학적 귀납법 (수학Ⅰ)</td></tr>
+      <tr><td class="l">직사각형의 합의 극한</td><td class="l">정적분과 급수의 합 (미적분)</td></tr>
+      <tr><td class="l">x<sup>k</sup>의 적분, 두 곡선 사이</td><td class="l">다항함수의 정적분, 넓이 (수학Ⅱ)</td></tr>
+      <tr><td class="l">이토 적분, 옵션 가격 (심화)</td><td class="l">이항분포, 정규분포 (확률과 통계), 경제 수학</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>y = x<sup>2</sup>을 0부터 1까지 적분할 때, 오차 C<sub>n</sub> − B<sub>n</sub>을 0.001 이하로 하려면 n은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">오차 공식</span>(1 − 0) × <span class="frac"><span>1</span><span>n</span></span> ≤ <span class="frac"><span>1</span><span>1000</span></span></div><div class="row"><span class="lbl">답</span>n ≥ <span class="hi">1000</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>y = x<sup>3</sup>을 1부터 2까지 적분하면?</summary>
+    <div class="calc"><div class="row"><span class="lbl">빼기</span>(0부터 2까지) − (0부터 1까지)</div><div class="row"><span class="lbl">답</span><span class="frac"><span>2<sup>4</sup></span><span>4</span></span> − <span class="frac"><span>1<sup>4</sup></span><span>4</span></span> = 4 − <span class="frac"><span>1</span><span>4</span></span> = <span class="hi"><span class="frac"><span>15</span><span>4</span></span></span></div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>포물선 y = x<sup>2</sup>과 직선 y = 1로 둘러싸인 도형은 그 안의 삼각형보다 몇 배 클까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">도형</span>2 × 1 − 2 × <span class="frac"><span>1</span><span>3</span></span> = <span class="frac"><span>4</span><span>3</span></span></div><div class="row"><span class="lbl">삼각형</span>세 점 (−1, 1), (0, 0), (1, 1) &nbsp;→&nbsp; <span class="frac"><span>1</span><span>2</span></span> × 2 × 1 = 1</div><div class="row"><span class="lbl">답</span><span class="hi"><span class="frac"><span>4</span><span>3</span></span>배</span></div></div>
+    <p>아르키메데스가 『포물선의 구적』에서 밝힌 바로 그 비율이에요(책 밖 보충).</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>안쪽 도형 B<sub>n</sub>만 써서 넓이가 커지다가 멈추는 값을 보면 안 될까?</summary>
+    <p>B<sub>n</sub>만 보면 ‘어떤 값으로 다가간다’는 것은 알아도 그 값이 정말 A인지 알 수 없어요. 어딘가 빈틈이 끝까지 남아 있을지도 모르니까요. 바깥쪽 C<sub>n</sub>과의 차이가 0이 되어야 빈틈이 없다는 보증이 돼요.</p>
+  </details>
+  <details class="think"><summary><b>Q5</b>유리수에서 1, 무리수에서 0인 함수를 0부터 1까지 리만 방식으로 끼우면? (책 밖 보충)</summary>
+    <p>아무리 잘게 나눠도 모든 칸에 유리수와 무리수가 다 들어 있어요. 그래서 B<sub>n</sub> = 0, C<sub>n</sub> = 1이고 차이는 언제나 1이에요. 리만 적분은 할 수 없고, 르베그 적분으로는 0이에요.</p>
+  </details>
+  <div class="note"><b>책에서 짚을 점</b><br>· 241쪽 페르마의 부등식에서 오른쪽 분자는 (n + 1)<sup>k</sup>이 아니라 (n + 1)<sup>k+1</sup>이어야 해요(8탭).<br>· 235쪽 ‘구간 a ≤ b 사이에서’는 앞 문장처럼 ‘a ≤ x ≤ b’로 읽으면 돼요.<br>· 234쪽의 ‘반 이하’는 맞는 말이고, 실제로는 약 4분의 1로 더 빨리 줄어요(4탭).<br>· 삼각형 개수 n − 2, 오차 배율 증명, 제곱의 합 유도, 부등식 증명, 9탭의 이토 적분과 10탭의 금융 수학은 책 밖에서 보탠 내용이에요.</div>
+</section>
+<div class="navrow"><button data-go="finance">← 이전</button><button data-go="rect">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const ON='#c4572b',OFF='#2f5d9e',POS='#6a4fb3',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b',GRID='#ece7dd';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R=Math.PI/180;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function line(ctx,x0,y0,x1,y1,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([])}
+function poly(ctx,pts,fill,stroke,lw){if(!pts.length)return;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+function dot(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function alpha(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+// 화면 좌표에서 두 방향 사이의 작은 쪽 부채꼴
+function sector(ctx,cx,cy,r,v1,v2,col,fa){const a1=Math.atan2(v1[1],v1[0]);let a2=Math.atan2(v2[1],v2[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.stroke();return a1+d/2}
+// 수학 좌표(반시계) 각 a0→a1 부채꼴
+function wsector(ctx,cx,cy,r,a0,a1,col,fa){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,-a0,-a1,true);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,-a0,-a1,true);ctx.stroke()}
+// 윗줄(선분) 표기
+function ovl(ctx,x,y,base,tail,col,size){ctx.font=`italic ${size}px Times New Roman`;const w1=ctx.measureText(base).width;ctx.font=`${size}px Times New Roman`;const w2=ctx.measureText(tail).width;const x0=x-(w1+w2)/2;
+  ctx.fillStyle=col;ctx.textBaseline='middle';ctx.font=`italic ${size}px Times New Roman`;ctx.fillText(base,x0,y);ctx.font=`${size}px Times New Roman`;ctx.fillText(tail,x0+w1,y);ctx.textBaseline='alphabetic';line(ctx,x0,y-size*.62,x0+w1,y-size*.62,col,1)}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const OV=s=>`<span class="ov">${s}</span>`;
+const f=(x,d)=>String(+x.toFixed(d==null?2:d));
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],dt=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/(len(a)||1));
+const proj=(P,U,V)=>{const d=sub(V,U);return add(U,mul(d,dt(sub(P,U),d)/dt(d,d)))};
+const refl=(P,U,V)=>sub(mul(proj(P,U,V),2),P);
+function lineInt(P1,d1,P2,d2){const den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return null;const w=sub(P2,P1);const s=(w[0]*d2[1]-w[1]*d2[0])/den;return{s,pt:add(P1,mul(d1,s))}}
+function view(W,H,pts,pad){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  const sc=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1)),ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H+(y1-y0)*sc)/2+y0*sc;return{sc,P:p=>[ox+p[0]*sc,oy-p[1]*sc]}}
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+function flowHTML(items){return items.map((it,i)=>(i?'<div class="la">↓</div>':'')+`<div class="lf ${it.c||''}"><b class="h">${it.h}</b>${it.b}</div>`).join('')}
+// 정규화 좌표 점 끌기
+function dragPts(cv,getPts,redraw){let k=-1;
+  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+  cv.addEventListener('pointerdown',e=>{const[x,y,r]=at(e);let best=-1,bd=30;getPts().forEach((p,i)=>{const d=Math.hypot((p[0]-x)*r.width,(p[1]-y)*r.height);if(d<bd){bd=d;best=i}});if(best>=0){k=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(k<0)return;const[x,y]=at(e);const p=getPts()[k];p[0]=Math.min(.96,Math.max(.04,x));p[1]=Math.min(.96,Math.max(.04,y));redraw()});
+  const up=()=>{k=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function grid(ctx,W,H,g){ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.beginPath();for(let x=g;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=g;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
+function stepper(dotsId,flowId,prevId,nextId,steps,state,extra){
+  $(dotsId).innerHTML=steps.map((_,i)=>`<button data-k="${i}">${i+1}</button>`).join('');
+  const draw=()=>{$(flowId).innerHTML=flowHTML(steps.slice(0,state.k+1));$(dotsId).querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===state.k);b.classList.toggle('done',i<state.k)});$(prevId).disabled=state.k===0;$(nextId).disabled=state.k===steps.length-1;if(extra)extra()};
+  $(dotsId).addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.k=+b.dataset.k;draw()}});
+  $(prevId).onclick=()=>{state.k=Math.max(0,state.k-1);draw()};$(nextId).onclick=()=>{state.k=Math.min(steps.length-1,state.k+1);draw()};return draw}
+
+const TNR='Times New Roman',SANS='Noto Sans KR';
+const lab=(id,s)=>{$(id).textContent=s};
+const row=(l,b)=>`<div class="row">${l?`<span class="lbl">${l}</span>`:''}${b}</div>`;
+const sep=(l,b)=>`<div class="row sep"><span class="lbl">${l}</span>${b}</div>`;
+const TX=s=>`<span class="txt">${s}</span>`,HI=s=>`<span class="hi">${s}</span>`;
+const stat=(id,h,c)=>{const s=$(id);s.className='status'+(c?' '+c:'');s.innerHTML=h};
+const on=(ids,fn)=>ids.split(' ').forEach(i=>$(i).addEventListener('input',fn));
+const box=(ctx,x,y,w,h,fill,stroke,lw)=>{if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.strokeRect(x,y,w,h)}};
+// 슬라이더 자동 재생
+function play(btn,rng,ms){let raf;$(btn).onclick=()=>{cancelAnimationFrame(raf);const el=$(rng),mx=+el.max;const set=v=>{el.value=v;el.dispatchEvent(new Event('input'))};if(RM){set(mx);return}let t0;const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/ms);set(mx*(k<.5?2*k*k:1-2*(1-k)*(1-k)));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}}
+// 좌표축: x0..x1, y0..y1을 화면에 맞추기
+function axes(ctx,W,H,x0,x1,y1){const L=34,R=16,T=20,B=28,sx=(W-L-R)/(x1-x0),sy=(H-T-B)/y1;const X=x=>L+(x-x0)*sx,Y=y=>H-B-y*sy;
+  line(ctx,8,Y(0),W-6,Y(0),MUT,1.3);line(ctx,X(Math.max(0,x0)),H-8,X(Math.max(0,x0)),8,MUT,1.3);txt(ctx,W-10,Y(0)-10,'x',MUT,`italic 14px ${TNR}`,'right');txt(ctx,X(Math.max(0,x0))-12,12,'y',MUT,`italic 14px ${TNR}`,'center');return{X,Y}}
+function curve(ctx,X,Y,fn,a,b,col,lw){ctx.strokeStyle=col;ctx.lineWidth=lw||2.4;ctx.beginPath();for(let i=0;i<=120;i++){const x=a+(b-a)*i/120;ctx[i?'lineTo':'moveTo'](X(x),Y(fn(x)))}ctx.stroke()}
+
+// ================= TAB 1 직사각형 =================
+const T1={m:0},on1=presetBind('pre1',['자연수','분수','무리수 √2'].map((n,i)=>({n,i})),p=>p.n,p=>{T1.m=p.i;draw1()},p=>p.i===T1.m);
+on('r1m r1n r1p r1r r1d r1k',()=>draw1());
+function draw1(){on1();['g1a','g1b','g1c'].forEach((g,i)=>$(g).style.display=i===T1.m?'':'none');
+  const cv=$('c1');
+  if(T1.m<2){const fr=T1.m===1,d=fr?+$('r1d').value:1,p=+$(fr?'r1p':'r1m').value,q=+$(fr?'r1r':'r1n').value;
+    lab('l1m',$('r1m').value+' m');lab('l1n',$('r1n').value+' m');lab('l1p',$('r1p').value);lab('l1r',$('r1r').value);lab('l1d',$('r1d').value+'등분');
+    const{ctx,W,H}=fit(cv,.6,250),mx=fr?9:8,my=fr?7:6,u=Math.min((W-70)/Math.max(mx,fr?d:0),(H-62)/my),x0=(W-p*u)/2+8,y0=(H-q*u)/2+8;
+    for(let i=0;i<p;i++)for(let j=0;j<q;j++)box(ctx,x0+i*u,y0+j*u,u,u,(i+j)%2?'#ece6f8':'#f7f4fd','#cdbcf5',1);
+    box(ctx,x0,y0,p*u,q*u,null,INK,2.2);
+    if(fr){ctx.setLineDash([5,4]);box(ctx,x0,y0,d*u,d*u,null,ON,2.2);ctx.setLineDash([]);txt(ctx,x0+d*u/2,Math.min(H-10,y0+Math.max(d,q)*u+13),'주황 점선 = 1 m²',ON,`700 12px ${SANS}`,'center')}
+    txt(ctx,x0+p*u/2,y0-13,fr?`${p}조각`:`${p} m`,INK,`600 13px ${SANS}`,'center');txt(ctx,x0-8,y0+q*u/2,fr?`${q}조각`:`${q} m`,INK,`600 13px ${SANS}`,'right');
+    if(!fr){$('calc1').innerHTML=row('정사각형',`가로로 ${p}개, 세로로 ${q}줄`)+row('넓이',`${p} × ${q} = ${HI(p*q+' m<sup>2</sup>')}`);stat('s1','한 변이 1 m인 정사각형을 세면 끝이에요. 곱셈은 빨리 세는 방법이고요.')}
+    else{$('calc1').innerHTML=row('실제 길이',`가로 ${FR(p,d)} m, &nbsp;세로 ${FR(q,d)} m`)+row(`${d}배로 키우면`,`가로 ${p} m, 세로 ${q} m &nbsp;→&nbsp; 넓이 ${p} × ${q} = ${p*q} m<sup>2</sup>`)+row('되돌리면',`닮음비 ${d} → 넓이는 ${d} × ${d} = ${d*d}배였으니 ${d*d}로 나눈다`)+sep('넓이',`${FR(p*q,d*d)} = ${FR(p,d)} × ${FR(q,d)} ≈ ${HI(f(p*q/d/d,3)+' m<sup>2</sup>')}`);stat('s1',`작은 정사각형 ${d*d}개가 모여야 1 m²예요. 닮은꼴로 키웠다가 되돌리면 분수에서도 <b>가로 × 세로</b>가 나와요.`)}}
+  else{const k=+$('r1k').value;lab('l1k',k?`${k}자리`:'정수만');const t=10**k,lo=Math.floor(Math.SQRT2*t)/t,hi=lo+1/t,h=hi.toFixed(k),l=lo.toFixed(k),A=(lo*lo).toFixed(2*k),B=(hi*hi).toFixed(2*k);
+    const{ctx,W,H}=fit(cv,.72,300),S=(H-110)/2,x0=(W-2*S)/2,y0=H-92;
+    box(ctx,x0,y0-hi*S,hi*S,hi*S,alpha(ON,.16),ON,1.8);box(ctx,x0,y0-lo*S,lo*S,lo*S,alpha(OFF,.25),OFF,1.8);box(ctx,x0,y0-Math.SQRT2*S,Math.SQRT2*S,Math.SQRT2*S,null,INK,2);
+    txt(ctx,x0+hi*S+8,y0-hi*S+8,'바깥 '+h,ON,`600 13px ${SANS}`);txt(ctx,x0+hi*S+8,y0-hi*S+28,'√2',INK,`700 15px ${TNR}`);txt(ctx,x0+hi*S+8,y0-hi*S+48,'안쪽 '+l,OFF,`600 13px ${SANS}`);
+    const y=H-46,a=W*.16,b=W*.84,z=v=>a+(v-lo*lo)/(hi*hi-lo*lo)*(b-a);line(ctx,14,y,W-14,y,MUT,1.2);line(ctx,a,y,b,y,POS,4);dot(ctx,a,y,5,OFF);dot(ctx,b,y,5,ON);dot(ctx,z(2),y,5,INK);
+    txt(ctx,z(2),y-15,'2',INK,`700 15px ${TNR}`,'center');txt(ctx,a,y+17,(lo*lo).toFixed(Math.min(2*k,8)),OFF,`600 12px ${TNR}`,'center');txt(ctx,b,y+17,(hi*hi).toFixed(Math.min(2*k,8)),ON,`600 12px ${TNR}`,'center');txt(ctx,W/2,H-10,'넓이가 있을 수 있는 범위 (확대)',MUT,`11px ${SANS}`,'center');
+    $('calc1').innerHTML=row('길이',`${l} &lt; √2 &lt; ${h}`)+row('안쪽 넓이',`${l}<sup>2</sup> = ${A}`)+row('바깥 넓이',`${h}<sup>2</sup> = ${B}`)+sep('간격',HI((hi*hi-lo*lo).toFixed(2*k)));
+    stat('s1','한 변이 √2인 정사각형을 분수 길이의 두 정사각형 사이에 끼웠어요. 자리를 늘릴수록 두 넓이가 <b>2</b>로 모여요. 이 ‘끼우기’가 이번 장 전체의 주인공이에요.',k>=4?'good':'')}}
+
+// ================= TAB 2 꺾은선 도형 =================
+const T2={ap:[[.42,.2]],pts:[],cur:null};
+dragPts($('c2a'),()=>T2.ap,()=>draw2a());
+function draw2a(){const{ctx,W,H}=fit($('c2a'),.56,240),g=W/12;grid(ctx,W,H,g);const y0=H*.84,a=[W*.25,y0],b=[W*.7,y0],p=[T2.ap[0][0]*W,Math.min(T2.ap[0][1]*H,y0-20)];T2.ap[0][1]=p[1]/H;
+  const l=Math.min(a[0],p[0]),r=Math.max(b[0],p[0]),inn=p[0]>=a[0]&&p[0]<=b[0],w=(b[0]-a[0])/g,h=(y0-p[1])/g;
+  if(inn){poly(ctx,[a,p,[p[0],y0]],alpha(ON,.32));poly(ctx,[a,p,[a[0],p[1]]],alpha(ON,.12));poly(ctx,[b,p,[p[0],y0]],alpha(OFF,.32));poly(ctx,[b,p,[b[0],p[1]]],alpha(OFF,.12));box(ctx,a[0],p[1],b[0]-a[0],y0-p[1],null,MUT,1.4)}
+  else{const far=p[0]<a[0]?b:a,near=p[0]<a[0]?a:b;poly(ctx,[far,p,[p[0],y0]],alpha(OFF,.14));poly(ctx,[near,p,[p[0],y0]],alpha(ON,.3));line(ctx,near[0],y0,p[0],y0,MUT,1.4,[4,4])}
+  line(ctx,p[0],p[1],p[0],y0,MUT,1.4,[5,4]);poly(ctx,[a,b,p],inn?null:alpha(OFF,.2),INK,2.6);dot(ctx,p[0],p[1],8,INK);dot(ctx,p[0],p[1],3,'#fff');
+  txt(ctx,(a[0]+b[0])/2,y0+16,`밑변 ${f(w,1)}`,INK,`600 13px ${SANS}`,'center');txt(ctx,p[0]+(p[0]>W*.8?-7:7),(p[1]+y0)/2,`높이 ${f(h,1)}`,INK,`600 13px ${SANS}`,p[0]>W*.8?'right':'left');txt(ctx,10,14,'꼭대기 점을 끌어 보세요',MUT,`11px ${SANS}`);
+  const l1=Math.abs(p[0]-a[0])/g,l2=Math.abs(b[0]-p[0])/g,H2=FR(1,2);
+  if(inn){$('calc2a').innerHTML=row('직사각형',`${f(w,1)} × ${f(h,1)} = ${f(w*h,1)}`)+sep('삼각형',`${H2} × ${f(w,1)} × ${f(h,1)} = ${HI(f(w*h/2,1))}`);stat('s2a','높이로 나눈 왼쪽과 오른쪽이 각각 직사각형의 반이에요. 그래서 전체도 반이에요(229쪽 그림 3).')}
+  else{const B=Math.max(l1,l2),S=Math.min(l1,l2);$('calc2a').innerHTML=row('큰 직각삼각형',`${H2} × ${f(B,1)} × ${f(h,1)} = ${f(B*h/2,1)}`)+row('작은 직각삼각형',`${H2} × ${f(S,1)} × ${f(h,1)} = ${f(S*h/2,1)}`)+sep('빼면',`${H2} × ${f(w,1)} × ${f(h,1)} = ${HI(f(w*h/2,1))}`);stat('s2a','꼭대기가 밑변 밖으로 나가면 더하기 대신 <b>빼기</b>를 해요. 그래도 공식은 같아요(책 밖 보충).')}}
+const SH=[{n:'움푹한 도형',p:[[.12,.42],[.34,.12],[.55,.3],[.9,.16],[.76,.5],[.9,.86],[.5,.66],[.2,.88]]},{n:'번개',p:[[.42,.08],[.7,.08],[.56,.4],[.8,.4],[.34,.93],[.46,.56],[.22,.56]]},{n:'별',p:Array.from({length:10},(_,i)=>{const r=i%2?.17:.42,a=-Math.PI/2+i*Math.PI/5;return[.5+r*Math.cos(a)*.7,.52+r*Math.sin(a)]})}];
+const set2=s=>{T2.cur=s;T2.pts=s.p.map(q=>[...q]);const r=$('r2k');r.max=s.p.length-2;r.value=Math.min(3,r.max)};set2(SH[0]);
+const on2=presetBind('pre2',SH,s=>s.n,s=>{set2(s);draw2b()},s=>s===T2.cur);
+dragPts($('c2b'),()=>T2.pts,()=>draw2b());on('r2k',()=>draw2b());
+const crs=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const sh=P=>P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2;
+const cross=P=>{const n=P.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;const a=P[i],b=P[i+1],c=P[j],d=P[(j+1)%n];if(crs(a,b,c)*crs(a,b,d)<0&&crs(c,d,a)*crs(c,d,b)<0)return true}return false};
+function ears(P){let I=P.map((_,i)=>i);if(sh(P)<0)I.reverse();const T=[];let g=200;while(I.length>3&&g--){let best=-1,bq=-1;for(let i=0;i<I.length;i++){const a=P[I[(i+I.length-1)%I.length]],b=P[I[i]],c=P[I[(i+1)%I.length]],ar=crs(a,b,c);if(ar<=1e-9)continue;if(I.some(k=>{const p=P[k];return p!==a&&p!==b&&p!==c&&crs(a,b,p)>=0&&crs(b,c,p)>=0&&crs(c,a,p)>=0}))continue;const q=ar/(len(sub(a,b))**2+len(sub(b,c))**2+len(sub(c,a))**2);if(q>bq){bq=q;best=i}}if(best<0)break;const n=I.length;T.push([I[(best+n-1)%n],I[best],I[(best+1)%n]]);I.splice(best,1)}T.push(I);return T}
+const PAL=['#6a4fb3','#c4572b','#2f5d9e','#2f8f5b','#b5731b','#a03d7a','#3b8a94','#7a6a55'];
+function draw2b(){on2();const{ctx,W,H}=fit($('c2b'),.66,270),g=W/12;grid(ctx,W,H,g);const P=T2.pts.map(p=>[p[0]*W,p[1]*H]),n=P.length,k=+$('r2k').value,bad=cross(P);lab('l2k',`${k}개`);
+  poly(ctx,P,'#fbf8f2');let c='';
+  if(!bad){const T=ears(P),A=t=>Math.abs(sh(t.map(i=>P[i])))/g/g;T.slice(0,k).forEach((t,i)=>{const Q=t.map(j=>P[j]);poly(ctx,Q,alpha(PAL[i%8],.3),PAL[i%8],1.2)});
+    T.slice(0,k).forEach((t,i)=>{const m=mul(t.map(j=>P[j]).reduce(add),1/3);txt(ctx,m[0],m[1],String(i+1),INK,`700 14px ${TNR}`,'center')});
+    const s=T.slice(0,k).reduce((v,t)=>v+A(t),0);
+    c=row('꼭짓점',`${n}개 → 삼각형 ${n} − 2 = ${n-2}개`)+(k?`<div class="row wrap"><span class="lbl">자른 삼각형</span>${T.slice(0,k).map(t=>f(A(t),2)).join(' + ')}</div>`:'')+sep(k===n-2?'전체 넓이':'지금까지',HI(f(s,1)+'칸'));
+    stat('s2b',k===n-2?'다 잘랐어요. 삼각형 넓이를 더하면 이 도형의 넓이예요.':`아직 ${n-2-k}개 남았어요.`,k===n-2?'good':'')}
+  else{stat('s2b','변이 서로 엇갈렸어요. 안과 밖이 분명한 도형이 되도록 점을 옮겨 주세요.','bad');c=row('','변이 엇갈린 도형')}
+  poly(ctx,P,null,INK,2.4);P.forEach(p=>{dot(ctx,p[0],p[1],6,INK);dot(ctx,p[0],p[1],2.4,'#fff')});$('calc2b').innerHTML=c}
+
+// ================= TAB 3 끼워 조이기 =================
+// 변곡점에서 호를 나눠, 볼록한 호는 (안: 현, 밖: 접선), 오목한 호는 (안: 접선, 밖: 현)
+const BL=[{n:'움푹한 도형',r:t=>[1.35*Math.cos(t)*(1-.42*Math.exp(3*(Math.cos(t-1.9)-1))),1.0*Math.sin(t)*(1-.42*Math.exp(3*(Math.cos(t-1.9)-1)))]},{n:'달걀',r:t=>[(1.25+.16*Math.cos(t))*Math.cos(t),(.92+.1*Math.cos(t))*Math.sin(t)]},{n:'둥근 삼각형',r:t=>{const r=1+.09*Math.cos(3*t-Math.PI/2);return[r*Math.cos(t)*1.1,r*Math.sin(t)*1.1]}}];
+const d1=(r,t,h=1e-4)=>mul(sub(r(t+h),r(t-h)),1/(2*h)),d2=(r,t,h=1e-3)=>mul(add(sub(r(t+h),mul(r(t),2)),r(t-h)),1/(h*h));
+const kap=(r,t)=>{const a=d1(r,t),b=d2(r,t);return a[0]*b[1]-a[1]*b[0]};
+function squeeze(B,n){const r=B.r,M=720;if(!B.inf){B.inf=[];for(let i=0;i<M;i++){let a=2*Math.PI*i/M,b=2*Math.PI*(i+1)/M;if(kap(r,a)*kap(r,b)<0){for(let j=0;j<40;j++){const m=(a+b)/2;kap(r,a)*kap(r,m)<=0?b=m:a=m}B.inf.push((a+b)/2)}}}
+  const inn=[],out=[],arcs=B.inf.length?B.inf.map((t,i)=>[t,i+1<B.inf.length?B.inf[i+1]:B.inf[0]+2*Math.PI]):[[.3,.3+2*Math.PI]];
+  for(const[t0,t1]of arcs){const cvx=kap(r,(t0+t1)/2)>0;const N=400,ac=[0];let pr=d1(r,t0);for(let i=1;i<=N;i++){const v=d1(r,t0+(t1-t0)*i/N);ac.push(ac[i-1]+Math.abs(Math.atan2(pr[0]*v[1]-pr[1]*v[0],dt(pr,v))));pr=v}
+    const tot=ac[N],m=(tot>5?4:tot>2.6?3:tot>1.5?2:1)*2**(n-1),ts=[t0];let j=0;for(let i=1;i<m;i++){const w=tot*i/m;while(ac[j]<w)j++;ts.push(t0+(t1-t0)*(j-1+(w-ac[j-1])/(ac[j]-ac[j-1]))/N)}ts.push(t1);
+    const ch=[],tn=[r(t0)];for(let i=0;i<m;i++){ch.push(r(ts[i]));const X=lineInt(r(ts[i]),d1(r,ts[i]),r(ts[i+1]),d1(r,ts[i+1]));if(X)tn.push(X.pt)}
+    if(!B.inf.length)tn.shift();
+    (cvx?inn:out).push(...ch);(cvx?out:inn).push(...tn)}
+  return{inn,out,b:Math.abs(sh(inn)),c:Math.abs(sh(out))}}
+const T3={b:BL[0]},on3=presetBind('pre3',BL,b=>b.n,b=>{T3.b=b;draw3()},b=>b===T3.b);on('r3k',()=>draw3());
+function draw3(){on3();const n=+$('r3k').value;lab('l3k',n);const{ctx,W,H}=fit($('c3'),.7,280),B=T3.b,cu=Array.from({length:240},(_,i)=>B.r(i*Math.PI/120)),Q=squeeze(B,n),Z=squeeze(B,1),V=view(W,H,Z.out,22);
+  poly(ctx,Q.out.map(V.P),alpha(ON,.14),ON,1.8);poly(ctx,cu.map(V.P),'#fbfaf7');poly(ctx,Q.inn.map(V.P),alpha(OFF,.18),OFF,1.8);poly(ctx,cu.map(V.P),null,INK,2.6);
+  const u=4,rs=[];for(let i=1;i<=n;i++){const q=squeeze(B,i);rs.push([q.b*u,q.c*u])}
+  const r2=fit($('c3b'),.2,34+22*6),x=r2.ctx,Wb=r2.W,lo=rs[0][0],hi=rs[0][1],X=v=>54+(v-lo)/(hi-lo)*(Wb-108);
+  rs.forEach(([b,c],i)=>{const y=30+i*22;line(x,X(b),y,X(c),y,alpha(POS,.45),5);dot(x,X(b),y,4,OFF);dot(x,X(c),y,4,ON);txt(x,8,y,`n = ${i+1}`,MUT,`12px ${TNR}`)});txt(x,Wb/2,11,'B와 C 사이, 넓이(A)가 있을 수 있는 범위',MUT,`11px ${SANS}`,'center');
+  const[b,c]=rs[n-1],pd=n>1?rs[n-2][1]-rs[n-2][0]:0;
+  $('calc3').innerHTML=row('꼭짓점',`B ${Q.inn.length}개, &nbsp;C ${Q.out.length}개`)+row('부등식',`${f(b,3)} ≤ 넓이(A) ≤ ${f(c,3)}`)+sep('오차의 한계',`${f(c,3)} − ${f(b,3)} = ${HI(f(c-b,3))}${pd?` &nbsp;${TX(`앞 단계의 ${f((c-b)/pd,2)}배`)}`:''}`);
+  stat('s3',n===1?'A의 넓이는 아직 몰라요. 하지만 <b>두 수 사이</b>라는 것은 확실해요. 하나만 그리면 얼마나 틀렸는지 알 수 없지만, 둘을 그리면 오차의 한계를 알 수 있어요.':`꼭짓점을 늘리니 간격이 ${f(c-b,3)}까지 좁아졌어요. A를 몰라도 여기까지는 <b>보증</b>돼요.`,n>=5?'good':'')}
+const ST3=[{h:'1 · 끼운다',b:'어느 단계에서나 넓이(B<sub>n</sub>) ≤ 넓이(A) ≤ 넓이(C<sub>n</sub>). A는 B<sub>n</sub>을 감싸고 C<sub>n</sub>에 둘러싸여 있으니까요.'},
+ {h:'2 · A와 비교할 수는 없다',b:'‘B<sub>n</sub>이 A에 가까워지는가’를 직접 확인하려면 A의 넓이를 알아야 해요. 그런데 그게 바로 구하려는 값이에요.',c:'bad'},
+ {h:'3 · 대신 B와 C를 비교한다',b:'넓이(C<sub>n</sub>) − 넓이(B<sub>n</sub>)은 <b>둘 다 아는 값</b>의 차라서 계산할 수 있어요. 이 차가 0으로 가도록 도형을 만들어요.'},
+ {h:'4 · A는 도망갈 곳이 없다',b:'A는 늘 둘 사이에 있으니 A와 B<sub>n</sub>의 차이는 C<sub>n</sub>과 B<sub>n</sub>의 차이보다 클 수 없어요. 그 한계가 0으로 가니, 양쪽이 만나는 값이 곧 <b>A의 넓이</b>예요.',c:'good'}];
+const drawS3=stepper('dots3','flow3','b3prev','b3next',ST3,{k:0});
+
+// ================= TAB 4 원 =================
+on('r4n',()=>draw4());on('r4e',()=>draw4e());
+const cB=n=>{const N=2**(n+1);return N/2*Math.sin(2*Math.PI/N)},cC=n=>{const N=2**(n+1);return N*Math.tan(Math.PI/N)};
+function draw4(){const n=+$('r4n').value,N=2**(n+1);lab('l4n',`${n} (정${N===4?'사':N}각형)`);const{ctx,W,H}=fit($('c4'),.86,320),R=Math.min(W,H)/2/1.45,o=[W/2,H/2],pt=(r,i)=>{const a=Math.PI/4+2*Math.PI*i/N;return[o[0]+r*Math.cos(a),o[1]-r*Math.sin(a)]};
+  const I=Array.from({length:N},(_,i)=>pt(R,i)),O=Array.from({length:N},(_,i)=>pt(R/Math.cos(Math.PI/N),i+(n===1?0:.5)));
+  poly(ctx,O,alpha(ON,.16),ON,1.8);ctx.beginPath();ctx.arc(o[0],o[1],R,0,7);ctx.fillStyle='#fbfaf7';ctx.fill();poly(ctx,I,alpha(OFF,.18),OFF,1.8);
+  if(N<=64)I.forEach(p=>line(ctx,o[0],o[1],p[0],p[1],alpha(OFF,.35),1));poly(ctx,[o,I[0],I[1]],alpha(POS,.3),POS,1.6);
+  ctx.strokeStyle=INK;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(o[0],o[1],R,0,7);ctx.stroke();dot(ctx,o[0],o[1],3.5,INK);
+  txt(ctx,12,16,'안쪽 B',OFF,`700 13px ${SANS}`);txt(ctx,W-12,16,'바깥 C',ON,`700 13px ${SANS}`,'right');
+  const b=cB(n),c=cC(n),dg=x=>f(x,4)+'°';
+  $('calc4').innerHTML=row('B의 한 조각',`${FR(1,2)} × 1 × 1 × sin ${dg(360/N)} ≈ ${f(b/N,5)}`)+row(`× ${N}개`,`B<sub>${n}</sub> ≈ ${HI(b.toFixed(5))}`)+sep('C의 한 조각',`${FR(1,2)} × (2 × tan ${dg(180/N)}) × 1 ≈ ${f(c/N,5)}`)+row(`× ${N}개`,`C<sub>${n}</sub> ≈ ${HI(c.toFixed(5))}`);
+  $('tb4').innerHTML=Array.from({length:n},(_,i)=>{const k=i+1,e=cC(k)-cB(k),p=k>1?cC(k-1)-cB(k-1):0;return`<tr${k===n?' class="now"':''}><td>${k}</td><td>${2**(k+1)}</td><td>${cB(k).toFixed(4)}</td><td>${cC(k).toFixed(4)}</td><td>${e.toFixed(5)}</td><td>${p?(e/p).toFixed(3)+'배':'–'}</td></tr>`}).join('');
+  stat('s4',n===1?'정사각형으로는 2와 4 사이라는 것만 알아요. 단계를 올려 보세요.':`원의 넓이는 ${b.toFixed(5)}와 ${c.toFixed(5)} 사이예요. 오차가 매번 반 이하, 실제로는 4분의 1쯤으로 줄고 있어요(234쪽).`,n>=6?'good':'')}
+function draw4e(){const e=+$('r4e').value,tol=10**-e;lab('l4e',tol.toFixed(e));let n=1;while(cC(n)-cB(n)>tol)n++;const d=Math.min(12,e+2);
+  $('calc4e').innerHTML=row('필요한 단계',`n = ${HI(n)} &nbsp;${TX(`정${(2**(n+1)).toLocaleString('ko-KR')}각형`)}`)+row('안쪽',cB(n).toFixed(d))+row('바깥쪽',cC(n).toFixed(d))+sep('오차',`${(cC(n)-cB(n)).toFixed(d+1)} ≤ ${tol.toFixed(e)}`)}
+
+// ================= TAB 5 그래프 아래 =================
+const FN=[{n:'책처럼 오르는 곡선',f:x=>.06*(x-3)**3+.25*(x-3)+2.2,p:[1,5],y:3.6,x0:0,A:8.8},{n:'y = x²',f:x=>x*x,p:[0,2],y:4.4,x0:-.2,A:8/3},{n:'내려가는 곡선',f:x=>4/x,p:[1,4],y:4.4,x0:0,A:4*Math.log(4)},{n:'산 모양',f:x=>1+.6*(4-(x-3)**2),p:[1,3,5],y:3.8,x0:0,A:4+.6*(16-16/3)}];
+const T5={c:FN[0]},on5=presetBind('pre5',FN,q=>q.n,q=>{T5.c=q;draw5()},q=>q===T5.c);on('r5n r5t',()=>draw5());play('b5play','r5t',1800);
+function draw5(){on5();const n=+$('r5n').value,t=+$('r5t').value,F=T5.c,P=F.p,a=P[0],b=P[P.length-1],two=P.length>2;lab('l5n',two?`${n}개씩 두 구간`:n);lab('l5t',t===0?'제자리':t===1?'다 쌓음':Math.round(t*100)+'%');
+  const{ctx,W,H}=fit($('c5'),.68,290),{X,Y}=axes(ctx,W,H,F.x0,b+.35,F.y);let sB=0,sC=0;const col=[];
+  for(let s=0;s+1<P.length;s++){const p=P[s],q=P[s+1],e=(q-p)/n,up=F.f(q)>F.f(p);for(let i=0;i<n;i++){const x=p+i*e,u=F.f(x),v=F.f(x+e),lo=Math.min(u,v),hi=Math.max(u,v);sB+=lo*e;sC+=hi*e;box(ctx,X(x),Y(lo),X(x+e)-X(x),Y(0)-Y(lo),alpha(OFF,.24),n<=24?alpha(OFF,.55):null,1);const home=up?p:q-e;col.push([x+(home-x)*t,e,lo,hi])}}
+  if(t>0)P.slice(0,-1).forEach((p,s)=>{const q=P[s+1],lo=Math.min(F.f(p),F.f(q)),hi=Math.max(F.f(p),F.f(q));ctx.setLineDash([4,4]);box(ctx,X(p),Y(hi),X(q)-X(p),Y(lo)-Y(hi),null,alpha(ON,.6),1.2);ctx.setLineDash([])});
+  col.forEach(([x,e,lo,hi])=>box(ctx,X(x),Y(hi),Math.max(1,X(x+e)-X(x)),Y(lo)-Y(hi),alpha(ON,.42),n<=24?ON:null,1));
+  curve(ctx,X,Y,F.f,a,b,INK);P.forEach((p,i)=>txt(ctx,X(p),Y(0)+15,i===0?'a':i===P.length-1?'b':'꼭대기',INK,i&&i<P.length-1?`600 12px ${SANS}`:`italic 700 16px ${TNR}`,'center'));
+  const e=(P[1]-a)/n,h=P.slice(1).reduce((s,q,i)=>s+Math.abs(F.f(q)-F.f(P[i])),0),fa=f(F.f(a)),fb=f(F.f(b));
+  $('calc5').innerHTML=row('밑변 ε',`${FR(two?`${P[1]} − ${a}`:`${b} − ${a}`,n)} = ${f(e,4)}`)+row('안쪽',`B<sub>n</sub> = ${sB.toFixed(4)}`)+row('바깥쪽',`C<sub>n</sub> = ${sC.toFixed(4)}`)+sep('차',`C<sub>n</sub> − B<sub>n</sub> = ${HI((sC-sB).toFixed(4))}`)+row('쌓은 기둥',two?`(${f(F.f(3))} − ${fa}) × ε + (${f(F.f(3))} − ${fb}) × ε = ${(h*e).toFixed(4)}`:F.f(b)>F.f(a)?`(${fb} − ${fa}) × ${f(e,4)} = ${(h*e).toFixed(4)}`:`(${fa} − ${fb}) × ${f(e,4)} = ${(h*e).toFixed(4)}`)+(n>=20?row('n → ∞',`넓이는 ${HI(f(F.A,4))}${Math.abs(F.A-+F.A.toFixed(4))>1e-9?'…':''}`):'');
+  stat('s5',t===1?(two?'오르는 구간과 내리는 구간이 각각 <b>기둥 하나</b>가 됐어요. n을 늘려 보세요. 기둥이 가늘어져요.':'흩어진 조각이 빈틈없이 <b>기둥 하나</b>가 됐어요. 높이는 n과 상관없이 일정하고, n을 늘리면 폭만 가늘어져요.'):n>=30?'n이 커지니 주황색이 거의 사라졌어요.':'슬라이더로 주황색 조각을 밀어 보세요. 다 민 다음 n을 바꾸면 왜 오차가 사라지는지 보여요.',t===1?'good':'')}
+const T5b={m:0},M5=['위 곡선 아래','아래 곡선 아래','빼기'],on5b=presetBind('pre5b',M5.map((n,i)=>({n,i})),q=>q.n,q=>{T5b.m=q.i;draw5b()},q=>q.i===T5b.m);
+function draw5b(){on5b();const{ctx,W,H}=fit($('c5b'),.52,220),{X,Y}=axes(ctx,W,H,0,6.3,4),s=x=>Math.sqrt(Math.max(0,1-((x-3)/2.2)**2)),up=x=>2+.25*(x-3)*.6+1.4*s(x),dn=x=>2+.25*(x-3)*.6-1.2*s(x)+.35*s(x)*Math.cos(2*(x-3)),a=.8,b=5.2;
+  const area=(hi,lo,c)=>{ctx.beginPath();for(let i=0;i<=120;i++)ctx.lineTo(X(a+(b-a)*i/120),Y(hi(a+(b-a)*i/120)));for(let i=120;i>=0;i--)ctx.lineTo(X(a+(b-a)*i/120),Y(lo(a+(b-a)*i/120)));ctx.fillStyle=c;ctx.fill()};
+  const z=()=>0;if(T5b.m===0)area(up,z,alpha(OFF,.3));if(T5b.m===1)area(dn,z,alpha(ON,.3));if(T5b.m===2)area(up,dn,alpha(POS,.32));
+  curve(ctx,X,Y,up,a,b,T5b.m===1?MUT:OFF);curve(ctx,X,Y,dn,a,b,T5b.m===0?MUT:ON);
+  [a,b].forEach(x=>line(ctx,X(x),Y(0),X(x),Y(up(x)),MUT,1.2,[4,4]));
+  stat('s5b',['윗부분 곡선을 y = f(x)로 보고 그 아래 넓이를 구해요.','아랫부분 곡선 아래, 도형에 속하지 않는 넓이를 구해요.','(위 곡선 아래) − (아래 곡선 아래) = <b>닫힌 도형의 넓이</b>. 그래서 그래프 아래 넓이 하나만 풀면 충분해요(235쪽).'][T5b.m],T5b.m===2?'good':'')}
+
+// ================= TAB 6 기호 =================
+const T6={k:0};
+$('ig6').addEventListener('click',e=>{const b=e.target.closest('button');if(b){T6.k=+b.dataset.k;draw6()}});on('r6n',()=>draw6());
+const G6=['<b>∫</b> 는 ‘합’의 머리글자 S를 위아래로 길게 늘인 모양이에요. 직사각형을 <b>모두 더하라</b>는 뜻이에요.','<b>a와 b</b>는 어디서부터 어디까지 더할지 알려 줘요. 아래가 시작, 위가 끝이에요.','<b>f(x)</b>는 x 자리에 세운 직사각형의 <b>높이</b>예요.','<b>dx</b>의 d는 ‘차이’예요. x + ε과 x의 차, 곧 직사각형 하나의 <b>밑변</b>이에요. 높이 f(x)와 곱하면 f(x) dx, 직사각형 하나의 넓이가 돼요.'];
+function draw6(){const n=+$('r6n').value,k=T6.k,F=FN[0];lab('l6n',n+'개');document.querySelectorAll('#ig6 button').forEach((b,i)=>b.classList.toggle('on',i===k));
+  const{ctx,W,H}=fit($('c6'),.6,260),{X,Y}=axes(ctx,W,H,0,5.4,3.8),e=4/n,j=Math.floor(n*.62);
+  for(let i=0;i<n;i++){const x=1+i*e,y=F.f(x),s=k===0||(k>1&&i===j);box(ctx,X(x),Y(y),X(x+e)-X(x),Y(0)-Y(y),k===0?alpha(POS,.32):s?alpha(ON,.5):alpha(POS,.1),alpha(POS,.5),1)}
+  curve(ctx,X,Y,F.f,1,5,INK);const x=1+j*e,y=F.f(x);
+  if(k===1){line(ctx,X(1),Y(0),X(5),Y(0),ON,6);[1,5].forEach(v=>dot(ctx,X(v),Y(0),6,ON))}
+  if(k===2){line(ctx,X(x),Y(0),X(x),Y(y),ON,4);txt(ctx,X(x)-8,Y(y/2),'f(x)',ON,`italic 700 17px ${TNR}`,'right')}
+  if(k===3){line(ctx,X(x),Y(0),X(x+e),Y(0),ON,6);txt(ctx,X(x+e/2),Y(0)-13,'dx',ON,`italic 700 17px ${TNR}`,'center')}
+  txt(ctx,X(1),Y(0)+15,'a',INK,`italic 700 16px ${TNR}`,'center');txt(ctx,X(5),Y(0)+15,'b',INK,`italic 700 16px ${TNR}`,'center');stat('s6',G6[k])}
+
+// ================= TAB 7 x, x² =================
+on('r7m r7t',()=>draw7a());on('r7a r7n',()=>draw7());
+function draw7a(){const n=+$('r7m').value,t=+$('r7t').value;lab('l7m',n);lab('l7t',t===0?'떨어짐':t===1?'붙음':'…');const{ctx,W,H}=fit($('c7a'),.62,250),u=Math.min((W-30)/(n+1.4),(H-52)/(n+2.2)),x0=(W-(n+1)*u)/2,y0=H-18;
+  for(let i=0;i<n;i++)for(let j=0;j<=i;j++)box(ctx,x0+(i+1)*u,y0-(j+1)*u,u,u,alpha(POS,.35),'#fff',1.2);
+  const off=(1-t)*1.2*u;for(let i=0;i<n;i++)for(let j=0;j<n-i;j++)box(ctx,x0+i*u-off*.35,y0-(n-j)*u-off,u,u,alpha(ON,.32),'#fff',1.2);
+  if(t===1){box(ctx,x0,y0-n*u,(n+1)*u,n*u,null,INK,2.2);txt(ctx,W/2,y0-n*u-12,`n + 1 = ${n+1}`,INK,`600 13px ${SANS}`,'center');txt(ctx,x0-8,y0-n*u/2,`n = ${n}`,INK,`600 13px ${SANS}`,'right')}
+  const s=n*(n+1)/2;$('calc7a').innerHTML=row('두 계단',`2 × (1 + 2 + ⋯ + ${n}) = ${n} × ${n+1} = ${n*(n+1)}`)+sep('한 계단',`${FR(1,2)} × ${n} × ${n+1} = ${HI(s)} &nbsp;${TX(`일반식 ${FR(1,2)}n(n + 1)`)}`)}
+const T7={k:1},on7=presetBind('pre7',[{k:1,n:'y = x'},{k:2,n:'y = x²'}],q=>q.n,q=>{T7.k=q.k;draw7()},q=>q.k===T7.k);
+function draw7(){on7();const k=T7.k,a=+$('r7a').value,n=+$('r7n').value,e=a/n,F=x=>x**k;lab('l7a',a);lab('l7n',n);const{ctx,W,H}=fit($('c7'),.7,290),{X,Y}=axes(ctx,W,H,-.08*a,a*1.1,F(a)*1.08);
+  for(let i=1;i<=n;i++){const x=(i-1)*e;box(ctx,X(x),Y(F(i*e)),X(x+e)-X(x),Y(0)-Y(F(i*e)),alpha(ON,.34),n<=30?alpha(ON,.8):null,1)}
+  ctx.beginPath();ctx.moveTo(X(0),Y(0));for(let i=0;i<=80;i++)ctx.lineTo(X(a*i/80),Y(F(a*i/80)));ctx.lineTo(X(a),Y(0));ctx.fillStyle='#d9e2ee';ctx.fill();if(n<=30)for(let i=1;i<n;i++)line(ctx,X(i*e),Y(0),X(i*e),Y(F(i*e)),alpha(ON,.35),1);
+  curve(ctx,X,Y,F,0,a,INK);txt(ctx,X(a),Y(0)+15,`a = ${a}`,INK,`600 14px ${TNR}`,'center');
+  const S=k===1?n*(n+1)/2:n*(n+1)*(2*n+1)/6,C=S*e**(k+1),T=a**(k+1)/(k+1),ex=(C/T-1)*100,P=k>1?'<sup>2</sup>':'';
+  const seq=n<=3?Array.from({length:n},(_,i)=>`${i+1}${P}`).join(' + '):`1${P} + 2${P} + ⋯ + ${n}${P}`;
+  $('calc7').innerHTML=row('직사각형',`밑변 ε = ${FR(a,n)}, &nbsp;높이 ${k===1?'ε, 2ε, 3ε, …':'ε<sup>2</sup>, (2ε)<sup>2</sup>, (3ε)<sup>2</sup>, …'}`)+row('C<sub>n</sub>',`(${seq}) × (${FR(a,n)})<sup>${k+1}</sup>`)+row('합 공식',`${S.toLocaleString('ko-KR')} × (${FR(a,n)})<sup>${k+1}</sup> = ${HI(f(C,4))}`)+sep('일반식',k===1?`C<sub>n</sub> = ${FR(1,2)}(1 + ${FR(1,'n')}) × a<sup>2</sup>`:`C<sub>n</sub> = (${FR(1,3)} + ${FR(1,'2n')} + ${FR(1,'6n<sup>2</sup>')}) × a<sup>3</sup>`)+row('괄호 값',k===1?`${FR(1,2)} × ${f(1+1/n,4)} = ${f((1+1/n)/2,5)}`:`0.33333 + ${f(1/2/n,5)} + ${f(1/6/n/n,5)} = ${f(1/3+1/2/n+1/6/n/n,5)}`)+sep('n → ∞',`${k===1?FR('a<sup>2</sup>',2):FR('a<sup>3</sup>',3)} = ${FR(f(a**(k+1),4),k+1)} ${k===1||Number.isInteger(+T.toFixed(9))?'=':'≈'} <span class="okc">${f(T,4)}</span>`);
+  stat('s7',`지금은 진짜 넓이보다 <b>${f(ex,ex<1?2:1)}%</b> 커요. ${n>=50?'n이 들어 있는 항이 거의 사라졌어요.':`n이 커질수록 ${k===1?FR(1,'n'):FR(1,'2n')+', '+FR(1,'6n<sup>2</sup>')} 항이 사라져요.`}`,n>=50?'good':'')}
+
+// ================= TAB 8 페르마 =================
+on('r8k r8n',()=>draw8());
+const big=x=>x<1e7?f(x,2).replace(/\B(?=(\d{3})+(?!\d)(?<!\.\d*))/g,','):(()=>{const e=Math.floor(Math.log10(x));return`${f(x/10**e,3)} × 10<sup>${e}</sup>`})();
+function draw8(){const k=+$('r8k').value,n=+$('r8n').value;lab('l8k',k);lab('l8n',n);let S=0;for(let i=1;i<=n;i++)S+=i**k;const lo=n**(k+1)/(k+1),hi=(n+1)**(k+1)/(k+1),z=n**(k+1),l=1/(k+1),s=S/z,h=hi/z;
+  const{ctx,W,H}=fit($('c8'),.72,320),hh=H-78;ctx.save();const{X,Y}=axes(ctx,W,hh,-.06,1.08,1.08);for(let i=1;i<=n;i++){const x=(i-1)/n;box(ctx,X(x),Y((i/n)**k),X(1/n)-X(0),Y(0)-Y((i/n)**k),alpha(ON,.32),n<=30?alpha(ON,.7):null,1)}
+  ctx.beginPath();ctx.moveTo(X(0),Y(0));for(let i=0;i<=80;i++)ctx.lineTo(X(i/80),Y((i/80)**k));ctx.lineTo(X(1),Y(0));ctx.fillStyle='#d9e2ee';ctx.fill();curve(ctx,X,Y,x=>x**k,0,1,INK);txt(ctx,X(1),Y(0)+13,'1',INK,`600 14px ${TNR}`,'center');ctx.restore();
+  const y=H-42,cap=Math.max(1.02,Math.min(h,2)),x0=18,x1=W-18,q=v=>x0+Math.min(v,cap)/cap*(x1-x0);line(ctx,x0,y,x1,y,'#d8d2c6',6);line(ctx,q(l),y,q(h),y,alpha(POS,.4),6);dot(ctx,q(l),y,6,OFF);dot(ctx,q(h),y,6,ON);dot(ctx,q(s),y,6,INK);
+  txt(ctx,q(l),y+18,'아래쪽',OFF,`600 12px ${SANS}`,q(l)<40?'left':'center');const hx=q(h),far=hx-q(l)>62;txt(ctx,far?hx:Math.min(hx+16,x1),far?y+18:y+32,h>cap?'위쪽 (화면 밖) →':'위쪽',ON,`600 12px ${SANS}`,hx>W-60?'right':'center');txt(ctx,q(s),y-16,'직사각형의 합',INK,`600 12px ${SANS}`,q(s)>W-60?'right':q(s)<60?'left':'center');
+  $('calc8').innerHTML=row('부등식',`${big(lo)} &lt; ${HI(big(S))} &lt; ${big(hi)}`)+`<div class="row"><span class="txt">폭이 ${FR(1,'n')}, 높이가 (${FR('m','n')})<sup>k</sup>인 직사각형의 합으로 바꾸려고 n<sup>k+1</sup>으로 나누면</span></div>`+row('0부터 1까지',`${l.toFixed(4)} &lt; ${HI(s.toFixed(4))} &lt; ${h.toFixed(4)}`)+sep('위쪽의 정체',`${FR(1,'k + 1')} × (1 + ${FR(1,'n')})<sup>k+1</sup> = ${FR(1,k+1)} × ${f((1+1/n)**(k+1),4)}`)+row('n → ∞',`(1 + ${FR(1,'n')})<sup>k+1</sup> → 1 이므로 양쪽 모두 <span class="okc">${FR(1,k+1)}</span>`);
+  stat('s8',h-l<.05?`양쪽이 거의 붙었어요. 사이에 낀 넓이는 ${FR(1,k+1)}일 수밖에 없어요. 구간이 0부터 a까지면 a<sup>k+1</sup>을 곱해요.`:'아직 간격이 넓어요. n을 키워 양쪽이 만나는지 보세요.',h-l<.05?'good':'')}
+const ST8=[{h:'1 · 이웃한 거듭제곱의 차를 펼친다',b:'m<sup>k+1</sup> − (m − 1)<sup>k+1</sup>을 인수분해하면 m<sup>k</sup> + m<sup>k−1</sup>(m − 1) + ⋯ + (m − 1)<sup>k</sup>이에요. 항이 모두 k + 1개예요.'},
+ {h:'2 · 가장 큰 항, 가장 작은 항과 비교',b:'항 가운데 가장 큰 것은 m<sup>k</sup>, 가장 작은 것은 (m − 1)<sup>k</sup>이에요. 그래서 m<sup>k+1</sup> − (m − 1)<sup>k+1</sup> &lt; (k + 1)m<sup>k</sup>. 같은 이유로 (k + 1)m<sup>k</sup> &lt; (m + 1)<sup>k+1</sup> − m<sup>k+1</sup>.'},
+ {h:'3 · m = 1부터 n까지 더한다',b:'차를 더하면 가운데가 모두 지워져요. 왼쪽은 n<sup>k+1</sup>, 오른쪽은 (n + 1)<sup>k+1</sup> − 1만 남아요.'},
+ {h:'4 · k + 1로 나눈다',b:FR('n<sup>k+1</sup>','k + 1')+' &lt; 1<sup>k</sup> + ⋯ + n<sup>k</sup> &lt; '+FR('(n + 1)<sup>k+1</sup> − 1','k + 1')+' &lt; '+FR('(n + 1)<sup>k+1</sup>','k + 1')+'. 증명 끝. 오른쪽 지수가 k + 1이라는 것도 여기서 확인돼요.',c:'good'}];
+const drawS8=stepper('dots8','flow8','b8prev','b8next',ST8,{k:0});
+
+// ================= TAB 9 이토 =================
+const NW=4096;let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return(seed+.5)/4294967296};
+const walk=()=>{const w=[0];for(let i=0;i<NW;i++)w.push(w[i]+Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd())/64);return w};
+const smooth=Array.from({length:NW+1},(_,i)=>{const t=i/NW;return .9*Math.sin(3.2*t)+.5*t});const T9={p:1,w:walk()};
+const on9=presetBind('pre9',['얌전한 곡선','주가 같은 곡선','새로 뽑기'].map((n,i)=>({n,i})),q=>q.n,q=>{if(q.i===2){seed=(Math.random()*4e9)>>>0;T9.w=walk();T9.p=1}else T9.p=q.i;draw9()},q=>q.i===T9.p);on('r9k',()=>draw9());
+function draw9(){on9();const k=+$('r9k').value,n=2**k,w=T9.p?T9.w:smooth,st=NW/n;lab('l9k',n.toLocaleString('ko-KR'));const qv=m=>{let s=0;const d=NW/m;for(let i=0;i<m;i++)s+=(w[(i+1)*d]-w[i*d])**2;return s};
+  let L=0,R=0;for(let i=0;i<n;i++){const a=w[i*st],b=w[(i+1)*st];L+=a*(b-a);R+=b*(b-a)}
+  const{ctx,W,H}=fit($('c9'),.8,330),h1=H*.5,mn=Math.min(...w),mx=Math.max(...w),X=i=>14+i/NW*(W-28),Y=v=>h1-14-(v-mn)/(mx-mn||1)*(h1-40);
+  txt(ctx,12,13,T9.p?'주가 같은 곡선 W':'얌전한 곡선 W',MUT,`11px ${SANS}`);
+  ctx.strokeStyle=alpha(POS,.35);ctx.lineWidth=1.2;ctx.beginPath();for(let i=0;i<=NW;i+=2)ctx[i?'lineTo':'moveTo'](X(i),Y(w[i]));ctx.stroke();
+  ctx.strokeStyle=POS;ctx.lineWidth=1.8;ctx.beginPath();for(let i=0;i<=n;i++)ctx[i?'lineTo':'moveTo'](X(i*st),Y(w[i*st]));ctx.stroke();if(n<=32)for(let i=0;i<=n;i++)dot(ctx,X(i*st),Y(w[i*st]),2.8,POS);
+  const ks=[2,3,4,5,6,7,8,9,10,11,12],q=ks.map(j=>qv(2**j)),top=Math.max(1.3,...q),y0=H-26,bw=(W-28)/ks.length,hh=H*.5-62;line(ctx,10,y0,W-10,y0,MUT,1.2);txt(ctx,12,h1+12,'제곱의 합 = (오른쪽 합) − (왼쪽 합), 칸 수별',MUT,`11px ${SANS}`);
+  if(T9.p)line(ctx,14,y0-hh/top,W-14,y0-hh/top,OK,1.3,[5,4]);
+  ks.forEach((j,i)=>{const h=q[i]/top*hh,x=14+i*bw;box(ctx,x+3,y0-h,bw-6,h,j===k?ON:alpha(ON,.35));txt(ctx,x+bw/2,y0+12,String(2**j),j===k?ON:MUT,`${j===k?'700 ':''}${bw<34?10:12}px ${TNR}`,'center');txt(ctx,x+bw/2,y0-h-8,q[i]<.005?'≈0':f(q[i],2),j===k?ON:MUT,`${bw<34?10:12}px ${TNR}`,'center')});
+  const mi=x=>x.toFixed(3).replace('-','−');
+  $('calc9').innerHTML=row('왼쪽 합',`(시작할 때 W) × (변화)의 합 = ${mi(L)}`)+row('오른쪽 합',`(끝날 때 W) × (변화)의 합 = ${mi(R)}`)+sep('차이',`(변화)<sup>2</sup>의 합 = ${HI((R-L).toFixed(4))}`);
+  stat('s9',T9.p?'칸이 적을 때는 들쭉날쭉하지만, 잘게 나눌수록 <b>1</b>(초록 점선)로 모여요. ‘새로 뽑기’를 눌러 다른 곡선에서도 그런지 보세요.':'잘게 나눌수록 0으로 가요. 왼쪽으로 재든 오른쪽으로 재든 답이 같아요. ‘주가 같은 곡선’과 비교해 보세요.',T9.p?'':'good')}
+// 1. 높이를 재는 자리
+const T9a={m:0},on9a=presetBind('pre9a',['왼쪽 합','오른쪽 합'].map((n,i)=>({n,i})),q=>q.n,q=>{T9a.m=q.i;draw9a()},q=>q.i===T9a.m);on('r9n',()=>draw9a());
+function draw9a(){on9a();const n=+$('r9n').value,R=T9a.m,e=2/n,F=x=>x*x,c=R?ON:OFF;lab('l9n',n);const{ctx,W,H}=fit($('c9a'),.66,280),{X,Y}=axes(ctx,W,H,-.12,2.2,4.4);let L=0,Q=0;
+  for(let i=0;i<n;i++){const x=i*e,h=F(R?x+e:x);L+=F(x)*e;Q+=F(x+e)*e;box(ctx,X(x),Y(h),X(x+e)-X(x),Y(0)-Y(h),alpha(c,.26),n<=24?alpha(c,.7):null,1)}
+  curve(ctx,X,Y,F,0,2,INK);if(n<=14)for(let i=0;i<n;i++){const x=(i+R)*e;dot(ctx,X(x),Y(F(x)),4.5,c)}
+  if(n>1&&n<=6){const k=n-2,x=(k+R)*e;txt(ctx,X(x)-9,Y(F(x))-13,R?'끝날 때 높이':'시작할 때 높이',c,`700 12px ${SANS}`,'right')}
+  txt(ctx,X(0)-9,Y(0)+14,'0',INK,`600 14px ${TNR}`,'center');txt(ctx,X(2),Y(0)+15,'2',INK,`600 14px ${TNR}`,'center');
+  const hs=o=>n<=5?Array.from({length:n},(_,i)=>f(F((i+o)*e),2)).join(' + '):`${f(F(o*e),3)} + ⋯ + ${f(F((n-1+o)*e),2)}`;
+  $('calc9a').innerHTML=row('밑변',`2를 ${n}칸으로 = ${f(e,3)}`)+row('왼쪽 합',`(${hs(0)}) × ${f(e,3)} = <b style="color:${OFF}">${f(L,3)}</b>`)+row('오른쪽 합',`(${hs(1)}) × ${f(e,3)} = <b style="color:${ON}">${f(Q,3)}</b>`)+sep('차이',HI(f(Q-L,3)));
+  stat('s9a',n>=20?'칸을 잘게 나누니 어디서 재든 답이 거의 같아졌어요. <b>보통 곡선에서는 왼쪽, 오른쪽을 따질 필요가 없어요.</b>':`${R?'칸의 <b>오른쪽 끝</b>에 찍힌 점의 높이로':'칸의 <b>왼쪽 끝</b>에 찍힌 점의 높이로'} 직사각형을 세웠어요. 칸 수를 늘려 차이가 어떻게 되는지 보세요.`,n>=20?'good':'')}
+// 2. 나흘짜리 주식
+const T9b={s:[1,1,-1,1]},sg=v=>v>0?'+'+v:v<0?'−'+-v:'0',par=v=>v<0?`(${sg(v)})`:String(v);
+$('tb9').addEventListener('click',e=>{const b=e.target.closest('button');if(b){T9b.s[+b.dataset.i]*=-1;draw9b();$('tb9').querySelector(`[data-i="${b.dataset.i}"]`).focus()}});
+function draw9b(){const s=T9b.s,w=[0];s.forEach(v=>w.push(w[w.length-1]+v));const d=[0,1,2,3],l=d.map(i=>w[i]*s[i]),r=d.map(i=>w[i+1]*s[i]),S=a=>a.reduce((p,q)=>p+q,0);
+  const{ctx,W,H}=fit($('c9w'),.5,210),X=i=>44+i*(W-72)/4,mn=Math.min(...w,-1),mx=Math.max(...w,1),Y=v=>H-34-(v-mn)/(mx-mn)*(H-66);
+  for(let v=mn;v<=mx;v++){line(ctx,34,Y(v),W-12,Y(v),v===0?MUT:GRID,1);txt(ctx,26,Y(v),sg(v),MUT,`12px ${TNR}`,'right')}
+  d.forEach(i=>{if(i)line(ctx,X(i),16,X(i),H-24,GRID,1);line(ctx,X(i),Y(w[i]),X(i+1),Y(w[i+1]),POS,2.6);txt(ctx,X(i+.5),H-12,`${i+1}일`,MUT,`12px ${SANS}`,'center')});
+  d.forEach(i=>{dot(ctx,X(i)+5,Y(w[i])+s[i]*(-5)*(Y(0)-Y(1))/(X(1)-X(0)),5,OFF);dot(ctx,X(i+1)-5,Y(w[i+1])+s[i]*5*(Y(0)-Y(1))/(X(1)-X(0)),5,ON)});
+  const tr=(h,a,t,c,fn)=>`<tr${c==='d'?' class="now"':''}><td${c&&c!=='d'?` style="color:${c}"`:''}>${h}</td>${a.map(fn||(v=>`<td>${sg(v)}</td>`)).join('')}<td><b>${t}</b></td></tr>`;
+  $('tb9').innerHTML=`<thead><tr><th></th>${d.map(i=>`<th>${i+1}일</th>`).join('')}<th>합</th></tr></thead><tbody>`+tr('주가 변화',s,sg(S(s)),'',(v,i)=>`<td><button data-i="${i}" class="coin" aria-label="${i+1}일 주가 변화 뒤집기">${sg(v)}</button></td>`)+tr('아침 주식 수',d.map(i=>w[i]),'',OFF)+tr('아침 수 × 변화',l,sg(S(l)),OFF)+tr('저녁 주식 수',d.map(i=>w[i+1]),'',ON)+tr('저녁 수 × 변화',r,sg(S(r)),ON)+tr('차이',d.map(i=>r[i]-l[i]),S(r)-S(l),'d')+'</tbody>';
+  stat('s9w',`<b style="color:${OFF}">왼쪽 합</b> ${l.map(par).join(' + ')} = <b>${sg(S(l))}</b><br><b style="color:${ON}">오른쪽 합</b> ${r.map(par).join(' + ')} = <b>${sg(S(r))}</b><br>동전을 어떻게 바꿔도 차이는 언제나 <b>4</b>예요. 하루에 1씩, 나흘이라서요.`)}
+// 3. 제곱을 정사각형 넓이로
+on('r9m',()=>draw9m());
+function draw9m(){const m=+$('r9m').value,n=m*m,dt=1/n;lab('l9m',`${n}칸`);const{ctx,W,H}=fit($('c9m'),.56,190),S=Math.min((W-48)/2,H-62),xa=(W/2-S)/2+4,xb=W/2+(W/2-S)/2-4,y=36;
+  txt(ctx,xa+S/2,18,'얌전한 곡선',OFF,`700 13px ${SANS}`,'center');txt(ctx,xb+S/2,18,'주가 같은 곡선',ON,`700 13px ${SANS}`,'center');
+  [xa,xb].forEach(x=>box(ctx,x,y,S,S,'#fff',MUT,1.2));
+  for(let i=0;i<n;i++){box(ctx,xa+i*S/n,y+S-(i+1)*S/n,S/n,S/n,alpha(OFF,.55),n<=36?OFF:null,1);const c=i%m,r=Math.floor(i/m);box(ctx,xb+c*S/m,y+r*S/m,S/m,S/m,alpha(ON,(r+c)%2?.32:.48),'#fff',m>12?.6:1.2)}
+  [xa,xb].forEach(x=>box(ctx,x,y,S,S,null,INK,1.6));txt(ctx,xa+S/2,y+S+14,`넓이 합 ${f(1/n,4)}`,OFF,`600 13px ${SANS}`,'center');txt(ctx,xb+S/2,y+S+14,'넓이 합 1',ON,`600 13px ${SANS}`,'center');
+  const E=v=>(Math.abs(v-+v.toFixed(4))<1e-12?'':'약 ')+f(v,4),t=(h,a,b)=>`<tr><td>${h}</td><td>${a}</td><td>${b}</td></tr>`;
+  $('tb9m').innerHTML=t('한 칸의 변화',E(dt),'±'+f(1/m,4))+t('제곱하면',m<5?f(dt*dt,6):FR(1,(n*n).toLocaleString('ko-KR')),E(dt))+t(`${n}칸을 더하면`,`<b style="color:${OFF}">${E(dt)}</b>`,`<b style="color:${ON}">1</b>`);
+  stat('s9m',m>=10?'얌전한 곡선의 정사각형은 거의 사라졌는데, 주가 같은 곡선의 정사각형은 <b>여전히 큰 정사각형을 꽉 채워요</b>. 오른쪽 합과 왼쪽 합의 차이가 끝까지 남는 이유예요.':'얌전한 곡선은 정사각형이 대각선에만 놓여요. 주가 같은 곡선은 걸음이 커서 빈틈없이 채워요. 칸 수를 늘려 보세요.',m>=10?'good':'')}
+const ST9=[{h:'1 · 한 칸에서 곱셈 공식',b:'칸이 시작할 때 값을 p, 끝날 때 값을 q라 하면 q<sup>2</sup> − p<sup>2</sup> = 2p(q − p) + (q − p)<sup>2</sup>.'},
+ {h:'2 · 모든 칸을 더한다',b:'W가 0에서 출발하면 왼쪽 변은 가운데가 모두 지워져요. W(T)<sup>2</sup> = 2 × (왼쪽 합) + (변화의 제곱의 합). 2번의 나흘 주식으로 확인하면, 마지막 주가가 2일 때 4 = 2 × 0 + 4로 맞아요.'},
+ {h:'3 · 갈림길',b:'3번에서 본 대로예요. 얌전한 곡선이면 제곱의 합이 0으로 가요. 그래서 왼쪽 합은 '+FR('W(T)<sup>2</sup>',2)+'. 7탭의 답과 같아요. 주가 같은 곡선이면 제곱의 합이 전체 시간 <b>T</b>로 가요.'},
+ {h:'4 · 이토 적분의 답',b:'왼쪽 합 → '+FR('W(T)<sup>2</sup>',2)+' − '+FR('T',2)+'. 뒤에 붙은 −'+FR('T',2)+'가 흔들림 때문에 생긴 보정이에요. 이렇게 (dW)<sup>2</sup>을 버리지 않고 dt로 바꿔 계산하는 규칙이 <b>이토의 공식</b>의 핵심이에요.',c:'good'}];
+const drawS9=stepper('dots9','flow9','b9prev','b9next',ST9,{k:0});
+on('r9s r9u r9d',()=>draw9f());
+function draw9f(){const p=+$('r9s').value,s=p/100;lab('l9s',p+'%');
+  $('calc9s').innerHTML=row('오르고 내리면',`(1 + ${s}) × (1 − ${s}) = 1 − ${s}<sup>2</sup> = ${HI(f(1-s*s,4))}`)+row('10번 반복',`${f(1-s*s,4)}<sup>10</sup> ≈ ${((1-s*s)**10).toFixed(3)} &nbsp;${TX(`100만 원이 약 ${f(100*(1-s*s)**10,1)}만 원`)}`)+sep('한 걸음마다',`${FR('σ<sup>2</sup>',2)} = ${FR(f(s*s,4),2)} = ${f(s*s*50,3)}%쯤 줄어듦`);
+  const U=+$('r9u').value,D=+$('r9d').value,h=U/(U+D),b=h*(100-D),c=100*h-b;lab('l9u',`+${U} → ${100+U}`);lab('l9d',`−${D} → ${100-D}`);
+  const E=x=>Math.abs(x-+x.toFixed(2))<1e-9?'':'약 ';
+  $('calc9o').innerHTML=row('옵션의 값',`오르면 ${100+U} − 100 = ${U}, &nbsp;내리면 0`)+row('흉내 내기',`주식 ${FR(U,U+D)}주를 사고 ${E(b)}${f(b,2)}을 빌린다`)+row('오르면',`${FR(U,U+D)} × ${100+U} − ${f(b,2)} = <span class="okc">${U}</span>`)+row('내리면',`${FR(U,U+D)} × ${100-D} − ${f(b,2)} = <span class="okc">0</span>`)+sep('오늘 든 돈',`${FR(U,U+D)} × 100 − ${f(b,2)} = ${E(c)}${HI(f(c,2))}`);
+  stat('s9o',`주식과 빌린 돈으로 옵션과 <b>똑같은 결과</b>를 만들 수 있으니, 옵션 값도 ${f(c,2)}이어야 해요. 계산에 <b>오를 확률이 한 번도 나오지 않았어요.</b> 값을 정하는 것은 흔들리는 폭이에요. U와 D를 키워 보세요.`,'good')}
+
+// ================= 탭 =================
+const DRAW={rect:draw1,poly:()=>{draw2a();draw2b()},curve:()=>{draw3();drawS3()},circle:()=>{draw4();draw4e()},graph:()=>{draw5();draw5b()},symbol:draw6,linear:()=>{draw7a();draw7()},fermat:()=>{draw8();drawS8()},ito:()=>{draw9a();draw9b();draw9m();draw9();drawS9()},finance:draw9f,summary:()=>{}};
+const GROUP={rect:['rect','poly'],curve:['curve','circle'],graph:['graph','symbol','linear','fermat','ito','finance','summary']};
+let cur='rect';
+function show(t,scroll){if(!DRAW[t])t='rect';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>b.classList.toggle('on',(GROUP[b.dataset.go]||[]).includes(t)));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt,rw=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+show(location.hash.slice(1)||'rect',false);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>DRAW[cur]());
+}
+</script>
+</body>
+</html>
