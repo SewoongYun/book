@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복소수, 만져보며 이해하기</title>
+<meta name="claude:search" content="책 제8장 259–267쪽을 열 탭으로 정리한 인터랙티브 학습 노트. 분수처럼 실수의 순서쌍을 수로 보고, (2, 3) × (4, 5)를 세 가지 방법으로 계산해 보는 완전한 열거로 복소수의 곱셈 규칙을 찾고, 복소평면과 허수단위 i, 2차방정식의 근, x⁴ + 1 = 0과 대수학의 기본정리, 해밀턴의 4원수까지 끌기와 슬라이더로 따라간다. 크림색 바탕에 보라 강조, 분수를 위아래로 쌓아 쓰는 복소수 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 시리즈(평행선 공리·휜 공간)와 같은 학습 노트 톤: 크림 바탕, 보라 강조, 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+section p{max-width:62ch}
+h2{font-family:'Noto Serif KR',serif;font-size:1.28rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.ov{text-decoration:overline;font-family:'Times New Roman',serif;font-style:italic}
+.v{font-family:'Times New Roman',serif;font-style:italic}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink);color:#fff}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem;animation:pop .35s ease}
+.lockflow .lf b.h{display:block;color:var(--accent);font-size:.82rem}
+.lockflow .lf.bad{background:#fbecea}.lockflow .lf.bad b.h{color:#8e2a2a}
+.lockflow .lf.good{background:#eaf4ee}.lockflow .lf.good b.h{color:#1f5a38}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:scale(1);opacity:1}}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:8px}
+.thm{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95rem;line-height:1.95}
+.thm b.t{display:block;font-family:'Noto Serif KR',serif;margin-bottom:2px}
+.ax{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.ax button{text-align:left;background:#fff;line-height:1.55;padding:8px 12px;font-size:.92rem}
+.ax button b{color:var(--accent);margin-right:6px}
+.ax button.on{border-color:var(--accent);background:#f1ecfa}
+.ax button.five{border-style:dashed}
+.greek{font-family:'Times New Roman',serif;font-style:italic;font-size:1.05em}
+.boa{font-family:'Noto Serif KR',serif;font-size:1.25rem;text-align:center;color:var(--accent);margin:8px 0 0}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calc .lbl{padding-right:.6em}sup{line-height:0}
+.calc .row.wrap{white-space:normal}.calc.big{text-align:center;font-size:1.12rem}
+td b.hi{color:var(--accent);font-weight:700}tr.now td{background:#f1ecfa;font-weight:700}td{font-variant-numeric:tabular-nums}
+.integ{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0;font-family:'Times New Roman',serif}
+.integ button{font-family:inherit;font-style:italic;font-size:1.7rem;background:#fff;min-height:64px;min-width:52px;padding:4px 12px;line-height:1.2}
+.integ .big{font-size:2.8rem;font-style:normal}.integ .lim{display:flex;flex-direction:column;justify-content:space-between;font-size:1.1rem;align-items:center}
+.integ button.on{border-color:var(--accent);background:#f1ecfa;color:var(--accent)}
+.lr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.lr>div{border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.6}.lr>div>b:first-child{display:block;font-size:1rem}
+.lr .l{background:#e8eef7}.lr .l>b:first-child{color:var(--off)}.lr .r{background:#faeae3}.lr .r>b:first-child{color:var(--on)}
+button.coin{min-width:40px;padding:4px;background:#fff;border-color:var(--accent);font-weight:700;color:var(--accent)}
+.tl li b{white-space:nowrap}.frac sup{font-size:.68em}
+button.lnk{padding:2px 10px;min-height:36px;background:#fff;color:var(--accent);font-weight:700;margin-left:4px}
+@media(max-width:520px){.calc .row{white-space:normal}.calc .row:has(>.lbl){padding-left:5rem}.calc .row>.lbl{margin-left:-5rem;min-width:5rem;padding-right:.4rem}#tb9,#t-circle table{font-size:.82rem}#tb9 td,#tb9 th,#t-circle td,#t-circle th{padding:6px 3px}}
+.tl li b+*{margin-right:0}.thm{font-size:1.05rem}@media(max-width:520px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.still{touch-action:auto}
+.cells{display:grid;grid-template-columns:minmax(44px,.35fr) 1fr 1fr;gap:6px;margin:12px 0;font-family:'Times New Roman',serif}
+.cells .hd{display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--muted);padding:6px}
+.cells button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:86px;background:#eaf4ee;border:1.5px solid #bcdcc9;font-family:inherit}
+.cells button span{font-size:1.5rem}.cells button small{color:var(--muted);font-size:.85rem}
+.cells button.q{background:#fbecea;border:2px dashed var(--neg)}.cells button.q b{color:var(--neg)}
+.cells button.on{outline:3px solid var(--accent);outline-offset:1px}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제8장 정말로 존재하는 ‘공상의 수’ · 259–267쪽</div>
+  <h1>복소수, 만져보며 이해하기</h1>
+  <p class="sub">실수 두 개를 묶은 순서쌍 (a, b)를 하나의 ‘수’로 보면 어떤 일이 생길까요? 책의 순서를 그대로 따라가며 곱셈 규칙을 찾고, i를 만나고, 방정식을 풀어요.</p>
+  <div class="road" id="road">
+    <button data-go="wall"><b>1부 · 1–4탭</b><span>순서쌍을 수로</span><small>분수 · 완전한 열거 · 나눗셈</small></button>
+    <button data-go="plane"><b>2부 · 5–6탭</b><span>평면 위의 수</span><small>복소평면 · 허수단위 i</small></button>
+    <button data-go="quad"><b>3부 · 7–10탭</b><span>방정식과 그 너머</span><small>2차 · 3·4차 · 4원수 · 정리</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="wall"><span class="n">1</span>실수의 벽</button>
+  <button data-t="frac"><span class="n">2</span>분수도 순서쌍</button>
+  <button data-t="methods"><span class="n">3</span>세 가지 곱셈</button>
+  <button data-t="why"><span class="n">4</span>왜 세 번째일까</button>
+  <span class="part">2부</span><button data-t="plane"><span class="n">5</span>복소평면</button>
+  <button data-t="imag"><span class="n">6</span>허수단위 i</button>
+  <span class="part">3부</span><button data-t="quad"><span class="n">7</span>2차방정식</button>
+  <button data-t="quartic"><span class="n">8</span>3·4차방정식</button>
+  <button data-t="quat"><span class="n">9</span>4원수</button>
+  <button data-t="summary"><span class="n">10</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ 1 ============ -->
+<div class="tab" id="t-wall">
+<div class="goal"><span class="tag">1 · 259쪽</span><span class="q">제곱해서 음수가 되는 수는 어디 있을까?</span>실수 안에는 없어요. 밖으로 나가야 해요.</div>
+<section>
+  <h2>실수를 제곱하면 0 이상</h2>
+  <p>실수를 제곱하면 반드시 양수 또는 0이에요. 0이 되는 것은 원래 수가 0일 때뿐이에요. 목표 k를 움직여 x<sup>2</sup> = k가 되는 x를 찾아보세요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>k를 0 아래로 내리면 초록 점은 어디로 갈까?</div>
+  <div class="slider"><label for="r1k"><span>목표 k</span><b id="l1k"></b></label><input type="range" id="r1k" min="-4" max="4" step="0.5" value="2"></div>
+  <canvas id="c1" class="still" role="img" aria-label="포물선 y = x²과 직선 y = k"></canvas>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+</section>
+<section>
+  <h2>책의 아이디어: 점을 수라고 생각하기</h2>
+  <p>데카르트 좌표에서는 평면 위의 점을 실수 두 개의 순서쌍 (a, b)로 나타내요. 이 순서쌍 <b>자체를 하나의 수</b>라고 생각하고 덧셈, 뺄셈, 곱셈, 나눗셈을 정의하는 거예요.</p>
+  <div class="key">여러 요소를 조합했다는 뜻으로 <b>복소수</b>(複素數)라고 불러요.</div>
+</section>
+<div class="navrow"><span></span><button data-go="frac">다음: 분수도 순서쌍 →</button></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<div class="tab" id="t-frac">
+<div class="goal"><span class="tag">2 · 259–260쪽</span><span class="q">두 수를 묶어 한 수로 보는 일, 이미 해 봤다</span>분수도 정수 두 개의 순서쌍이에요.</div>
+<section>
+  <h2><span class="frac"><span>a</span><span>b</span></span>를 [a : b]로 쓰기</h2>
+  <p>분수의 덧셈과 곱셈을 순서쌍의 규칙으로 바꿔 써 볼게요.</p>
+  <div class="two">
+    <div class="slider"><label for="r2a"><span>a</span><b id="l2a"></b></label><input type="range" id="r2a" min="1" max="6" step="1" value="1"></div>
+    <div class="slider"><label for="r2b"><span>b</span><b id="l2b"></b></label><input type="range" id="r2b" min="1" max="6" step="1" value="2"></div>
+    <div class="slider"><label for="r2c"><span>c</span><b id="l2c"></b></label><input type="range" id="r2c" min="1" max="6" step="1" value="2"></div>
+    <div class="slider"><label for="r2d"><span>d</span><b id="l2d"></b></label><input type="range" id="r2d" min="1" max="6" step="1" value="3"></div>
+  </div>
+  <div class="calc" id="calc2"></div>
+  <div class="key"><b>분수의 규칙</b><br>[a : b] + [c : d] = [ad + bc : bd]<br>[a : b] × [c : d] = [ac : bd]</div>
+</section>
+<section>
+  <h2>분수에만 있는 성질, 약분</h2>
+  <p>[1 : 2]와 [2 : 4]는 서로 다른 순서쌍이지만 비가 같아서 같은 수로 봐요. 가로를 분모, 세로를 분자로 놓고 점을 찍으면 한 직선 위에 있어요.</p>
+  <div class="slider"><label for="r2k"><span>위아래에 곱하는 수</span><b id="l2k"></b></label><input type="range" id="r2k" min="1" max="5" step="1" value="1"></div>
+  <canvas id="c2" class="still" role="img" aria-label="비가 같은 순서쌍이 놓인 직선"></canvas>
+  <div class="status" id="s2"></div>
+  <h3>분수와 복소수 비교</h3>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>분수 [a : b]</th><th>복소수 (a, b)</th></tr></thead>
+    <tbody><tr><td>재료</td><td>정수 2개</td><td>실수 2개</td></tr><tr><td>약분</td><td>있음</td><td>없음</td></tr><tr><td>덧셈·곱셈</td><td>위의 규칙</td><td>다른 규칙</td></tr></tbody>
+  </table></div>
+</section>
+<div class="navrow"><button data-go="wall">← 이전</button><button data-go="methods">다음: 세 가지 곱셈 →</button></div>
+</div>
+
+<!-- ============ 3 ============ -->
+<div class="tab" id="t-methods">
+<div class="goal"><span class="tag">3 · 260–261쪽과 각주 1</span><span class="q">(2, 3) × (4, 5)를 어떻게 정할까?</span>가능한 방법을 하나씩 계산해 보고 문제점을 찾아요.</div>
+<section>
+  <h2>1. 왜 ‘완전한 열거’가 필요할까?</h2>
+  <p>(2, 3)과 (4, 5)를 새로운 수라고 인정하려면 덧셈뿐 아니라 곱셈도 있어야 해요. 덧셈은 앞에서 정했어요.</p>
+  <div class="calc big">(a, b) + (c, d) = (a + c, b + d)<br>(2, 3) + (4, 5) = <span class="hi">(6, 8)</span></div>
+  <p>곱셈은 아직 정하지 않았으니 여러 방법을 생각할 수 있어요.</p>
+  <div class="key"><b>완전한 열거</b>란, 가능한 곱셈 규칙을 <b>빠짐없이 검토해서</b> 어떤 규칙이 새로운 수에 알맞은지 가려내는 거예요.</div>
+  <div class="ask"><b>먼저 생각해 보기</b>나라면 (2, 3) × (4, 5)를 얼마라고 정할까?</div>
+</section>
+<section>
+  <h2>2. 첫 번째 방법: 자리끼리 곱하기</h2>
+  <div class="calc big">(a, b) × (c, d) = <span class="hi">(ac, bd)</span></div>
+  <div class="calc"><div class="row"><span class="lbl">예</span>(2, 3) × (4, 5) = (2 × 4, 3 × 5) = <b>(8, 15)</b></div><div class="row"><span class="lbl">실수끼리</span>(2, 0) × (4, 0) = (8, 0) <span class="okc">✓</span></div></div>
+  <p>얼핏 괜찮아 보여요. 그런데 잘 보면 앞자리의 2 × 4와 뒷자리의 3 × 5가 <b>따로 놀아요</b>. 실수 곱셈 두 개를 괄호 안에 나란히 적었을 뿐이에요.</p>
+  <div class="status bad"><b>문제점</b> 새로운 수를 만든 것이 되지 않아요.</div>
+</section>
+<section>
+  <h2>3. 두 번째 방법: 엇갈려 곱해 더하기</h2>
+  <div class="calc big">(a, b) × (c, d) = <span class="hi">(ac, ad + bc)</span></div>
+  <div class="calc"><div class="row"><span class="lbl">예</span>(2, 3) × (4, 5)</div><div class="row"><span class="lbl"></span>= (2 × 4, 2 × 5 + 3 × 4)</div><div class="row"><span class="lbl"></span>= (8, 10 + 12) = <b>(8, 22)</b></div></div>
+  <p>이번에는 앞자리와 뒷자리가 섞여요. 그럴듯하죠? 그런데 앞자리가 0인 수끼리 곱해 보면 이상한 일이 생겨요.</p>
+  <div class="calc"><div class="row"><span class="lbl">숫자로</span>(0, 3) × (0, 5) = (0 × 0, 0 × 5 + 3 × 0) = <span class="warn">(0, 0)</span></div><div class="row"><span class="lbl">일반식</span>(0, b) × (0, d) = <span class="warn">(0, 0)</span></div></div>
+  <div class="status bad"><b>문제점</b> 0이 아닌 두 수를 곱했는데 0이 돼요. 그래서 나눗셈을 할 수 없어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>곱이 0이 되면 왜 나눗셈이 안 될까?</summary>
+    <p>나눗셈은 “무엇을 곱했더니 이 수가 됐을까?”를 찾는 일이에요. 그런데 두 번째 방법에서는 답이 하나로 정해지지 않아요.</p>
+    <div class="calc"><div class="row">(0, <b>3</b>) × (0, 5) = (0, 0)</div><div class="row">(0, <b>1</b>) × (0, 5) = (0, 0)</div><div class="row sep">(0, 0) ÷ (0, 5) = (0, 3)? &nbsp;(0, 1)?</div></div>
+  </details>
+</section>
+<section>
+  <h2>4. 세 번째 방법: 본문에서 고른 곱셈</h2>
+  <div class="calc big">(a, b) × (c, d) = <span class="hi">(ac − bd, ad + bc)</span></div>
+  <div class="calc"><div class="row"><span class="lbl">예</span>(2, 3) × (4, 5)</div><div class="row"><span class="lbl"></span>= (2 × 4 − 3 × 5, 2 × 5 + 3 × 4)</div><div class="row"><span class="lbl"></span>= (8 − 15, 10 + 12) = <b>(−7, 22)</b></div><div class="row sep"><span class="lbl">실수끼리</span>(2, 0) × (4, 0) = (8, 0) <span class="okc">✓</span></div><div class="row"><span class="lbl">0이 되나?</span>(0, 3) × (0, 5) = (−15, 0) <span class="okc">0이 아니다 ✓</span></div></div>
+  <div class="status good"><b>합격</b> 두 번째 방법과 다른 점은 앞자리의 <b>− bd</b> 하나예요. 이것이 있어서 3 × 5가 사라지지 않고 −15로 남아요.</div>
+</section>
+<section>
+  <h2>5. 직접 숫자를 바꿔 보기</h2>
+  <p>같은 곱셈을 세 방법으로 한꺼번에 계산해요. 아래 네 가지를 차례로 눌러 보세요.</p>
+  <div class="presets" id="pre3"></div>
+  <div class="two">
+    <div class="slider"><label for="r3a"><span>a</span><b id="l3a"></b></label><input type="range" id="r3a" min="-5" max="5" step="1" value="2"></div>
+    <div class="slider"><label for="r3b"><span>b</span><b id="l3b"></b></label><input type="range" id="r3b" min="-5" max="5" step="1" value="3"></div>
+    <div class="slider"><label for="r3c"><span>c</span><b id="l3c"></b></label><input type="range" id="r3c" min="-5" max="5" step="1" value="4"></div>
+    <div class="slider"><label for="r3d"><span>d</span><b id="l3d"></b></label><input type="range" id="r3d" min="-5" max="5" step="1" value="5"></div>
+  </div>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+</section>
+<div class="navrow"><button data-go="frac">← 이전</button><button data-go="why">다음: 왜 세 번째일까 →</button></div>
+</div>
+
+<!-- ============ 4 ============ -->
+<div class="tab" id="t-why">
+<div class="goal"><span class="tag">4 · 261쪽</span><span class="q">세 번째 방법의 정체는 복소수의 곱셈</span>순서쌍으로 곱하나 a + bi로 곱하나 답이 같아요.</div>
+<section>
+  <h2>1. 왜 세 번째 방법이 중요할까?</h2>
+  <p>우리가 아는 복소수의 곱셈과 <b>정확히 일치</b>하기 때문이에요. 6탭에서 만날 i를 미리 빌려 (2, 3) × (4, 5)를 다시 계산해 볼게요. 규칙은 i<sup>2</sup> = −1 하나예요.</p>
+  <div class="sdots" id="dots4"></div>
+  <div class="lockflow" id="flow4"></div>
+  <div class="navrow"><button id="b4prev">← 이전 단계</button><button class="primary" id="b4next">다음 단계 →</button></div>
+</section>
+<section>
+  <h2>2. 세 방법을 표로 비교하기</h2>
+  <div class="tw"><table>
+    <thead><tr><th>검토한 방법</th><th>(2, 3) × (4, 5)</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>(ac, bd)</td><td>(8, 15)</td><td class="l">실수 곱셈 두 개일 뿐, 새로운 수가 아님</td></tr>
+      <tr><td>(ac, ad + bc)</td><td>(8, 22)</td><td class="l">0이 아닌 수의 곱이 0이 되어 나눗셈 불가</td></tr>
+      <tr class="now"><td>(ac − bd, ad + bc)</td><td>(−7, 22)</td><td class="l">사칙연산이 모두 되는 복소수</td></tr>
+    </tbody>
+  </table></div>
+  <div class="key"><b>이 부분의 진짜 의미</b><br>새로운 수를 만들 때는 아무 규칙이나 정하는 게 아니라, <b>원래 수에서 되던 계산이 그대로 되는지</b> 확인해야 해요. 책의 ‘완전한 열거’가 바로 그 확인이에요.</div>
+  <details class="think"><summary><b>조금 더</b>정말 이 세 가지뿐일까?</summary>
+    <p>아무 식이나 다 센 것은 아니에요. <b>결합·교환·분배법칙</b>이 성립해야 한다는 조건 아래에서 센 거예요. 이 조건이 있으면 곱셈을 식처럼 전개할 수 있고, 모르는 것은 (0, 1) × (0, 1) 하나만 남아요.</p>
+    <p>이 값을 알맞게 정리하면 −1, 0, 1 셋 중 하나가 돼요. 실수가 음수, 0, 양수 셋뿐인 것과 같은 이유예요.</p>
+    <div class="calc"><div class="row"><span class="lbl">−1일 때</span>세 번째 방법</div><div class="row"><span class="lbl">0일 때</span>두 번째 방법</div><div class="row wrap"><span class="lbl">1일 때</span>첫 번째 방법 <span class="txt">(두 자리를 합과 차로 바꿔 적으면 (ac, bd)가 돼요)</span></div></div>
+  </details>
+</section>
+<section>
+  <h2>3. 곱셈이 정해지면 나눗셈도 정해진다</h2>
+  <p>나눗셈은 곱셈을 거꾸로 하는 일이에요. 책의 식은 이래요.</p>
+  <div class="calc big">(a, b) ÷ (c, d) = ( <span class="frac"><span>ac + bd</span><span>c<sup>2</sup> + d<sup>2</sup></span></span> , <span class="frac"><span>bc − ad</span><span>c<sup>2</sup> + d<sup>2</sup></span></span> )</div>
+  <p>정말 되돌아오는지, 방금 구한 (−7, 22)를 (4, 5)로 나눠 볼게요.</p>
+  <div class="calc"><div class="row"><span class="lbl">분모</span>4<sup>2</sup> + 5<sup>2</sup> = 16 + 25 = 41</div><div class="row"><span class="lbl">앞자리</span><span class="frac"><span>(−7) × 4 + 22 × 5</span><span>41</span></span> = <span class="frac"><span>82</span><span>41</span></span> = 2</div><div class="row"><span class="lbl">뒷자리</span><span class="frac"><span>22 × 4 − (−7) × 5</span><span>41</span></span> = <span class="frac"><span>123</span><span>41</span></span> = 3</div><div class="row sep"><span class="lbl">답</span>(−7, 22) ÷ (4, 5) = <span class="hi">(2, 3)</span> <span class="okc">처음 수로 돌아왔다 ✓</span></div></div>
+  <p>분모 c<sup>2</sup> + d<sup>2</sup>은 c와 d가 둘 다 0일 때만 0이에요. 그래서 0이 아닌 수로는 언제나 나눌 수 있어요.</p>
+  <div class="key">덧셈, 뺄셈, 곱셈, 나눗셈이 모두 되고 계산 법칙도 지키니 (a, b)를 <b>‘수’로 생각해도 좋아요</b>.</div>
+</section>
+<div class="navrow"><button data-go="methods">← 이전</button><button data-go="plane">다음: 2부 복소평면 →</button></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<div class="tab" id="t-plane">
+<div class="goal"><span class="tag">5 · 261–262쪽</span><span class="q">실수는 직선, 복소수는 평면</span>실수가 정말 그 안에 들어 있는지 확인해요.</div>
+<section>
+  <h2>두 점을 끌어 계산해 보기</h2>
+  <p>(a, b)는 x좌표가 a, y좌표가 b인 점이에요. 두 점 z와 w를 끌고, 계산을 골라 보세요.</p>
+  <div class="presets" id="preop"></div>
+  <canvas id="c5" role="img" aria-label="복소평면 위의 두 수와 계산 결과"></canvas>
+  <div class="presets" id="prez"></div>
+  <div class="calc" id="calcp"></div>
+  <div class="status" id="sp"></div>
+</section>
+<section>
+  <h2>x축 위에는 실수가 산다</h2>
+  <p>‘실수의 확장’이라고 하려면 새 세계 어딘가에 실수가 들어 있어야 해요. (a, 0)끼리 계산하면 이렇게 돼요.</p>
+  <div class="calc"><div class="row"><span class="lbl">덧셈</span>(a, 0) + (c, 0) = (a + c, 0)</div><div class="row"><span class="lbl">곱셈</span>(a, 0) × (c, 0) = (a × c, 0)</div></div>
+  <div class="key">보통 실수의 계산과 완전히 같아요. 그래서 <b>(a, 0)을 실수 a</b>로 봐요. 1차원 직선에서 2차원 평면으로 가는 것이 <b>복소수로의 확장</b>이에요.</div>
+</section>
+<div class="navrow"><button data-go="why">← 이전</button><button data-go="imag">다음: 허수단위 i →</button></div>
+</div>
+
+<!-- ============ 6 ============ -->
+<div class="tab" id="t-imag">
+<div class="goal"><span class="tag">6 · 262–264쪽</span><span class="q">(0, 1)을 제곱하면 −1</span>1탭에서 못 찾은 수가 y축 위에 있었어요.</div>
+<section>
+  <h2>(a, b)가 a + bi가 되기까지</h2>
+  <p>교과서에서 외우던 표기가 순서쌍에서 저절로 나와요. 한 단계씩 눌러 보세요.</p>
+  <div class="sdots" id="dots6"></div>
+  <div class="lockflow" id="flow6"></div>
+  <div class="navrow"><button id="b6prev">← 이전 단계</button><button class="primary" id="b6next">다음 단계 →</button></div>
+  <div class="key"><b>i = (0, 1) = √(−1)</b>, 그리고 <b>(a, b) = a + bi</b></div>
+</section>
+<section>
+  <h2>‘공상의 수’가 시민권을 얻기까지</h2>
+  <ul class="tl">
+    <li><b>헤론</b>고대 그리스의 수학자이자 공학자. 제곱해서 −1이 되는 수를 처음 생각한 사람이라고 해요.</li>
+    <li><b>천 년 넘게</b>수학자들은 이런 수에 의미가 있는지 답을 내지 못했어요.</li>
+    <li><b>데카르트</b>현실이 아니라 공상한 수라는 뜻으로 nombre imaginaire라고 불렀어요. 영어 imaginary number와 ‘허수’의 어원이에요.</li>
+    <li><b>베셀</b>노르웨이의 수학자. 평면으로 나타내는 생각을 먼저 했지만 덴마크어로 발표해 널리 알려지지 않았어요(각주 2).</li>
+    <li><b>가우스</b>복소수를 평면 위의 위치로 나타내자고 제안했어요. 이때부터 복소수가 수학에서 인정받았고, 이 평면을 복소평면 또는 <b>가우스평면</b>이라고 해요.</li>
+  </ul>
+  <div class="note">복소수를 의심했던 데카르트가 만든 좌표가 복소수의 기초가 되었다는 점을 책은 흥미롭다고 해요.</div>
+</section>
+<div class="navrow"><button data-go="plane">← 이전</button><button data-go="quad">다음: 3부 2차방정식 →</button></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<div class="tab" id="t-quad">
+<div class="goal"><span class="tag">7 · 264–265쪽</span><span class="q">복소수를 쓰면 어떤 2차방정식도 풀린다</span>근은 사라지지 않고 평면으로 나가요.</div>
+<section>
+  <h2>ax² + bx + c = 0의 근을 따라가기</h2>
+  <p>위는 포물선, 아래는 복소평면이에요. c를 키우면 두 근이 어떻게 움직이는지 보세요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>포물선이 x축에서 떨어지는 순간, 두 근은 어디로 갈까?</div>
+  <div class="slider"><label for="r7a"><span>a</span><b id="l7a"></b></label><input type="range" id="r7a" min="1" max="3" step="1" value="1"></div>
+  <div class="slider"><label for="r7b"><span>b</span><b id="l7b"></b></label><input type="range" id="r7b" min="-4" max="4" step="1" value="-2"></div>
+  <div class="slider"><label for="r7c"><span>c</span><b id="l7c"></b></label><input type="range" id="r7c" min="-5" max="10" step="0.5" value="-3"></div>
+  <div class="controls"><button class="primary" id="b7play">c를 0부터 키우기</button></div>
+  <canvas id="c7" class="still" role="img" aria-label="포물선과 복소평면 위의 두 근"></canvas>
+  <div class="calc" id="calc7"></div>
+  <div class="status" id="s7"></div>
+  <div class="key"><b>b<sup>2</sup> − 4ac &lt; 0이면</b> &nbsp;x = <span class="frac"><span>−b ± i√(4ac − b<sup>2</sup>)</span><span>2a</span></span><br>계수 a, b, c가 복소수일 때도 같은 근의 공식이 성립해요.</div>
+</section>
+<div class="navrow"><button data-go="imag">← 이전</button><button data-go="quartic">다음: 3·4차방정식 →</button></div>
+</div>
+
+<!-- ============ 8 ============ -->
+<div class="tab" id="t-quartic">
+<div class="goal"><span class="tag">8 · 265–266쪽</span><span class="q">3차, 4차가 되면 수를 또 넓혀야 할까?</span>책의 예시 x⁴ + 1 = 0을 한 줄씩 풀어 봐요.</div>
+<section>
+  <h2>1. 무엇이 궁금했을까?</h2>
+  <p>방정식을 풀려고 수를 넓혀 온 과정을 떠올려 보세요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>방정식</th><th>필요한 수</th></tr></thead>
+    <tbody><tr><td>2차방정식</td><td class="l">실수로 모자라서 <b>복소수</b>가 필요했다</td></tr><tr><td>3차, 4차방정식</td><td class="l">그럼 복소수보다 <b>더 넓은 수</b>가 필요할까?</td></tr></tbody>
+  </table></div>
+  <p>미적분을 두고 뉴턴과 경쟁한 라이프니츠는 <b>“필요하다”</b>고 생각했어요. 복소수로도 풀 수 없는 4차방정식이 있다는 거예요. 책이 든 예가 이거예요.</p>
+  <div class="calc big">x<sup>4</sup> + 1 = 0</div>
+</section>
+<section>
+  <h2>2. 라이프니츠처럼 풀어 보기</h2>
+  <div class="calc"><div class="row"><span class="lbl">인수분해</span>x<sup>4</sup> + 1 = (x<sup>2</sup> + i)(x<sup>2</sup> − i)</div><div class="row"><span class="lbl">확인</span>= x<sup>4</sup> − i<sup>2</sup> = x<sup>4</sup> + 1 <span class="okc">✓</span></div><div class="row sep"><span class="lbl">0이 되려면</span>x<sup>2</sup> = i &nbsp;또는&nbsp; x<sup>2</sup> = −i</div><div class="row"><span class="lbl">x² = i에서</span>x = ±<span class="hi">√i</span></div></div>
+  <div class="ask"><b>먼저 생각해 보기</b>√i, 그러니까 제곱해서 i가 되는 수는 a + bi 꼴로 쓸 수 있을까?</div>
+  <div class="status bad"><b>라이프니츠의 생각</b> √i는 복소수가 아니다. 그러니 이 방정식은 복소수로 풀 수 없다.</div>
+</section>
+<section>
+  <h2>3. 어디가 틀렸을까?</h2>
+  <p>제곱해서 i가 되는 수를 3탭의 곱셈으로 직접 찾아볼게요. i는 순서쌍으로 (0, 1)이에요. 앞뒤가 같은 수 (p, p)를 제곱해 봐요.</p>
+  <div class="calc"><div class="row"><span class="lbl">제곱</span>(p, p) × (p, p) = (p<sup>2</sup> − p<sup>2</sup>, p<sup>2</sup> + p<sup>2</sup>)</div><div class="row"><span class="lbl"></span>= (0, 2p<sup>2</sup>)</div><div class="row sep"><span class="lbl">(0, 1)이 되려면</span>2p<sup>2</sup> = 1</div><div class="row"><span class="lbl">p 구하기</span>p<sup>2</sup> = <span class="frac"><span>1</span><span>2</span></span> &nbsp;→&nbsp; p = <span class="hi"><span class="frac"><span>1</span><span>√2</span></span></span></div></div>
+  <p>찾았어요! 이제 책처럼 a + bi 꼴로 써서 정말 i가 되는지 확인해요. 한 단계씩 눌러 보세요.</p>
+  <div class="sdots" id="dots8"></div>
+  <div class="lockflow" id="flow8"></div>
+  <div class="navrow"><button id="b8prev">← 이전 단계</button><button class="primary" id="b8next">다음 단계 →</button></div>
+</section>
+<section>
+  <h2>4. 원래 방정식에 넣어 확인하기</h2>
+  <div class="calc"><div class="row"><span class="lbl">넣을 수</span>x = <span class="frac"><span>1</span><span>√2</span></span> + <span class="frac"><span>i</span><span>√2</span></span></div><div class="row"><span class="lbl">x²</span>= i</div><div class="row"><span class="lbl">x⁴</span>= (x<sup>2</sup>)<sup>2</sup> = i<sup>2</sup> = −1</div><div class="row sep"><span class="lbl">x⁴ + 1</span>= −1 + 1 = <span class="hi">0</span> <span class="okc">✓</span></div></div>
+  <p>x<sup>2</sup> = −i도 같은 방법으로 풀려요. 근은 모두 네 개이고, 전부 복소평면 위에 있어요.</p>
+  <div class="presets" id="pre8"></div>
+  <canvas id="c8" class="still" role="img" aria-label="x⁴ + 1 = 0의 네 근"></canvas>
+  <div class="calc" id="calc8"></div>
+</section>
+<section>
+  <h2>5. 그래서 정말 중요한 의미</h2>
+  <p>2차에서 복소수로 넓히고 나면, 3차든 4차든 그보다 높든 <b>더 넓힐 필요가 없어요</b>.</p>
+  <div class="thm"><b class="t">대수학의 기본정리</b>복소수까지 생각하면 몇 차 방정식이든 풀 수 있다.</div>
+  <p>가우스는 22살 때 낸 학위논문에서 이 정리를 증명했어요. 이 정리를 소중히 여겨 그 뒤로 서로 다른 증명을 3개 더 내놓았고, 마지막 증명은 첫 증명에서 50년이 지난 72세 때였어요.</p>
+</section>
+<div class="navrow"><button data-go="quad">← 이전</button><button data-go="quat">다음: 4원수 →</button></div>
+</div>
+
+<!-- ============ 9 ============ -->
+<div class="tab" id="t-quat">
+<div class="goal"><span class="tag">9 · 266–267쪽</span><span class="q">두 개로 됐으니 세 개로도 될까?</span>해밀턴의 10년과 다리 위의 발견</div>
+<section>
+  <h2>3개가 아니라 4개였다</h2>
+  <div class="chain">
+    <div class="node"><b>실수 2개</b> (a, b) · 덧셈, 뺄셈, 곱셈, 나눗셈이 모두 된다<br><span class="small">복소수</span></div>
+    <div class="arr">↓ 하나 더 늘려 볼까?</div>
+    <div class="node"><b>실수 3개</b> (a, b, c) · 덧셈과 뺄셈은 되는데 곱셈이 안 된다<br><span class="small">아일랜드의 수학자이자 물리학자 해밀턴이 10년 넘게 도전</span></div>
+    <div class="arr">↓ 1843년 10월 16일, 더블린 운하의 불룸스 다리</div>
+    <div class="node"><b>실수 4개</b> (a, b, c, d) · 곱셈 규칙을 찾았다<br><span class="small">4원수</span></div>
+  </div>
+  <p>아침마다 아이들이 세 수의 곱셈을 만들었느냐고 물으면, 해밀턴은 아직 덧셈과 뺄셈밖에 못 한다고 대답하곤 했대요. 그러다 부인과 운하 옆을 산책하던 중 네 개를 쓰면 된다는 생각이 떠올랐고, 감격해서 가지고 있던 칼로 다리에 규칙을 새겼어요.</p>
+  <p class="boa">i² = j² = k² = ijk = −1</p>
+  <p class="small" style="text-align:center">그림 4의 기념판에 적힌 식</p>
+  <div class="note">4원수도 여러 수학 문제에 나오지만 복소수만큼 자주 쓰이지는 않는다고 해요. 책은 여기서 다시 복소수 이야기로 돌아가요.</div>
+</section>
+<div class="navrow"><button data-go="quartic">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ 10 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">10 · 정리</span><span class="q">순서쌍 하나에서 대수학의 기본정리까지</span>259–267쪽 한눈에 보기</div>
+<section>
+  <h2>이야기의 흐름</h2>
+  <div class="chain">
+    <div class="node"><b>실수의 벽</b> · 제곱해서 음수가 되는 실수는 없다 <span class="small">259쪽</span></div>
+    <div class="arr">↓ 분수처럼 순서쌍을 수로 본다</div>
+    <div class="node"><b>순서쌍 (a, b)</b> · 덧셈은 자리끼리 <span class="small">260쪽</span></div>
+    <div class="arr">↓ 완전한 열거: 세 방법을 검토한다</div>
+    <div class="node"><b>곱셈</b> · (ac − bd, ad + bc) 하나만 남는다 <span class="small">261쪽</span></div>
+    <div class="arr">↓ (a, 0)은 실수, (0, 1)의 제곱은 −1</div>
+    <div class="node"><b>a + bi</b> · 가우스평면 위의 점 <span class="small">262–264쪽</span></div>
+    <div class="arr">↓ 방정식에 써 본다</div>
+    <div class="node"><b>대수학의 기본정리</b> · 몇 차 방정식이든 복소수로 충분 <span class="small">264–266쪽</span></div>
+    <div class="arr">↓ 순서쌍을 더 늘리면?</div>
+    <div class="node"><b>4원수</b> · 3개는 안 되고 4개는 된다 <span class="small">266–267쪽</span></div>
+  </div>
+  <h3>꼭 기억할 식</h3>
+  <div class="calc"><div class="row"><span class="lbl">덧셈·뺄셈</span>(a, b) ± (c, d) = (a ± c, b ± d)</div><div class="row"><span class="lbl">곱셈</span>(a, b) × (c, d) = (ac − bd, ad + bc)</div><div class="row"><span class="lbl">나눗셈</span>( <span class="frac"><span>ac + bd</span><span>c<sup>2</sup> + d<sup>2</sup></span></span> , <span class="frac"><span>bc − ad</span><span>c<sup>2</sup> + d<sup>2</sup></span></span> )</div><div class="row"><span class="lbl">허수단위</span>i = (0, 1), &nbsp;i<sup>2</sup> = −1</div><div class="row"><span class="lbl">i의 제곱근</span>√i = <span class="frac"><span>1</span><span>√2</span></span> + <span class="frac"><span>i</span><span>√2</span></span></div></div>
+  <h3>스스로 확인하기</h3>
+  <details class="think"><summary><b>Q1</b>(1, 2) × (3, −1)은?</summary><div class="calc"><div class="row">(1 × 3 − 2 × (−1), 1 × (−1) + 2 × 3) = <span class="hi">(5, 5)</span></div></div></details>
+  <details class="think"><summary><b>Q2</b>x<sup>2</sup> − 2x + 5 = 0의 근은?</summary><div class="calc"><div class="row">x = <span class="frac"><span>2 ± i√(20 − 4)</span><span>2</span></span> = <span class="hi">1 ± 2i</span></div></div></details>
+  <details class="think"><summary><b>Q3</b>세 가지 곱셈 중 앞의 두 방법은 왜 탈락했을까?</summary><p>(ac, bd)는 실수 곱셈 두 개를 나란히 놓은 것뿐이라 새로운 수가 아니에요. (ac, ad + bc)는 (0, 3) × (0, 5) = (0, 0)처럼 0이 아닌 수의 곱이 0이 되어 나눗셈을 할 수 없어요.</p></details>
+  <div class="note"><b>책에 없는 부분</b><br>· (2, 3) × (4, 5) 계산과 4탭의 ‘정말 이 세 가지뿐일까?’는 이해를 도우려고 덧붙인 설명이에요.<br>· 8탭에서 (p, p)를 제곱해 √i를 찾는 과정도 덧붙인 거예요. 책은 답을 바로 보여 주고 제곱해서 확인해요.</div>
+</section>
+<div class="navrow"><button data-go="quat">← 이전</button><button data-go="wall">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const ON='#c4572b',OFF='#2f5d9e',POS='#6a4fb3',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b',GRID='#ece7dd';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R=Math.PI/180;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function line(ctx,x0,y0,x1,y1,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([])}
+function poly(ctx,pts,fill,stroke,lw){if(!pts.length)return;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+function dot(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function alpha(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+// 화면 좌표에서 두 방향 사이의 작은 쪽 부채꼴
+function sector(ctx,cx,cy,r,v1,v2,col,fa){const a1=Math.atan2(v1[1],v1[0]);let a2=Math.atan2(v2[1],v2[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,a1,a1+d,d<0);ctx.stroke();return a1+d/2}
+// 수학 좌표(반시계) 각 a0→a1 부채꼴
+function wsector(ctx,cx,cy,r,a0,a1,col,fa){ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,-a0,-a1,true);ctx.closePath();ctx.fillStyle=alpha(col,fa==null?.35:fa);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,r,-a0,-a1,true);ctx.stroke()}
+// 윗줄(선분) 표기
+function ovl(ctx,x,y,base,tail,col,size){ctx.font=`italic ${size}px Times New Roman`;const w1=ctx.measureText(base).width;ctx.font=`${size}px Times New Roman`;const w2=ctx.measureText(tail).width;const x0=x-(w1+w2)/2;
+  ctx.fillStyle=col;ctx.textBaseline='middle';ctx.font=`italic ${size}px Times New Roman`;ctx.fillText(base,x0,y);ctx.font=`${size}px Times New Roman`;ctx.fillText(tail,x0+w1,y);ctx.textBaseline='alphabetic';line(ctx,x0,y-size*.62,x0+w1,y-size*.62,col,1)}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const OV=s=>`<span class="ov">${s}</span>`;
+const f=(x,d)=>String(+x.toFixed(d==null?2:d));
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],dt=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/(len(a)||1));
+const proj=(P,U,V)=>{const d=sub(V,U);return add(U,mul(d,dt(sub(P,U),d)/dt(d,d)))};
+const refl=(P,U,V)=>sub(mul(proj(P,U,V),2),P);
+function lineInt(P1,d1,P2,d2){const den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return null;const w=sub(P2,P1);const s=(w[0]*d2[1]-w[1]*d2[0])/den;return{s,pt:add(P1,mul(d1,s))}}
+function view(W,H,pts,pad){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  const sc=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1)),ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H+(y1-y0)*sc)/2+y0*sc;return{sc,P:p=>[ox+p[0]*sc,oy-p[1]*sc]}}
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+function flowHTML(items){return items.map((it,i)=>(i?'<div class="la">↓</div>':'')+`<div class="lf ${it.c||''}"><b class="h">${it.h}</b>${it.b}</div>`).join('')}
+// 정규화 좌표 점 끌기
+function dragPts(cv,getPts,redraw){let k=-1;
+  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+  cv.addEventListener('pointerdown',e=>{const[x,y,r]=at(e);let best=-1,bd=30;getPts().forEach((p,i)=>{const d=Math.hypot((p[0]-x)*r.width,(p[1]-y)*r.height);if(d<bd){bd=d;best=i}});if(best>=0){k=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(k<0)return;const[x,y]=at(e);const p=getPts()[k];p[0]=Math.min(.96,Math.max(.04,x));p[1]=Math.min(.96,Math.max(.04,y));redraw()});
+  const up=()=>{k=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function grid(ctx,W,H,g){ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.beginPath();for(let x=g;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=g;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
+function stepper(dotsId,flowId,prevId,nextId,steps,state,extra){
+  $(dotsId).innerHTML=steps.map((_,i)=>`<button data-k="${i}">${i+1}</button>`).join('');
+  const draw=()=>{$(flowId).innerHTML=flowHTML(steps.slice(0,state.k+1));$(dotsId).querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===state.k);b.classList.toggle('done',i<state.k)});$(prevId).disabled=state.k===0;$(nextId).disabled=state.k===steps.length-1;if(extra)extra()};
+  $(dotsId).addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.k=+b.dataset.k;draw()}});
+  $(prevId).onclick=()=>{state.k=Math.max(0,state.k-1);draw()};$(nextId).onclick=()=>{state.k=Math.min(steps.length-1,state.k+1);draw()};return draw}
+
+const TNR='Times New Roman',SANS='Noto Sans KR';
+const lab=(id,s)=>{$(id).textContent=s};
+const row=(l,b)=>`<div class="row">${l?`<span class="lbl">${l}</span>`:''}${b}</div>`;
+const sep=(l,b)=>`<div class="row sep"><span class="lbl">${l}</span>${b}</div>`;
+const TX=s=>`<span class="txt">${s}</span>`,HI=s=>`<span class="hi">${s}</span>`;
+const stat=(id,h,c)=>{const s=$(id);s.className='status'+(c?' '+c:'');s.innerHTML=h};
+const on=(ids,fn)=>ids.split(' ').forEach(i=>$(i).addEventListener('input',fn));
+const box=(ctx,x,y,w,h,fill,stroke,lw)=>{if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.strokeRect(x,y,w,h)}};
+// 슬라이더 자동 재생
+function play(btn,rng,ms){let raf;$(btn).onclick=()=>{cancelAnimationFrame(raf);const el=$(rng),mx=+el.max;const set=v=>{el.value=v;el.dispatchEvent(new Event('input'))};if(RM){set(mx);return}let t0;const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/ms);set(mx*(k<.5?2*k*k:1-2*(1-k)*(1-k)));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}}
+// 좌표축: x0..x1, y0..y1을 화면에 맞추기
+function axes(ctx,W,H,x0,x1,y1){const L=34,R=16,T=20,B=28,sx=(W-L-R)/(x1-x0),sy=(H-T-B)/y1;const X=x=>L+(x-x0)*sx,Y=y=>H-B-y*sy;
+  line(ctx,8,Y(0),W-6,Y(0),MUT,1.3);line(ctx,X(Math.max(0,x0)),H-8,X(Math.max(0,x0)),8,MUT,1.3);txt(ctx,W-10,Y(0)-10,'x',MUT,`italic 14px ${TNR}`,'right');txt(ctx,X(Math.max(0,x0))-12,12,'y',MUT,`italic 14px ${TNR}`,'center');return{X,Y}}
+function curve(ctx,X,Y,fn,a,b,col,lw){ctx.strokeStyle=col;ctx.lineWidth=lw||2.4;ctx.beginPath();for(let i=0;i<=120;i++){const x=a+(b-a)*i/120;ctx[i?'lineTo':'moveTo'](X(x),Y(fn(x)))}ctx.stroke()}
+
+// ================= 공통 =================
+const N=(x,d)=>f(Math.abs(x)<1e-9?0:x,d).replace('-','−'),PN=x=>x<0?`(${N(x)})`:N(x),PR=z=>`(${N(z[0])}, ${N(z[1])})`;
+// a + b·기호 꼴
+const LIN=(a,b,s)=>{const c=Math.abs(b)===1?'':N(Math.abs(b));if(!b)return N(a);if(!a)return(b<0?'−':'')+c+s;return`${N(a)} ${b<0?'−':'+'} ${c}${s}`};
+const mulpq=(z,w,p,q)=>[z[0]*w[0]+p*z[1]*w[1],z[0]*w[1]+z[1]*w[0]+q*z[1]*w[1]];
+const SQ='<sup>2</sup>';
+function dragC(cv,hit,move){let d=false;const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{d=true;cv.setPointerCapture(e.pointerId);move(...at(e));e.preventDefault()});cv.addEventListener('pointermove',e=>{if(d)move(...at(e))});const u=()=>{d=false};cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u)}
+const snap=(v,s,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(v/s)*s));
+
+// ================= 1 =================
+on('r1k',()=>draw1());
+function draw1(){const k=+$('r1k').value;lab('l1k',N(k));const{ctx,W,H}=fit($('c1'),.72,270),sx=W/6.4,sy=H/11,X=x=>W/2+x*sx,Y=y=>H*.53-y*sy;
+  ctx.fillStyle=alpha(NEG,.07);ctx.fillRect(0,Y(0),W,H);txt(ctx,12,H-16,'제곱이 음수인 곳: 실수는 닿지 못해요',NEG,`13px ${SANS}`);
+  line(ctx,6,Y(0),W-6,Y(0),MUT,1.3);line(ctx,X(0),H-30,X(0),6,MUT,1.3);txt(ctx,W-10,Y(0)+13,'x',MUT,`italic 15px ${TNR}`,'right');
+  curve(ctx,X,Y,x=>x*x,-2.35,2.35,POS,2.6);txt(ctx,X(-2.3)-6,Y(4.6),'y = x²',POS,`700 15px ${TNR}`,'right');
+  line(ctx,6,Y(k),W-6,Y(k),ON,2,[6,4]);txt(ctx,W-10,Y(k)-11,`k = ${N(k)}`,ON,`700 15px ${TNR}`,'right');
+  if(k>=0){const r=Math.sqrt(k);(r?[-r,r]:[0]).forEach(x=>{line(ctx,X(x),Y(k),X(x),Y(0),OK,1.4,[3,3]);dot(ctx,X(x),Y(k),7,OK)})}
+  const r=Math.sqrt(Math.abs(k)),ex=Number.isInteger(r);$('calc1').innerHTML=row('방정식',`x${SQ} = ${N(k)}`)+row('실수 근',k>0?`x = ${HI(ex?'±'+r:`±√${N(k)}`)}${ex?'':` ≈ ±${N(r,3)}`}`:k===0?`x = ${HI(0)}`:`<span class="warn">없음</span>`);
+  k>0?stat('s1','두 개 있어요.','good'):k===0?stat('s1','x = 0 하나뿐이에요.'):stat('s1','직선이 포물선과 만나지 않아요. 이런 수를 생각하려면 <b>실수의 세계 밖으로</b> 뛰쳐나가야 해요.','bad')}
+
+// ================= 2 =================
+const gcd=(a,b)=>b?gcd(b,a%b):a,BR=(a,b)=>`[${a} : ${b}]`;
+on('r2a r2b r2c r2d r2k',()=>draw2());
+function draw2(){const[a,b,c,d,k]=['a','b','c','d','k'].map(q=>{const v=+$('r2'+q).value;lab('l2'+q,v);return v});
+  const s=[a*d+b*c,b*d],m=[a*c,b*d],red=v=>{const g=gcd(v[0],v[1]);return g>1?` = ${BR(v[0]/g,v[1]/g)} ${TX('(약분)')}`:''};
+  $('calc2').innerHTML=row('덧셈',`${FR(a,b)} + ${FR(c,d)} = ${FR(`${a}×${d} + ${b}×${c}`,`${b}×${d}`)} = ${FR(s[0],s[1])}`)+row('순서쌍',`${BR(a,b)} + ${BR(c,d)} = ${HI(BR(...s))}${red(s)}`)+sep('곱셈',`${FR(a,b)} × ${FR(c,d)} = ${FR(m[0],m[1])}`)+row('순서쌍',`${BR(a,b)} × ${BR(c,d)} = ${HI(BR(...m))}${red(m)}`);
+  const{ctx,W,H}=fit($('c2'),.62,230),M=Math.max(a,b)*5+1,S=Math.min((W-50)/(b*5+1.5),(H-46)/(a*5+1)),X=x=>34+x*S,Y=y=>H-28-y*S;
+  line(ctx,8,Y(0),W-6,Y(0),MUT,1.3);line(ctx,X(0),H-6,X(0),6,MUT,1.3);txt(ctx,W-8,Y(0)+14,'분모',MUT,`12px ${SANS}`,'right');txt(ctx,X(0)+6,12,'분자',MUT,`12px ${SANS}`);
+  const t=9;line(ctx,X(0),Y(0),X(b*t),Y(a*t),alpha(POS,.5),2);
+  for(let i=1;i<=5;i++){dot(ctx,X(b*i),Y(a*i),i===k?8:4.5,i===k?ON:POS)}
+  const rt=X(b*k)>W-90;txt(ctx,X(b*k)+(rt?-12:12),Y(a*k)+(rt?-10:12),BR(a*k,b*k),ON,`700 16px ${TNR}`,rt?'right':'left');
+  stat('s2',`${FR(`${a} × ${k}`,`${b} × ${k}`)} = ${FR(a,b)}. 점은 달라도 같은 직선 위에 있으니 <b>같은 수</b>예요.`,'good')}
+
+// ================= 3 세 가지 곱셈 =================
+const MT=[{n:'첫 번째',f:(z,w)=>[z[0]*w[0],z[1]*w[1]]},{n:'두 번째',f:(z,w)=>[z[0]*w[0],z[0]*w[1]+z[1]*w[0]]},{n:'세 번째',f:(z,w)=>mulpq(z,w,-1,0)}];
+const P3=[[2,3,4,5],[2,0,4,0],[0,3,0,5],[2,0,0,5]],R3=()=>['a','b','c','d'].map(k=>+$('r3'+k).value);
+const on3=presetBind('pre3',P3,o=>`${PR(o)} × ${PR(o.slice(2))}`,o=>{'abcd'.split('').forEach((k,i)=>$('r3'+k).value=o[i]);draw3()},o=>R3().every((v,i)=>v===o[i]));
+on('r3a r3b r3c r3d',()=>draw3());
+function draw3(){on3();const v=R3();'abcd'.split('').forEach((k,i)=>lab('l3'+k,N(v[i])));const z=v.slice(0,2),w=v.slice(2),nz=(z[0]||z[1])&&(w[0]||w[1]),r=MT.map(m=>m.f(z,w)),bad=r.map(q=>!!nz&&!q[0]&&!q[1]);
+  $('calc3').innerHTML=row('문제',`${PR(z)} × ${PR(w)}`)+r.map((q,i)=>(i?row:sep)(MT[i].n,`${i===2?HI(PR(q)):PR(q)}${bad[i]?' <span class="warn">0이 돼 버렸다 ✗</span>':''}`)).join('');
+  const b=MT.filter((_,i)=>bad[i]).map(m=>m.n);
+  !nz?stat('s3','(0, 0)을 곱했으니 모두 (0, 0)이 되는 게 당연해요. 0이 아닌 수로 바꿔 보세요.'):b.length?stat('s3',`0이 아닌 두 수를 곱했는데 <b>${b.join(', ')} 방법</b>은 (0, 0)이 나왔어요.${bad[0]?' 책은 첫 번째 방법을 다른 이유로 탈락시켰지만, 이렇게 나눗셈도 안 돼요.':''} 세 번째 방법은 멀쩡해요.`,'bad'):!z[1]&&!w[1]?stat('s3','실수끼리 곱하면 세 방법의 답이 <b>모두 같아요.</b> 그래서 실수만 봐서는 어느 규칙이 좋은지 알 수 없어요.','good'):stat('s3','세 방법의 답을 비교해 보세요. 세 번째 방법의 답을 (0, 0)으로 만들 수 있는지도 도전해 보세요. 0이 아닌 수로는 절대 안 돼요.')}
+
+// ================= 4 왜 세 번째일까 =================
+const drawS4=stepper('dots4','flow4','b4prev','b4next',[
+ {h:'1 · 순서쌍을 복소수로 쓴다',b:'(2, 3) → 2 + 3i, &nbsp;(4, 5) → 4 + 5i'},
+ {h:'2 · 분배법칙으로 전개한다',b:`(2 + 3i)(4 + 5i)<br>= 2 × 4 + 2 × 5i + 3i × 4 + 3i × 5i<br>= 8 + 10i + 12i + 15i${SQ}`},
+ {h:'3 · i² = −1을 넣는다',b:`15i${SQ}은 15 × (−1) = <b>−15</b>로 바뀌어요.<br>= 8 + 10i + 12i <b>− 15</b>`},
+ {h:'4 · 실수끼리, i끼리 모은다',b:'= (8 − 15) + (10 + 12)i<br>= <b>−7 + 22i</b>'},
+ {h:'5 · 다시 순서쌍으로',b:'−7 + 22i → <b>(−7, 22)</b>. 세 번째 방법의 답과 똑같아요!',c:'good'},
+ {h:'6 · 문자로 해도 같다',b:`(a + bi)(c + di) = ac + adi + bci + bdi${SQ} = (ac − bd) + (ad + bc)i<br>→ <b>(ac − bd, ad + bc)</b>. <b>− bd</b>는 i${SQ} = −1에서 나온 거였어요.`,c:'good'}],{k:0});
+
+// ================= 5 복소평면 =================
+const cdiv=(z,w)=>{const m=w[0]**2+w[1]**2;return[(z[0]*w[0]+z[1]*w[1])/m,(z[1]*w[0]-z[0]*w[1])/m]};
+const OPS=[{n:'덧셈',s:'+',f:add},{n:'뺄셈',s:'−',f:sub},{n:'곱셈',s:'×',f:(z,w)=>mulpq(z,w,-1,0)},{n:'나눗셈',s:'÷',f:cdiv}];
+const TP={o:OPS[0],z:[2,1],w:[1,2],R:5,k:-1},onop=presetBind('preop',OPS,o=>o.n,o=>{TP.o=o;scaleP();drawP()},o=>o===TP.o);
+const PZ=[{n:'실수끼리',z:[3,0],w:[-2,0]},{n:'(0, 1)끼리',z:[0,1],w:[0,1]},{n:'처음으로',z:[2,1],w:[1,2]}],onz=presetBind('prez',PZ,o=>o.n,o=>{TP.z=[...o.z];TP.w=[...o.w];scaleP();drawP()},o=>eqv(o.z,TP.z)&&eqv(o.w,TP.w));
+const eqv=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+function scaleP(){const r=TP.o.f(TP.z,TP.w),m=isFinite(r[0])?Math.max(Math.abs(r[0]),Math.abs(r[1])):0;TP.R=[5,8,13,20].find(q=>q>=m+.8)||20}
+function drawP(){onop();onz();const{ctx,W,H}=fit($('c5'),.86,320),S=Math.min(W,H)/2/TP.R,ox=W/2,oy=H/2,X=z=>ox+z[0]*S,Y=z=>oy-z[1]*S,{z,w,o}=TP,r=o.f(z,w),ok=isFinite(r[0]);TP.inv=(x,y)=>[(x-ox)/S,(oy-y)/S];TP.S=S;
+  const st=TP.R>8?5:1;ctx.strokeStyle=GRID;ctx.lineWidth=1;ctx.beginPath();for(let i=-30;i<=30;i+=st){ctx.moveTo(ox+i*S,0);ctx.lineTo(ox+i*S,H);ctx.moveTo(0,oy+i*S);ctx.lineTo(W,oy+i*S)}ctx.stroke();
+  line(ctx,0,oy,W,oy,OK,2.4);line(ctx,ox,6,ox,H-6,MUT,1.2);txt(ctx,W-8,oy+15,'x축 = 실수',OK,`700 12px ${SANS}`,'right');txt(ctx,ox+8,13,'y',MUT,`italic 15px ${TNR}`);
+  const e=TP.R>8?5:1;txt(ctx,ox+e*S,oy+13,e,MUT,`12px ${TNR}`,'center');txt(ctx,ox-9,oy-e*S,e,MUT,`12px ${TNR}`,'center');
+  if(o===OPS[0]){line(ctx,X(z),Y(z),X(r),Y(r),ON,1.4,[5,4]);line(ctx,X(w),Y(w),X(r),Y(r),OFF,1.4,[5,4])}
+  if(o===OPS[1])line(ctx,X(w),Y(w),X(z),Y(z),POS,1.4,[5,4]);
+  line(ctx,ox,oy,X(z),Y(z),OFF,2);line(ctx,ox,oy,X(w),Y(w),ON,2);if(ok){line(ctx,ox,oy,X(r),Y(r),POS,2.6);dot(ctx,X(r),Y(r),7,POS)}
+  dot(ctx,X(z),Y(z),9,OFF);dot(ctx,X(w),Y(w),eqv(z,w)?5:9,ON);
+  const L=(p,s,c,dy,l=p[0]<0)=>txt(ctx,Math.min(W-26,Math.max(26,X(p)+(l?-14:14))),Math.max(12,Y(p)+dy),s,c,`italic 700 17px ${TNR}`,l?'right':'left');L(z,'z',OFF,-13);L(w,'w',ON,eqv(z,w)?14:-13,w[0]<z[0]||w[0]<0);if(ok&&!eqv(r,z)&&!eqv(r,w))L(r,'답',POS,-14);
+  const[a,b]=z,[c,d]=w,q=x=>PN(x);let h='';
+  if(o===OPS[0]||o===OPS[1])h=row('자리끼리',`(${N(a)} ${o.s} ${q(c)}, ${N(b)} ${o.s} ${q(d)})`);
+  if(o===OPS[2])h=row('앞자리',`${q(a)} × ${q(c)} − ${q(b)} × ${q(d)} = ${N(r[0])}`)+row('뒷자리',`${q(a)} × ${q(d)} + ${q(b)} × ${q(c)} = ${N(r[1])}`);
+  if(o===OPS[3]&&ok){const m=c*c+d*d;h=row('분모',`${q(c)}${SQ} + ${q(d)}${SQ} = ${N(m)}`)+row('앞자리',FR(`${q(a)} × ${q(c)} + ${q(b)} × ${q(d)}`,N(m))+` = ${FR(N(a*c+b*d),N(m))}`)+row('뒷자리',FR(`${q(b)} × ${q(c)} − ${q(a)} × ${q(d)}`,N(m))+` = ${FR(N(b*c-a*d),N(m))}`)}
+  $('calcp').innerHTML=h+sep('답',ok?`${PR(z)} ${o.s} ${PR(w)} = ${HI(PR(r))}`:'<span class="warn">0으로는 나눌 수 없어요</span>');
+  !ok?stat('sp','w가 (0, 0)이에요. 실수와 똑같이 0으로는 나눌 수 없어요.','bad'):!b&&!d?stat('sp','둘 다 x축 위에 있으니 답도 x축 위예요. <b>평소의 실수 계산</b>과 똑같아요.','good'):o===OPS[2]&&!a&&!c&&b&&d?stat('sp','둘 다 y축 위인데 답은 <b>x축</b>으로 넘어왔어요. 다음 탭의 주인공이에요.','good'):stat('sp','파란 점 z와 주황 점 w를 끌어 보세요. 보라 점이 답이에요.')}
+{const cv=$('c5');let k=null;const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{const p=TP.inv(...at(e)),dz=len(sub(p,TP.z)),dw=len(sub(p,TP.w));if(Math.min(dz,dw)*TP.S>40)return;k=dz<dw?'z':'w';cv.setPointerCapture(e.pointerId);e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!k)return;const p=TP.inv(...at(e));TP[k]=[snap(p[0],.5,-4,4),snap(p[1],.5,-4,4)];drawP()});
+  const u=()=>{if(k){k=null;scaleP();drawP()}};cv.addEventListener('pointerup',u);cv.addEventListener('pointercancel',u)}
+
+// ================= 6 =================
+const drawS6=stepper('dots6','flow6','b6prev','b6next',[
+ {h:'1 · 둘로 쪼갠다',b:'덧셈 규칙에서 (a, b) = (a, 0) + (0, b). 앞은 보통의 실수, 뒤는 새로 넓힌 y축 부분이에요.'},
+ {h:'2 · y축 위의 수끼리 곱해 본다',b:'곱셈 규칙에 a = c = 0을 넣으면 (0, b) × (0, d) = (−b × d, 0). 답이 <b>실수</b>로 돌아와요.'},
+ {h:'3 · b = d = 1을 넣는다',b:'(0, 1) × (0, 1) = (−1, 0)'},
+ {h:'4 · (−1, 0)은 실수 −1이다',b:`그래서 <b>(0, 1)${SQ} = −1</b>. 실수 근이 없던 x${SQ} + 1 = 0의 해를 찾았어요!`,c:'good'},
+ {h:'5 · 이름을 붙인다',b:'1이 곱셈의 단위이듯, (0, 1)을 <b>허수단위 i</b>라고 불러요.'},
+ {h:'6 · 익숙한 표기로',b:'(a, 0)은 실수 a이고, (0, b)는 bi예요. 그래서 <b>(a, b) = a + bi</b>',c:'good'}],{k:0});
+
+// ================= 7 =================
+on('r7a r7b r7c',()=>draw7());play('b7play','r7c',3500);
+const RTS=v=>{const r=Math.sqrt(v);return Math.abs(r-Math.round(r*4)/4)<1e-9?N(r):`√${N(v)}`};
+function draw7(){const a=+$('r7a').value,b=+$('r7b').value,c=+$('r7c').value;lab('l7a',a);lab('l7b',N(b));lab('l7c',N(c));const D=b*b-4*a*c,v=-b/(2*a),h=Math.sqrt(Math.abs(D))/(2*a);
+  const{ctx,W,H}=fit($('c7'),1.02,390),S=W/12,X=x=>W/2+x*S,h1=H*.46,y0=h1*.62,sy=h1/26,Y=y=>y0-y*sy,m=h1+(H-h1)/2,Sy=Math.min(S,(H-h1)/2/4),Yi=y=>m-y*Sy;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,h1);ctx.clip();line(ctx,6,Y(0),W-6,Y(0),MUT,1.3);curve(ctx,X,Y,x=>a*x*x+b*x+c,-6,6,POS,2.5);ctx.restore();
+  txt(ctx,10,16,'포물선',MUT,`700 12px ${SANS}`);ctx.fillStyle='#f3efe7';ctx.fillRect(0,h1,W,2);txt(ctx,10,h1+18,'복소평면',MUT,`700 12px ${SANS}`);
+  for(let i=-5;i<=5;i++){line(ctx,X(i),h1+4,X(i),H,GRID,1);if(i)txt(ctx,X(i),Yi(0)+12,N(i),MUT,`11px ${TNR}`,'center')}for(let i=-3;i<=3;i++)line(ctx,0,Yi(i),W,Yi(i),GRID,1);
+  line(ctx,6,Yi(0),W-6,Yi(0),MUT,1.3);line(ctx,X(0),h1+6,X(0),H-6,MUT,1.3);txt(ctx,X(0)+6,h1+16,'i 방향',MUT,`12px ${SANS}`);
+  line(ctx,X(v),h1+6,X(v),H-6,alpha(ON,.35),2,[4,4]);
+  const P=D>=0?[[v-h,0],[v+h,0]]:[[v,h],[v,-h]];P.forEach(p=>{if(D>=0){line(ctx,X(p[0]),Y(0),X(p[0]),Yi(0),alpha(ON,.6),1.3,[3,3]);dot(ctx,X(p[0]),Y(0),5,ON)}dot(ctx,X(p[0]),Yi(p[1]),7,ON)});
+  const den=N(2*a),nb=N(-b);let ans;if(D===0)ans=N(v,3);else if(D>0)ans=Number.isInteger(Math.sqrt(D))?`${N(v-h,3)}, ${N(v+h,3)}`:`≈ ${N(v-h,3)}, ${N(v+h,3)}`;else ans=`${Number.isInteger(Math.sqrt(-D))?'':'≈ '}${v?N(v,3)+' ':''}± ${N(h,3)==='1'?'':N(h,3)}i`;
+  $('calc7').innerHTML=row('판별식',`b${SQ} − 4ac = ${PN(b)}${SQ} − 4 × ${a} × ${PN(c)} = ${HI(N(D))}`)+row('근',`x = ${FR(`${nb} ± ${D<0?'i':''}√${N(Math.abs(D))}`,den)}`)+row('값',HI(ans));
+  D>0?stat('s7','근이 둘 다 x축(실수) 위에 있어요.'):D===0?stat('s7','두 근이 한 점에서 <b>부딪혔어요.</b>'):stat('s7',`실수 근은 없지만 근이 사라진 게 아니에요. x축을 떠나 <b>위아래로 나란히</b> 올라갔어요.`,'good')}
+
+// ================= 8 =================
+const R2=(s)=>`${FR('1','√2')} ${s} ${FR('i','√2')}`;
+const drawS8=stepper('dots8','flow8','b8prev','b8next',[
+ {h:'1 · 찾은 수를 a + bi 꼴로',b:`( ${FR(1,'√2')}, ${FR(1,'√2')} ) → ${R2('+')} = ${FR('1 + i','√2')}`},
+ {h:'2 · 제곱한다',b:`( ${FR('1 + i','√2')} )${SQ} = ${FR('(1 + i)'+SQ,'2')}`},
+ {h:'3 · 분자를 전개한다',b:`(1 + i)${SQ} = 1 + 2i + i${SQ}`},
+ {h:'4 · i² = −1을 넣는다',b:'1 + 2i − 1 = <b>2i</b> &nbsp;(1과 −1이 지워져요)'},
+ {h:'5 · 2로 나눈다',b:`${FR('2i','2')} = <b>i</b> &nbsp;정말 i가 됐어요!`},
+ {h:'6 · 결론',b:`√i = ${R2('+')}. √i도 <b>복소수</b>였어요. 라이프니츠가 틀렸고, 수를 더 넓힐 필요가 없어요.`,c:'good'}],{k:0});
+const G8=[{n:`x${SQ} = i의 근`,k:0},{n:`x${SQ} = −i의 근`,k:1},{n:'네 근 모두',k:2}],T8={g:G8[0]},on8=presetBind('pre8',G8,o=>o.n,o=>{T8.g=o;draw8()},o=>o===T8.g);
+function draw8(){on8();const k=T8.g.k,{ctx,W,H}=fit($('c8'),.72,270),S=Math.min(W,H)/2/1.55,ox=W/2,oy=H/2,q=Math.SQRT1_2;
+  line(ctx,6,oy,W-6,oy,MUT,1.2);line(ctx,ox,H-6,ox,6,MUT,1.2);ctx.strokeStyle='#cdbcf5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,S,0,7);ctx.stroke();
+  [[1,0,'1'],[0,1,'i'],[-1,0,'−1'],[0,-1,'−i']].forEach(p=>{dot(ctx,ox+p[0]*S,oy-p[1]*S,3.5,MUT);txt(ctx,ox+p[0]*S+(p[0]<0?-8:9),oy-p[1]*S+(p[1]>0?-11:12),p[2],MUT,`15px ${TNR}`,p[0]<0?'right':'left')});
+  [[q,q,0],[-q,-q,0],[-q,q,1],[q,-q,1]].forEach(p=>{const on=k===2||p[2]===k,c=p[2]?OFF:ON;if(!on)return;line(ctx,ox,oy,ox+p[0]*S,oy-p[1]*S,alpha(c,.6),2);dot(ctx,ox+p[0]*S,oy-p[1]*S,8,c)});
+  $('calc8').innerHTML=(k!==1?row(`x${SQ} = i`,`${HI(R2('+'))} , &nbsp;−${FR('1','√2')} − ${FR('i','√2')}`):'')+(k!==0?row(`x${SQ} = −i`,`${HI(R2('−'))} , &nbsp;−${FR('1','√2')} + ${FR('i','√2')}`):'')}
+
+// ================= 탭 =================
+const DRAW={wall:draw1,frac:draw2,methods:draw3,why:drawS4,plane:()=>{scaleP();drawP()},imag:drawS6,quad:draw7,quartic:()=>{drawS8();draw8()},quat:()=>{},summary:()=>{}};
+const GROUP={wall:['wall','frac','methods','why'],plane:['plane','imag'],quad:['quad','quartic','quat','summary']};
+let cur='wall';
+function show(t,scroll){if(!DRAW[t])t='wall';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>b.classList.toggle('on',(GROUP[b.dataset.go]||[]).includes(t)));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt,rw=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+show(location.hash.slice(1)||'wall',false);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>DRAW[cur]());
+}
+</script>
+</body>
+</html>
